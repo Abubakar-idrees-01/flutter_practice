@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "dev",
+  "SUPABASE_URL": "https://YOUR-PROJECT-ID.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "YOUR-PUBLISHABLE-KEY"
+}

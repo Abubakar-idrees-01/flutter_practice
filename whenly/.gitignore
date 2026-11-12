@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secret keys (never commit)
+/env/*.json
+!/env/example.json
+.env
+.env.*
