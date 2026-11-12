@@ -93,6 +93,31 @@ async function googleAccessToken(account: ServiceAccount): Promise<string> {
   return googleToken.value;
 }
 
+// A normal notification is drawn by Android itself, which works even when the
+// app is not running. An alarm is sent as data only, so the app wakes up and
+// rings it with the alarm sound and Done / Snooze buttons. If it has not rung
+// within 10 minutes it is dropped rather than ringing late.
+function buildMessage(token: string, row: Claimed) {
+  const data = {
+    task_id: row.task_id ?? "",
+    kind: row.kind,
+    title: row.title,
+    body: row.body,
+  };
+  if (row.kind === "alarm") {
+    return { token, data, android: { priority: "HIGH", ttl: "600s" } };
+  }
+  return {
+    token,
+    data,
+    notification: { title: row.title, body: row.body },
+    android: {
+      priority: "HIGH",
+      notification: { channel_id: "reminders", sound: "default" },
+    },
+  };
+}
+
 // Returns "sent", "gone" (the token is dead and should be deleted) or "failed".
 async function sendOne(
   account: ServiceAccount,
@@ -108,17 +133,7 @@ async function sendOne(
         Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        message: {
-          token,
-          notification: { title: row.title, body: row.body },
-          data: { task_id: row.task_id ?? "", kind: row.kind },
-          android: {
-            priority: "HIGH",
-            notification: { channel_id: "reminders", sound: "default" },
-          },
-        },
-      }),
+      body: JSON.stringify({ message: buildMessage(token, row) }),
     },
   );
   if (response.ok) return "sent";

@@ -191,6 +191,12 @@ class _Details extends StatelessWidget {
               label: 'Snoozed until',
               value: formatWhen(task.mySnoozedUntil!),
             ),
+          if (task.ringAlarm && task.remindAt != null)
+            const _InfoRow(
+              icon: Icons.alarm_rounded,
+              label: 'Alarm',
+              value: 'Rings until stopped',
+            ),
           _InfoRow(
             icon: Icons.repeat_rounded,
             label: 'Repeats',

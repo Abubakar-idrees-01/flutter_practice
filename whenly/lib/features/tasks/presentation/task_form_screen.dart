@@ -103,6 +103,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       : _Reminder.forTask(widget.task!);
   late DateTime? _customRemindAt = widget.task?.remindAt;
   late bool _showProgress = widget.task?.showProgress ?? false;
+  late bool _ringAlarm = widget.task?.ringAlarm ?? false;
   bool _busy = false;
 
   @override
@@ -219,6 +220,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       remindAt: _remindAt,
       assignedTo: _assignedTo,
       showProgress: isManager ? _showProgress : null,
+      // An alarm rings at the reminder time, so it needs one.
+      ringAlarm: _ringAlarm && _remindAt != null,
     );
     try {
       final repository = ref.read(taskRepositoryProvider);
@@ -367,6 +370,21 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                 ? (value) => setState(() => _recurrence = value!)
                 : null,
           ),
+          if (_remindAt != null) ...[
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              secondary: const Icon(Icons.alarm_rounded),
+              title: const Text('Ring as an alarm'),
+              subtitle: Text(
+                _ringAlarm
+                    ? 'Phones ring until someone taps Done or Snooze.'
+                    : 'Phones show a normal notification.',
+              ),
+              value: _ringAlarm,
+              onChanged: (value) => setState(() => _ringAlarm = value),
+            ),
+          ],
           if (_isManager(listen: true)) ...[
             const SizedBox(height: 8),
             SwitchListTile(

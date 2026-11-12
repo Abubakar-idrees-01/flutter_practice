@@ -35,6 +35,7 @@ class Task {
     required this.description,
     required this.priority,
     required this.recurrence,
+    required this.ringAlarm,
     required this.showProgress,
     required this.canSeeProgress,
     required this.canAct,
@@ -71,6 +72,7 @@ class Task {
       assigneeName: (assignee == null || assignee.isEmpty) ? null : assignee,
       myCompletedAt: time('my_completed_at'),
       mySnoozedUntil: time('my_snoozed_until'),
+      ringAlarm: json['ring_alarm'] as bool? ?? false,
       showProgress: json['show_progress'] as bool? ?? false,
       canSeeProgress: json['can_see_progress'] as bool? ?? false,
       doneCount: json['done_count'] as int?,
@@ -102,6 +104,9 @@ class Task {
   /// the numbers at all.
   final int? doneCount;
   final int? targetCount;
+
+  /// Whether phones ring like an alarm clock at the reminder time.
+  final bool ringAlarm;
 
   /// Whether an owner/admin lets every member see who has finished.
   final bool showProgress;
@@ -149,6 +154,7 @@ class TaskDraft {
     required this.description,
     required this.priority,
     required this.recurrence,
+    this.ringAlarm = false,
     this.dueAt,
     this.remindAt,
     this.assignedTo,
@@ -162,6 +168,7 @@ class TaskDraft {
   final DateTime? dueAt;
   final DateTime? remindAt;
   final String? assignedTo;
+  final bool ringAlarm;
 
   /// Only set by owners and admins. Null leaves the setting untouched, which
   /// members need because the server rejects their changes to it.
@@ -175,6 +182,7 @@ class TaskDraft {
     'due_at': dueAt?.toUtc().toIso8601String(),
     'remind_at': remindAt?.toUtc().toIso8601String(),
     'assigned_to': assignedTo,
+    'ring_alarm': ringAlarm,
     'show_progress': ?showProgress,
   };
 }

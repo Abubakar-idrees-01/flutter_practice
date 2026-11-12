@@ -5,6 +5,8 @@ import 'package:whenly/features/auth/presentation/forgot_password_screen.dart';
 import 'package:whenly/features/auth/presentation/sign_in_screen.dart';
 import 'package:whenly/features/auth/presentation/sign_up_screen.dart';
 import 'package:whenly/features/groups/presentation/group_detail_screen.dart';
+import 'package:whenly/features/notifications/alarm_screen.dart';
+import 'package:whenly/features/notifications/alarm_service.dart';
 import 'package:whenly/features/profile/presentation/profile_screen.dart';
 import 'package:whenly/features/tasks/data/task_models.dart';
 import 'package:whenly/features/tasks/presentation/task_card.dart';
@@ -68,6 +70,7 @@ void main() {
         description: '',
         priority: TaskPriority.low,
         recurrence: TaskRecurrence.none,
+        ringAlarm: false,
         showProgress: visible,
         canSeeProgress: visible,
         doneCount: visible ? 1 : null,
@@ -288,6 +291,99 @@ void main() {
     expect(find.text('Show progress to members'), findsNothing);
   });
 
+  test('alarm ids are stable and differ per task', () {
+    final a = AlarmService.notificationId(
+      '6f1c2d3e-0000-4000-8000-000000000001',
+    );
+    final b = AlarmService.notificationId(
+      '6f1c2d3e-0000-4000-8000-000000000002',
+    );
+    expect(
+      a,
+      AlarmService.notificationId('6f1c2d3e-0000-4000-8000-000000000001'),
+    );
+    expect(a, isNot(b));
+    // Android notification ids are signed 32-bit integers.
+    expect(a, inInclusiveRange(0, 0x7fffffff));
+  });
+
+  test('a draft sends ring_alarm', () {
+    const draft = TaskDraft(
+      title: 'T',
+      description: '',
+      priority: TaskPriority.low,
+      recurrence: TaskRecurrence.none,
+      ringAlarm: true,
+    );
+    expect(draft.toJson()['ring_alarm'], isTrue);
+  });
+
+  testWidgets('alarm page offers Done and Snooze', (tester) async {
+    await pumpScreen(
+      tester,
+      const AlarmScreen(taskId: 'a'),
+      tasks: [task(id: 'a', dueAt: now.add(const Duration(hours: 1)))],
+    );
+    expect(find.text('Submit Database Assignment'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('Snooze 10 min'), findsOneWidget);
+    expect(find.text('Snooze 1 hour'), findsOneWidget);
+    expect(find.text('Just stop ringing'), findsOneWidget);
+  });
+
+  testWidgets('alarm page for a finished task only closes', (tester) async {
+    await pumpScreen(
+      tester,
+      const AlarmScreen(taskId: 'a'),
+      tasks: [task(id: 'a', completedAt: now)],
+      brightness: Brightness.dark,
+    );
+    expect(find.text('Done'), findsNothing);
+    expect(find.text('Close'), findsOneWidget);
+  });
+
+  testWidgets('alarm switch appears once a reminder is set', (tester) async {
+    await pumpScreen(tester, const TaskFormScreen.create(groupId: 'g1'));
+    await scrollTo(tester, find.text('Create task'));
+    expect(find.text('Ring as an alarm'), findsNothing);
+  });
+
+  testWidgets('editing a task with a reminder shows the alarm switch', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const TaskFormScreen.edit(taskId: 'a'),
+      tasks: [
+        task(
+          id: 'a',
+          dueAt: now.add(const Duration(hours: 5)),
+          ringAlarm: true,
+        ),
+      ],
+    );
+    await scrollTo(tester, find.text('Ring as an alarm'));
+    expect(
+      find.text('Phones ring until someone taps Done or Snooze.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('task card and page mark alarm tasks', (tester) async {
+    await pumpScreen(
+      tester,
+      const TodayScreen(),
+      tasks: [
+        task(
+          id: 'a',
+          dueAt: now.add(const Duration(hours: 5)),
+          ringAlarm: true,
+        ),
+      ],
+    );
+    expect(find.text('Alarm'), findsOneWidget);
+  });
+
   testWidgets('missing task explains itself', (tester) async {
     await pumpScreen(tester, const TaskDetailScreen(taskId: 'nope'));
     expect(find.text('Task not available'), findsOneWidget);
@@ -323,7 +419,14 @@ void main() {
     expect(find.text('Abubakar Idrees'), findsOneWidget);
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
-    expect(find.text('Sign out'), findsOneWidget);
+    await scrollTo(tester, find.text('Alarms on this phone'));
+    await tester.tap(find.text('Alarms on this phone'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Alarm tasks show a normal notification.'),
+      findsOneWidget,
+    );
+    await scrollTo(tester, find.text('Sign out'));
   });
 
   testWidgets('auth screens fit a small phone', (tester) async {

@@ -113,6 +113,12 @@ class TaskCard extends ConsumerWidget {
                         label: '${task.doneCount}/${task.targetCount}',
                         color: muted,
                       ),
+                    if (task.ringAlarm && task.remindAt != null && !done)
+                      _Pill(
+                        icon: Icons.alarm_rounded,
+                        label: 'Alarm',
+                        color: scheme.primary,
+                      ),
                     if (task.recurrence != TaskRecurrence.none)
                       _Pill(
                         icon: Icons.repeat_rounded,

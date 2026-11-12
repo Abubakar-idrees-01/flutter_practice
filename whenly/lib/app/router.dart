@@ -13,6 +13,7 @@ import '../features/groups/presentation/find_groups_screen.dart';
 import '../features/groups/presentation/group_detail_screen.dart';
 import '../features/groups/presentation/group_settings_screen.dart';
 import '../features/groups/presentation/my_groups_screen.dart';
+import '../features/notifications/alarm_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/tasks/presentation/task_detail_screen.dart';
 import '../features/tasks/presentation/task_form_screen.dart';
@@ -97,6 +98,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/tasks/:id/edit',
         builder: (_, state) =>
             TaskFormScreen.edit(taskId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/alarm/:id',
+        builder: (_, state) => AlarmScreen(taskId: state.pathParameters['id']!),
       ),
       GoRoute(path: '/auth/sign-in', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/auth/sign-up', builder: (_, _) => const SignUpScreen()),

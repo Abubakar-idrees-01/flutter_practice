@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +9,7 @@ import '../../app/router.dart';
 import '../../core/supabase/supabase_providers.dart';
 import '../../core/utils/feedback.dart';
 import '../tasks/data/task_repository.dart';
+import 'alarm_service.dart';
 import 'push_service.dart';
 
 /// Sits above the whole app: registers the phone for push, shows a banner for
@@ -44,6 +46,52 @@ class _PushListenerState extends ConsumerState<PushListener> {
     FirebaseMessaging.instance.getInitialMessage().then((message) {
       if (message != null && mounted) _open(message);
     });
+
+    _startAlarms();
+  }
+
+  Future<void> _startAlarms() async {
+    await AlarmService.initialize(onResponse: _onAlarmResponse);
+    // The app was closed and the user tapped an alarm (or its buttons).
+    final launch = await AlarmService.launchResponse();
+    if (launch != null && mounted) await _onAlarmResponse(launch);
+  }
+
+  /// The user tapped a ringing alarm, or its Done / Snooze button.
+  Future<void> _onAlarmResponse(NotificationResponse response) async {
+    final taskId = response.payload;
+    if (taskId == null || taskId.isEmpty) return;
+    await AlarmService.stop(taskId);
+    if (!mounted || ref.read(currentUserProvider) == null) return;
+
+    final repository = ref.read(taskRepositoryProvider);
+    final String message;
+    try {
+      switch (response.actionId) {
+        case alarmActionDone:
+          await repository.setDone(taskId, done: true);
+          message = 'Marked as done';
+        case alarmActionSnooze:
+          await repository.snooze(
+            taskId,
+            DateTime.now().add(alarmSnoozeDuration),
+          );
+          message = 'Snoozed for ${alarmSnoozeDuration.inMinutes} minutes';
+        default:
+          ref.read(routerProvider).push('/alarm/$taskId');
+          return;
+      }
+    } catch (error) {
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(friendlyError(error))),
+      );
+      return;
+    }
+    if (!mounted) return;
+    refreshTasks(ref);
+    scaffoldMessengerKey.currentState?.showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   @override
@@ -66,6 +114,14 @@ class _PushListenerState extends ConsumerState<PushListener> {
 
   void _showInApp(RemoteMessage message) {
     refreshTasks(ref);
+    // An alarm that arrives while the app is open: ring, and show its page.
+    if (message.data['kind'] == 'alarm') {
+      final taskId = message.data['task_id'] as String? ?? '';
+      if (taskId.isEmpty) return;
+      AlarmService.ringFromPush(message.data);
+      ref.read(routerProvider).push('/alarm/$taskId');
+      return;
+    }
     final title = message.notification?.title;
     if (title == null) return;
     final taskId = message.data['task_id'] as String?;

@@ -54,6 +54,7 @@ Task task({
   bool canEdit = true,
   bool canManage = true,
   bool showProgress = false,
+  bool ringAlarm = false,
   TaskRecurrence recurrence = TaskRecurrence.none,
 }) => Task(
   id: id,
@@ -69,6 +70,7 @@ Task task({
   assigneeName: assigneeName,
   myCompletedAt: completedAt,
   mySnoozedUntil: snoozedUntil,
+  ringAlarm: ringAlarm,
   showProgress: showProgress,
   // Like the server: managers always see progress, members only when on.
   canSeeProgress: canManage || showProgress,

@@ -9,6 +9,7 @@ import '../../../core/widgets/app_background.dart';
 import '../../../core/widgets/art3d.dart';
 import '../../../core/widgets/soft_card.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../notifications/alarm_service.dart';
 import '../../notifications/push_service.dart';
 import '../data/profile_repository.dart';
 
@@ -73,6 +74,7 @@ class ProfileScreen extends ConsumerWidget {
     final profile = ref.watch(myProfileProvider);
     final email = ref.watch(currentUserProvider)?.email ?? '';
     final themeMode = ref.watch(themeModeProvider);
+    final alarmsEnabled = ref.watch(alarmsEnabledProvider);
 
     return AppScaffold(
       background: false,
@@ -205,6 +207,27 @@ class ProfileScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (AlarmService.supported) ...[
+                const SizedBox(height: 16),
+                SoftCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: SwitchListTile(
+                    secondary: const Art3D(Art.alarm, size: 36),
+                    title: const Text('Alarms on this phone'),
+                    subtitle: Text(
+                      alarmsEnabled
+                          ? 'Alarm tasks ring until you respond.'
+                          : 'Alarm tasks show a normal notification.',
+                    ),
+                    value: alarmsEnabled,
+                    onChanged: (value) =>
+                        ref.read(alarmsEnabledProvider.notifier).set(value),
+                  ),
+                ),
+              ],
               const SizedBox(height: 24),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
