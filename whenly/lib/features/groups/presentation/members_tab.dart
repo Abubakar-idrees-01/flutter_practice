@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase/supabase_providers.dart';
 import '../../../core/utils/feedback.dart';
+import '../../../core/widgets/art3d.dart';
 import '../data/group_models.dart';
 import '../data/group_repository.dart';
 import 'group_widgets.dart';
@@ -40,64 +41,69 @@ class MembersTab extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      // Sized to its content and scrollable, so it fits short screens.
+      isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(
-                member.fullName,
-                style: Theme.of(context).textTheme.titleMedium,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(
+                  member.fullName,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                subtitle: Text('Current role: ${member.role.label}'),
               ),
-              subtitle: Text('Current role: ${member.role.label}'),
-            ),
-            if (group.myRole == GroupRole.owner)
-              for (final role in const [
-                GroupRole.admin,
-                GroupRole.member,
-                GroupRole.viewer,
-              ])
-                if (role != member.role)
-                  ListTile(
-                    leading: const Icon(Icons.badge_outlined),
-                    title: Text('Make ${role.label.toLowerCase()}'),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      _run(
-                        context,
-                        ref,
-                        () => repository.setMemberRole(
-                          group.id,
-                          member.userId,
-                          role,
-                        ),
-                      );
-                    },
-                  ),
-            ListTile(
-              leading: Icon(
-                Icons.person_remove_outlined,
-                color: Theme.of(context).colorScheme.error,
+              if (group.myRole == GroupRole.owner)
+                for (final role in const [
+                  GroupRole.admin,
+                  GroupRole.member,
+                  GroupRole.viewer,
+                ])
+                  if (role != member.role)
+                    ListTile(
+                      leading: const Icon(Icons.badge_outlined),
+                      title: Text('Make ${role.label.toLowerCase()}'),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _run(
+                          context,
+                          ref,
+                          () => repository.setMemberRole(
+                            group.id,
+                            member.userId,
+                            role,
+                          ),
+                        );
+                      },
+                    ),
+              ListTile(
+                leading: Icon(
+                  Icons.person_remove_outlined,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: const Text('Remove from group'),
+                onTap: () async {
+                  Navigator.pop(sheetContext);
+                  final confirmed = await confirmAction(
+                    context,
+                    title: 'Remove ${member.fullName}?',
+                    message:
+                        'They will lose access to this group and its tasks.',
+                    confirmLabel: 'Remove',
+                  );
+                  if (!confirmed || !context.mounted) return;
+                  await _run(
+                    context,
+                    ref,
+                    () => repository.removeMember(group.id, member.userId),
+                  );
+                },
               ),
-              title: const Text('Remove from group'),
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                final confirmed = await confirmAction(
-                  context,
-                  title: 'Remove ${member.fullName}?',
-                  message: 'They will lose access to this group and its tasks.',
-                  confirmLabel: 'Remove',
-                );
-                if (!confirmed || !context.mounted) return;
-                await _run(
-                  context,
-                  ref,
-                  () => repository.removeMember(group.id, member.userId),
-                );
-              },
-            ),
-            const SizedBox(height: 8),
-          ],
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -113,7 +119,7 @@ class MembersTab extends ConsumerWidget {
       child: members.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => EmptyState(
-          icon: Icons.cloud_off_outlined,
+          art: Art.cloud,
           title: 'Could not load members',
           message: friendlyError(error),
         ),

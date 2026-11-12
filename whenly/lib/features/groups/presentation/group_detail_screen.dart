@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/feedback.dart';
+import '../../../core/widgets/app_background.dart';
+import '../../../core/widgets/art3d.dart';
 import '../data/group_models.dart';
 import '../data/group_repository.dart';
-import 'group_widgets.dart';
 import 'invite_sheet.dart';
 import 'members_tab.dart';
+import '../../tasks/presentation/group_tasks_tab.dart';
 
 class GroupDetailScreen extends ConsumerWidget {
   const GroupDetailScreen({super.key, required this.groupId});
@@ -29,7 +31,7 @@ class GroupDetailScreen extends ConsumerWidget {
     try {
       await ref.read(groupRepositoryProvider).leave(group.id);
       ref.invalidate(myGroupsProvider);
-      if (context.mounted) context.go('/');
+      if (context.mounted) context.go('/groups');
     } catch (error) {
       if (context.mounted) showMessage(context, friendlyError(error));
     }
@@ -40,24 +42,24 @@ class GroupDetailScreen extends ConsumerWidget {
     final group = ref.watch(groupProvider(groupId));
 
     return group.when(
-      loading: () => Scaffold(
+      loading: () => AppScaffold(
         appBar: AppBar(),
         body: const Center(child: CircularProgressIndicator()),
       ),
-      error: (error, _) => Scaffold(
+      error: (error, _) => AppScaffold(
         appBar: AppBar(),
         body: EmptyState(
-          icon: Icons.cloud_off_outlined,
+          art: Art.cloud,
           title: 'Could not load this group',
           message: friendlyError(error),
         ),
       ),
       data: (group) {
         if (group == null) {
-          return Scaffold(
+          return AppScaffold(
             appBar: AppBar(),
             body: const EmptyState(
-              icon: Icons.lock_outline,
+              art: Art.ghost,
               title: 'Group not available',
               message: 'It was deleted, or you are no longer a member.',
             ),
@@ -65,7 +67,15 @@ class GroupDetailScreen extends ConsumerWidget {
         }
         return DefaultTabController(
           length: 2,
-          child: Scaffold(
+          child: AppScaffold(
+            floatingActionButton: group.canCreateTasks
+                ? FloatingActionButton.extended(
+                    onPressed: () =>
+                        context.push('/groups/${group.id}/tasks/new'),
+                    icon: const Icon(Icons.add_task_rounded),
+                    label: const Text('Add task'),
+                  )
+                : null,
             appBar: AppBar(
               title: Text(group.name),
               actions: [
@@ -106,11 +116,7 @@ class GroupDetailScreen extends ConsumerWidget {
             ),
             body: TabBarView(
               children: [
-                const EmptyState(
-                  icon: Icons.task_alt,
-                  title: 'Tasks are coming next',
-                  message: 'This tab will show the group\'s tasks.',
-                ),
+                GroupTasksTab(group: group),
                 MembersTab(group: group),
               ],
             ),

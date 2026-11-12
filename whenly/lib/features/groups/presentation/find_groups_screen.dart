@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/feedback.dart';
+import '../../../core/widgets/app_background.dart';
+import '../../../core/widgets/art3d.dart';
+import '../../../core/widgets/soft_card.dart';
 import '../data/group_models.dart';
 import '../data/group_repository.dart';
 import 'group_widgets.dart';
@@ -38,7 +41,7 @@ class _FindGroupsScreenState extends ConsumerState<FindGroupsScreen> {
   Widget build(BuildContext context) {
     final results = ref.watch(groupSearchProvider(_query));
 
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(title: const Text('Find a group')),
       body: Column(
         children: [
@@ -58,22 +61,24 @@ class _FindGroupsScreenState extends ConsumerState<FindGroupsScreen> {
             child: results.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => EmptyState(
-                icon: Icons.cloud_off_outlined,
+                art: Art.cloud,
                 title: 'Search failed',
                 message: friendlyError(error),
               ),
               data: (groups) {
                 if (groups.isEmpty) {
                   return const EmptyState(
-                    icon: Icons.search_off,
+                    art: Art.search,
                     title: 'No groups found',
                     message:
                         'Hidden groups never show here. '
                         'Ask the owner for an invite code.',
                   );
                 }
-                return ListView.builder(
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   itemCount: groups.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) =>
                       _ResultTile(group: groups[index]),
                 );
@@ -99,14 +104,45 @@ class _ResultTile extends ConsumerWidget {
       '$members ${members == 1 ? 'member' : 'members'}',
       if (group.description.isNotEmpty) group.description,
     ].join(' · ');
-    return ListTile(
-      leading: CircleAvatar(child: Icon(visibilityIcon(group.visibility))),
-      title: Text(group.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(details, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: FilledButton.tonal(
-        style: FilledButton.styleFrom(minimumSize: const Size(72, 40)),
-        onPressed: () => joinFoundGroup(context, ref, group),
-        child: const Text('Join'),
+    final theme = Theme.of(context);
+    return SoftCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      child: Row(
+        children: [
+          Art3D(visibilityArt(group.visibility), size: 42),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  group.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  details,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton.tonal(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(72, 40),
+              elevation: 0,
+            ),
+            onPressed: () => joinFoundGroup(context, ref, group),
+            child: const Text('Join'),
+          ),
+        ],
       ),
     );
   }

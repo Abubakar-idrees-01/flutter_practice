@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/feedback.dart';
+import '../../../core/widgets/art3d.dart';
 import '../data/auth_repository.dart';
 import 'auth_layout.dart';
 
@@ -18,7 +19,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
-  bool _hidePassword = true;
 
   @override
   void dispose() {
@@ -45,73 +45,56 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthLayout(
+      art: Art.bell,
       title: 'Welcome back',
       subtitle: 'Sign in to see your groups and reminders.',
-      children: [
-        Form(
-          key: _formKey,
-          child: AutofillGroup(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.mail_outline),
-                  ),
-                  validator: validateEmail,
+      form: Form(
+        key: _formKey,
+        child: AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.mail_outline_rounded),
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _password,
-                  obscureText: _hidePassword,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.password],
-                  onFieldSubmitted: (_) => _submit(),
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: IconButton(
-                      tooltip: _hidePassword
-                          ? 'Show password'
-                          : 'Hide password',
-                      icon: Icon(
-                        _hidePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                      ),
-                      onPressed: () =>
-                          setState(() => _hidePassword = !_hidePassword),
-                    ),
-                  ),
-                  validator: (value) => (value == null || value.isEmpty)
-                      ? 'Enter your password'
-                      : null,
+                validator: validateEmail,
+              ),
+              const SizedBox(height: 14),
+              PasswordField(
+                controller: _password,
+                label: 'Password',
+                autofillHints: const [AutofillHints.password],
+                onSubmitted: _submit,
+                validator: (value) => (value == null || value.isEmpty)
+                    ? 'Enter your password'
+                    : null,
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _busy ? null : () => context.go('/auth/forgot'),
+                  child: const Text('Forgot password?'),
                 ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  child: _busy
-                      ? const SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Sign in'),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 4),
+              FilledButton(
+                onPressed: _busy ? null : _submit,
+                child: _busy ? buttonSpinner : const Text('Sign in'),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        TextButton(
-          onPressed: _busy ? null : () => context.go('/auth/sign-up'),
-          child: const Text('New here? Create an account'),
-        ),
-      ],
+      ),
+      footer: TextButton(
+        onPressed: _busy ? null : () => context.go('/auth/sign-up'),
+        child: const Text('New here? Create an account'),
+      ),
     );
   }
 }

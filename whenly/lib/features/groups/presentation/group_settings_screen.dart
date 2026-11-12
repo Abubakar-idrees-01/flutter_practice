@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/feedback.dart';
+import '../../../core/widgets/app_background.dart';
 import '../data/group_models.dart';
 import '../data/group_repository.dart';
 import 'group_widgets.dart';
@@ -16,7 +17,7 @@ class GroupSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final group = ref.watch(groupProvider(groupId)).value;
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(title: const Text('Group settings')),
       body: group == null
           ? const Center(child: CircularProgressIndicator())
@@ -104,7 +105,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
     try {
       await ref.read(groupRepositoryProvider).delete(widget.group.id);
       ref.invalidate(myGroupsProvider);
-      if (mounted) context.go('/');
+      if (mounted) context.go('/groups');
     } catch (error) {
       if (mounted) {
         showMessage(context, friendlyError(error));

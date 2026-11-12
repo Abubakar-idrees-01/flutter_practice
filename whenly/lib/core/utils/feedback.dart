@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Lets code without a BuildContext (push notifications, flows that finish
+/// after their screen closed) show a message.
+final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
 /// Turns an exception into a message that is safe to show to the user.
 String friendlyError(Object error) {
   if (error is AuthException) return error.message;

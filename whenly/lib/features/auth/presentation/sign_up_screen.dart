@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/feedback.dart';
+import '../../../core/widgets/art3d.dart';
 import '../data/auth_repository.dart';
 import 'auth_layout.dart';
 
@@ -19,7 +20,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
-  bool _hidePassword = true;
 
   @override
   void dispose() {
@@ -59,91 +59,64 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthLayout(
+      art: Art.rocket,
       title: 'Create your account',
       subtitle: 'Keep your group on time, together.',
-      children: [
-        Form(
-          key: _formKey,
-          child: AutofillGroup(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  controller: _name,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.name],
-                  maxLength: 80,
-                  decoration: const InputDecoration(
-                    labelText: 'Full name',
-                    prefixIcon: Icon(Icons.person_outline),
-                    counterText: '',
-                  ),
-                  validator: (value) =>
-                      (value == null || value.trim().length < 2)
-                      ? 'Enter your name'
-                      : null,
+      form: Form(
+        key: _formKey,
+        child: AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _name,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.name],
+                maxLength: 80,
+                decoration: const InputDecoration(
+                  labelText: 'Full name',
+                  prefixIcon: Icon(Icons.person_outline_rounded),
+                  counterText: '',
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.mail_outline),
-                  ),
-                  validator: validateEmail,
+                validator: (value) => (value == null || value.trim().length < 2)
+                    ? 'Enter your name'
+                    : null,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.mail_outline_rounded),
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _password,
-                  obscureText: _hidePassword,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.newPassword],
-                  onFieldSubmitted: (_) => _submit(),
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    helperText: 'At least 8 characters',
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: IconButton(
-                      tooltip: _hidePassword
-                          ? 'Show password'
-                          : 'Hide password',
-                      icon: Icon(
-                        _hidePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                      ),
-                      onPressed: () =>
-                          setState(() => _hidePassword = !_hidePassword),
-                    ),
-                  ),
-                  validator: (value) => (value == null || value.length < 8)
-                      ? 'Use at least 8 characters'
-                      : null,
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  child: _busy
-                      ? const SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Create account'),
-                ),
-              ],
-            ),
+                validator: validateEmail,
+              ),
+              const SizedBox(height: 14),
+              PasswordField(
+                controller: _password,
+                label: 'Password',
+                helperText: 'At least 8 characters',
+                autofillHints: const [AutofillHints.newPassword],
+                onSubmitted: _submit,
+                validator: validateNewPassword,
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: _busy ? null : _submit,
+                child: _busy ? buttonSpinner : const Text('Create account'),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        TextButton(
-          onPressed: _busy ? null : () => context.go('/auth/sign-in'),
-          child: const Text('Already have an account? Sign in'),
-        ),
-      ],
+      ),
+      footer: TextButton(
+        onPressed: _busy ? null : () => context.go('/auth/sign-in'),
+        child: const Text('Already have an account? Sign in'),
+      ),
     );
   }
 }

@@ -1,11 +1,13 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
 import 'core/config/env.dart';
+import 'core/theme/theme_mode_controller.dart';
+import 'features/notifications/push_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,9 +17,8 @@ Future<void> main() async {
     return;
   }
 
-  // Firebase is only used to deliver push notifications. It is set up for
-  // Android so far; iOS is added once the Apple app is registered.
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+  // Firebase is only used to deliver push notifications.
+  if (pushSupported) {
     await Firebase.initializeApp();
   }
 
@@ -26,5 +27,12 @@ Future<void> main() async {
     publishableKey: Env.supabasePublishableKey,
   );
 
-  runApp(const ProviderScope(child: WhenlyApp()));
+  final preferences = await SharedPreferences.getInstance();
+
+  runApp(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+      child: const WhenlyApp(),
+    ),
+  );
 }

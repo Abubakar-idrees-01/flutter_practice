@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/theme/theme_mode_controller.dart';
+import '../core/utils/feedback.dart';
+import '../features/notifications/push_listener.dart';
 import 'router.dart';
 
 class WhenlyApp extends ConsumerWidget {
@@ -12,9 +15,12 @@ class WhenlyApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Whenly',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: scaffoldMessengerKey,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => PushListener(child: child!),
     );
   }
 }

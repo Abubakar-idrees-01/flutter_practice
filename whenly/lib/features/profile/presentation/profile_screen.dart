@@ -2,8 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase/supabase_providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_mode_controller.dart';
 import '../../../core/utils/feedback.dart';
+import '../../../core/widgets/app_background.dart';
+import '../../../core/widgets/art3d.dart';
+import '../../../core/widgets/soft_card.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../notifications/push_service.dart';
 import '../data/profile_repository.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -32,6 +38,7 @@ class ProfileScreen extends ConsumerWidget {
             child: const Text('Cancel'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
             onPressed: () => Navigator.pop(context, controller.text.trim()),
             child: const Text('Save'),
           ),
@@ -47,44 +54,166 @@ class ProfileScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    final confirmed = await confirmAction(
+      context,
+      title: 'Sign out?',
+      message: 'You will stop getting reminders on this phone.',
+      confirmLabel: 'Sign out',
+    );
+    if (!confirmed) return;
+    // Unlink the phone first, while we are still allowed to.
+    await ref.read(pushServiceProvider).unregister();
+    await ref.read(authRepositoryProvider).signOut();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
     final profile = ref.watch(myProfileProvider);
     final email = ref.watch(currentUserProvider)?.email ?? '';
+    final themeMode = ref.watch(themeModeProvider);
 
-    return Scaffold(
+    return AppScaffold(
+      background: false,
       appBar: AppBar(title: const Text('Profile')),
       body: profile.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(friendlyError(error))),
+        error: (error, _) => EmptyState(
+          art: Art.cloud,
+          title: 'Could not load your profile',
+          message: friendlyError(error),
+          action: OutlinedButton(
+            onPressed: () => ref.invalidate(myProfileProvider),
+            child: const Text('Try again'),
+          ),
+        ),
         data: (profile) {
           if (profile == null) return const SizedBox.shrink();
+          final name = profile.fullName.isEmpty ? 'No name' : profile.fullName;
           return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              ListTile(
-                leading: const Icon(Icons.person_outline),
-                title: const Text('Name'),
-                subtitle: Text(
-                  profile.fullName.isEmpty ? 'Not set' : profile.fullName,
-                ),
-                trailing: const Icon(Icons.edit_outlined),
+              SoftCard(
+                gradient: AppColors.brandGradient,
+                radius: 28,
+                padding: const EdgeInsets.all(20),
                 onTap: () => _editName(context, ref, profile),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 30,
+                      backgroundColor: Colors.white.withValues(alpha: 0.22),
+                      child: Text(
+                        name.characters.first.toUpperCase(),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.edit_rounded, color: Colors.white),
+                  ],
+                ),
               ),
-              ListTile(
-                leading: const Icon(Icons.mail_outline),
-                title: const Text('Email'),
-                subtitle: Text(email),
+              const SizedBox(height: 16),
+              SoftCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Appearance', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<ThemeMode>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(
+                            value: ThemeMode.system,
+                            icon: Icon(Icons.phone_android_rounded),
+                            label: Text('Auto'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.light,
+                            icon: Icon(Icons.light_mode_rounded),
+                            label: Text('Light'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.dark,
+                            icon: Icon(Icons.dark_mode_rounded),
+                            label: Text('Dark'),
+                          ),
+                        ],
+                        selected: {themeMode},
+                        onSelectionChanged: (selection) => ref
+                            .read(themeModeProvider.notifier)
+                            .select(selection.first),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              ListTile(
-                leading: const Icon(Icons.workspace_premium_outlined),
-                title: const Text('Plan'),
-                subtitle: Text(profile.isPro ? 'Pro' : 'Free'),
+              const SizedBox(height: 16),
+              SoftCard(
+                child: Row(
+                  children: [
+                    Art3D(profile.isPro ? Art.trophy : Art.sparkles, size: 40),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            profile.isPro ? 'Pro plan' : 'Free plan',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          Text(
+                            profile.isPro
+                                ? 'Thank you for supporting Whenly.'
+                                : 'Everything you need to get started.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const Divider(),
-              ListTile(
-                leading: const Icon(Icons.logout),
-                title: const Text('Sign out'),
-                onTap: () => ref.read(authRepositoryProvider).signOut(),
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  foregroundColor: theme.colorScheme.error,
+                ),
+                onPressed: () => _signOut(context, ref),
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Sign out'),
               ),
             ],
           );

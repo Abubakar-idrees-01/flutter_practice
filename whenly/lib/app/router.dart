@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/supabase/supabase_providers.dart';
+import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/sign_up_screen.dart';
 import '../features/groups/presentation/create_group_screen.dart';
@@ -13,6 +14,10 @@ import '../features/groups/presentation/group_detail_screen.dart';
 import '../features/groups/presentation/group_settings_screen.dart';
 import '../features/groups/presentation/my_groups_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/tasks/presentation/task_detail_screen.dart';
+import '../features/tasks/presentation/task_form_screen.dart';
+import '../features/today/presentation/today_screen.dart';
+import 'home_shell.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final auth = ref.watch(supabaseProvider).auth;
@@ -31,36 +36,73 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const MyGroupsScreen()),
+      // The three tabs. Each keeps its own scroll position and state.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            HomeShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/', builder: (_, _) => const TodayScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/groups',
+                builder: (_, _) => const MyGroupsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (_, _) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      // Full-screen pages, shown above the tabs.
       GoRoute(
         path: '/groups/new',
-        builder: (context, state) => const CreateGroupScreen(),
+        builder: (_, _) => const CreateGroupScreen(),
       ),
       GoRoute(
         path: '/groups/find',
-        builder: (context, state) => const FindGroupsScreen(),
+        builder: (_, _) => const FindGroupsScreen(),
       ),
       GoRoute(
         path: '/groups/:id',
-        builder: (context, state) =>
+        builder: (_, state) =>
             GroupDetailScreen(groupId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/groups/:id/settings',
-        builder: (context, state) =>
+        builder: (_, state) =>
             GroupSettingsScreen(groupId: state.pathParameters['id']!),
       ),
       GoRoute(
-        path: '/profile',
-        builder: (context, state) => const ProfileScreen(),
+        path: '/groups/:id/tasks/new',
+        builder: (_, state) =>
+            TaskFormScreen.create(groupId: state.pathParameters['id']!),
       ),
       GoRoute(
-        path: '/auth/sign-in',
-        builder: (context, state) => const SignInScreen(),
+        path: '/tasks/:id',
+        builder: (_, state) =>
+            TaskDetailScreen(taskId: state.pathParameters['id']!),
       ),
       GoRoute(
-        path: '/auth/sign-up',
-        builder: (context, state) => const SignUpScreen(),
+        path: '/tasks/:id/edit',
+        builder: (_, state) =>
+            TaskFormScreen.edit(taskId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: '/auth/sign-in', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/auth/sign-up', builder: (_, _) => const SignUpScreen()),
+      GoRoute(
+        path: '/auth/forgot',
+        builder: (_, _) => const ForgotPasswordScreen(),
       ),
     ],
   );

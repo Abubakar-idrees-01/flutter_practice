@@ -32,4 +32,20 @@ class AuthRepository {
   }
 
   Future<void> signOut() => _auth.signOut();
+
+  /// Emails a one-time code for choosing a new password.
+  Future<void> sendPasswordResetCode(String email) {
+    return _auth.resetPasswordForEmail(email);
+  }
+
+  /// Checks the emailed code, then sets the new password. The user is signed
+  /// in afterwards.
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _auth.verifyOTP(email: email, token: code, type: OtpType.recovery);
+    await _auth.updateUser(UserAttributes(password: newPassword));
+  }
 }

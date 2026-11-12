@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/feedback.dart';
+import '../../../core/widgets/app_background.dart';
 import '../data/group_models.dart';
 import '../data/group_repository.dart';
 import 'group_widgets.dart';
@@ -56,7 +57,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(title: const Text('Create a group')),
       body: Form(
         key: _formKey,
