@@ -59,8 +59,8 @@ void main() {
       );
     });
 
-    test('someone else\'s task is done when its assignee finished', () {
-      final theirs = Task(
+    test('someone else\'s task shows done only when progress is visible', () {
+      Task theirs({required bool visible}) => Task(
         id: 'x',
         groupId: 'g1',
         groupName: 'G',
@@ -68,13 +68,35 @@ void main() {
         description: '',
         priority: TaskPriority.low,
         recurrence: TaskRecurrence.none,
-        doneCount: 1,
-        targetCount: 1,
+        showProgress: visible,
+        canSeeProgress: visible,
+        doneCount: visible ? 1 : null,
+        targetCount: visible ? 1 : null,
         canAct: false,
         canEdit: false,
+        canManage: false,
         assignedTo: 'u9',
       );
-      expect(theirs.isDone, isTrue);
+      expect(theirs(visible: true).isDone, isTrue);
+      expect(theirs(visible: false).isDone, isFalse);
+    });
+
+    test('a draft only sends show_progress when it is set', () {
+      const base = TaskDraft(
+        title: 'T',
+        description: '',
+        priority: TaskPriority.low,
+        recurrence: TaskRecurrence.none,
+      );
+      expect(base.toJson().containsKey('show_progress'), isFalse);
+      const shared = TaskDraft(
+        title: 'T',
+        description: '',
+        priority: TaskPriority.low,
+        recurrence: TaskRecurrence.none,
+        showProgress: true,
+      );
+      expect(shared.toJson()['show_progress'], isTrue);
     });
 
     test('open tasks sort overdue first, snoozed last', () {
@@ -200,6 +222,70 @@ void main() {
     expect(find.text('Mark as done'), findsNothing);
     expect(find.byTooltip('Edit task'), findsNothing);
     expect(find.text('Sara'), findsOneWidget);
+  });
+
+  testWidgets('member does not see progress on a private task', (tester) async {
+    await pumpScreen(
+      tester,
+      const TaskDetailScreen(taskId: 'p'),
+      tasks: [task(id: 'p', canManage: false, canEdit: false)],
+    );
+    expect(find.text('Mark as done'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.text('Progress'), findsNothing);
+    expect(find.text('Ali'), findsNothing);
+  });
+
+  testWidgets('member sees progress once an admin shares it', (tester) async {
+    await pumpScreen(
+      tester,
+      const TaskDetailScreen(taskId: 'p'),
+      tasks: [
+        task(id: 'p', canManage: false, canEdit: false, showProgress: true),
+      ],
+    );
+    await scrollTo(tester, find.text('All members can see this'));
+    expect(find.text('3 of 12 done'), findsOneWidget);
+  });
+
+  testWidgets('admin sees progress with a private note', (tester) async {
+    await pumpScreen(
+      tester,
+      const TaskDetailScreen(taskId: 'p'),
+      tasks: [task(id: 'p')],
+    );
+    await scrollTo(tester, find.text('Only the owner and admins can see this'));
+  });
+
+  testWidgets('task card hides the done count from members', (tester) async {
+    await pumpScreen(
+      tester,
+      const TodayScreen(),
+      tasks: [task(id: 'p', canManage: false)],
+    );
+    expect(find.text('3/12'), findsNothing);
+  });
+
+  testWidgets('task card shows the done count to admins', (tester) async {
+    await pumpScreen(tester, const TodayScreen(), tasks: [task(id: 'p')]);
+    expect(find.text('3/12'), findsOneWidget);
+  });
+
+  testWidgets('only managers get the share-progress switch', (tester) async {
+    // g1: owner. g2: plain member.
+    await pumpScreen(tester, const TaskFormScreen.create(groupId: 'g1'));
+    await scrollTo(tester, find.text('Show progress to members'));
+    await tester.tap(find.text('Show progress to members'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Everyone in the group sees who has finished.'),
+      findsOneWidget,
+    );
+
+    await pumpScreen(tester, const TaskFormScreen.create(groupId: 'g2'));
+    await scrollTo(tester, find.text('Create task'));
+    expect(find.text('Show progress to members'), findsNothing);
   });
 
   testWidgets('missing task explains itself', (tester) async {

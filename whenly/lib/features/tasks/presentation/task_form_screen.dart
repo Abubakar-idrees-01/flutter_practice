@@ -102,6 +102,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       ? _Reminder.none
       : _Reminder.forTask(widget.task!);
   late DateTime? _customRemindAt = widget.task?.remindAt;
+  late bool _showProgress = widget.task?.showProgress ?? false;
   bool _busy = false;
 
   @override
@@ -188,6 +189,17 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     return null;
   }
 
+  /// Owners and admins choose who sees progress. An existing task already
+  /// says whether we are one; a new task follows the group role.
+  bool _isManager({required bool listen}) {
+    final known = widget.task?.canManage;
+    if (known != null) return known;
+    final group = listen
+        ? ref.watch(groupProvider(widget.groupId))
+        : ref.read(groupProvider(widget.groupId));
+    return group.value?.myRole.isManager ?? false;
+  }
+
   Future<void> _save() async {
     if (_busy || !_formKey.currentState!.validate()) return;
     final problem = _problem();
@@ -197,6 +209,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     }
 
     setState(() => _busy = true);
+    final isManager = _isManager(listen: false);
     final draft = TaskDraft(
       title: _title.text.trim(),
       description: _description.text.trim(),
@@ -205,6 +218,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       dueAt: _dueAt,
       remindAt: _remindAt,
       assignedTo: _assignedTo,
+      showProgress: isManager ? _showProgress : null,
     );
     try {
       final repository = ref.read(taskRepositoryProvider);
@@ -353,6 +367,23 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                 ? (value) => setState(() => _recurrence = value!)
                 : null,
           ),
+          if (_isManager(listen: true)) ...[
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              secondary: Icon(
+                _showProgress ? Icons.visibility_rounded : Icons.lock_rounded,
+              ),
+              title: const Text('Show progress to members'),
+              subtitle: Text(
+                _showProgress
+                    ? 'Everyone in the group sees who has finished.'
+                    : 'Only the owner and admins see who has finished.',
+              ),
+              value: _showProgress,
+              onChanged: (value) => setState(() => _showProgress = value),
+            ),
+          ],
           const SizedBox(height: 28),
           FilledButton(
             onPressed: _busy ? null : _save,

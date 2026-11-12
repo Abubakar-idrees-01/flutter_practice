@@ -52,6 +52,8 @@ Task task({
   String? assigneeName,
   bool canAct = true,
   bool canEdit = true,
+  bool canManage = true,
+  bool showProgress = false,
   TaskRecurrence recurrence = TaskRecurrence.none,
 }) => Task(
   id: id,
@@ -67,10 +69,14 @@ Task task({
   assigneeName: assigneeName,
   myCompletedAt: completedAt,
   mySnoozedUntil: snoozedUntil,
-  doneCount: completedAt == null ? 3 : 4,
-  targetCount: 12,
+  showProgress: showProgress,
+  // Like the server: managers always see progress, members only when on.
+  canSeeProgress: canManage || showProgress,
+  doneCount: (canManage || showProgress) ? (completedAt == null ? 3 : 4) : null,
+  targetCount: (canManage || showProgress) ? 12 : null,
   canAct: canAct,
   canEdit: canEdit,
+  canManage: canManage,
 );
 
 /// Pumps [screen] on a small phone with fake data, so layout overflow and

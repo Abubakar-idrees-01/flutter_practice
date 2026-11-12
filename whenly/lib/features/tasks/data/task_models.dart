@@ -35,10 +35,13 @@ class Task {
     required this.description,
     required this.priority,
     required this.recurrence,
-    required this.doneCount,
-    required this.targetCount,
+    required this.showProgress,
+    required this.canSeeProgress,
     required this.canAct,
     required this.canEdit,
+    required this.canManage,
+    this.doneCount,
+    this.targetCount,
     this.dueAt,
     this.remindAt,
     this.assignedTo,
@@ -68,8 +71,11 @@ class Task {
       assigneeName: (assignee == null || assignee.isEmpty) ? null : assignee,
       myCompletedAt: time('my_completed_at'),
       mySnoozedUntil: time('my_snoozed_until'),
-      doneCount: json['done_count'] as int? ?? 0,
-      targetCount: json['target_count'] as int? ?? 1,
+      showProgress: json['show_progress'] as bool? ?? false,
+      canSeeProgress: json['can_see_progress'] as bool? ?? false,
+      doneCount: json['done_count'] as int?,
+      targetCount: json['target_count'] as int?,
+      canManage: json['can_manage'] as bool? ?? false,
       canAct: json['can_act'] as bool? ?? false,
       canEdit: json['can_edit'] as bool? ?? false,
     );
@@ -92,8 +98,20 @@ class Task {
   final DateTime? mySnoozedUntil;
 
   /// How many of the people it is for have finished it.
-  final int doneCount;
-  final int targetCount;
+  /// Null when the user may not see progress; the server then does not send
+  /// the numbers at all.
+  final int? doneCount;
+  final int? targetCount;
+
+  /// Whether an owner/admin lets every member see who has finished.
+  final bool showProgress;
+
+  /// Whether the signed-in user may see other people's progress: always for
+  /// the owner and admins, for members only when [showProgress] is on.
+  final bool canSeeProgress;
+
+  /// Whether the signed-in user is the group's owner or an admin.
+  final bool canManage;
 
   /// Whether the signed-in user may mark it done or snooze it.
   final bool canAct;
@@ -105,8 +123,14 @@ class Task {
       isForEveryone ? 'Everyone' : (assigneeName ?? 'One member');
 
   /// Done from the viewer's side: their own tick when the task is theirs,
-  /// otherwise whether everyone it is for has finished.
-  bool get isDone => canAct ? myCompletedAt != null : doneCount >= targetCount;
+  /// otherwise whether everyone it is for has finished. Someone else's task
+  /// whose progress is private always looks open.
+  bool get isDone {
+    if (canAct) return myCompletedAt != null;
+    final done = doneCount;
+    final target = targetCount;
+    return done != null && target != null && done >= target;
+  }
 
   TaskStatus status(DateTime now) {
     if (isDone) return TaskStatus.done;
@@ -128,6 +152,7 @@ class TaskDraft {
     this.dueAt,
     this.remindAt,
     this.assignedTo,
+    this.showProgress,
   });
 
   final String title;
@@ -138,6 +163,10 @@ class TaskDraft {
   final DateTime? remindAt;
   final String? assignedTo;
 
+  /// Only set by owners and admins. Null leaves the setting untouched, which
+  /// members need because the server rejects their changes to it.
+  final bool? showProgress;
+
   Map<String, dynamic> toJson() => {
     'title': title,
     'description': description,
@@ -146,6 +175,7 @@ class TaskDraft {
     'due_at': dueAt?.toUtc().toIso8601String(),
     'remind_at': remindAt?.toUtc().toIso8601String(),
     'assigned_to': assignedTo,
+    'show_progress': ?showProgress,
   };
 }
 

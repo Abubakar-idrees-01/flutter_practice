@@ -97,8 +97,10 @@ class TaskDetailScreen extends ConsumerWidget {
                 ],
                 const SizedBox(height: 16),
                 _Details(task: task),
-                const SizedBox(height: 16),
-                _Progress(task: task),
+                if (task.canSeeProgress) ...[
+                  const SizedBox(height: 16),
+                  _Progress(task: task),
+                ],
               ],
             ),
           ),
@@ -264,7 +266,8 @@ class _Progress extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final progress = ref.watch(taskProgressProvider(task.id));
-    final total = task.targetCount == 0 ? 1 : task.targetCount;
+    final done = task.doneCount ?? 0;
+    final target = task.targetCount ?? 0;
 
     return SoftCard(
       child: Column(
@@ -276,7 +279,7 @@ class _Progress extends ConsumerWidget {
                 child: Text('Progress', style: theme.textTheme.titleMedium),
               ),
               Text(
-                '${task.doneCount} of ${task.targetCount} done',
+                '$done of $target done',
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -287,13 +290,36 @@ class _Progress extends ConsumerWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: LinearProgressIndicator(
-              value: (task.doneCount / total).clamp(0, 1).toDouble(),
+              value: target == 0 ? 0 : (done / target).clamp(0, 1).toDouble(),
               minHeight: 10,
               color: AppColors.success,
               backgroundColor: theme.colorScheme.surfaceContainerHighest,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(
+                task.showProgress
+                    ? Icons.visibility_rounded
+                    : Icons.lock_rounded,
+                size: 14,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  task.showProgress
+                      ? 'All members can see this'
+                      : 'Only the owner and admins can see this',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
           progress.when(
             loading: () => const Padding(
               padding: EdgeInsets.all(12),
@@ -360,20 +386,18 @@ class _ActionBar extends ConsumerWidget {
         child: Row(
           children: [
             if (!done) ...[
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(54),
-                  ),
-                  onPressed: () => snoozeTask(context, ref, task),
-                  icon: const Icon(Icons.snooze_rounded),
-                  label: const Text('Snooze'),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 54),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                 ),
+                onPressed: () => snoozeTask(context, ref, task),
+                icon: const Icon(Icons.snooze_rounded),
+                label: const Text('Snooze', softWrap: false),
               ),
               const SizedBox(width: 12),
             ],
             Expanded(
-              flex: 2,
               child: done
                   ? OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(

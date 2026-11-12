@@ -105,7 +105,9 @@ class TaskCard extends ConsumerWidget {
                         label: task.assigneeLabel,
                         color: muted,
                       ),
-                    if (task.isForEveryone && task.targetCount > 1)
+                    if (task.canSeeProgress &&
+                        task.isForEveryone &&
+                        (task.targetCount ?? 0) > 1)
                       _Pill(
                         icon: Icons.done_all_rounded,
                         label: '${task.doneCount}/${task.targetCount}',
