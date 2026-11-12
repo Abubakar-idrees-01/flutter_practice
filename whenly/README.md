@@ -1,17 +1,127 @@
-# whenly
+# Whenly
 
-A new Flutter project.
+Shared tasks and reminders for groups. A group agrees on what needs doing, who does it, and when; Whenly reminds everyone, even when the app is closed.
 
-## Getting Started
+- **App:** Flutter (Android first; the same code builds for iOS and web)
+- **Backend:** Supabase (login, Postgres database, server functions, scheduler)
+- **Push delivery:** Firebase Cloud Messaging (FCM), used only to deliver notifications
+- **App ID:** `com.skyvela.whenly`
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+- Email sign-up and sign-in, password reset by emailed code
+- Groups: public, private (password), or hidden (invite code only)
+- Roles: owner, admin, member, viewer
+- Tasks: priority, deadline, reminder, repeat, assigned to one person or everyone
+- Done and Snooze, per person
+- Task progress is private by default; an owner or admin can share it per task
+- Push notifications for new tasks, reminders, ended snoozes and overdue tasks
+- Ringing alarms for tasks marked "Ring as an alarm"
+- Light and dark theme
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Run it
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+1. Install Flutter and an Android emulator or phone.
+2. Copy `env/example.json` to `env/dev.json` and fill in the Supabase project URL and publishable key.
+3. Put the Firebase Android config at `android/app/google-services.json` (download it from the Firebase console).
+4. In VS Code press **F5** (the "Whenly (dev)" launch setting), or run:
+
+   ```
+   flutter run --dart-define-from-file=env/dev.json
+   ```
+
+`env/dev.json`, `.env` and `google-services.json` are git-ignored. Never commit them.
+
+## Project layout
+
+```
+lib/
+  main.dart            start-up
+  app/                 app widget, routes, bottom navigation
+  core/                theme, shared widgets, helpers, Supabase providers
+  features/
+    auth/              sign in, sign up, forgot password
+    groups/            list, create, find, join, members, settings
+    tasks/             task cards, task page, task form
+    today/             the dashboard tab
+    notifications/     push registration, alarms, alarm page
+    profile/           profile tab, theme and alarm switches
+supabase/
+  migrations/          the database, in order
+  functions/push/      sends queued notifications through FCM
+tool/                  live test scripts and the screenshot renderer
+test/                  widget and unit tests
+```
+
+Each feature keeps its data code (`data/`) apart from its screens (`presentation/`).
+
+## Security model
+
+The app is never trusted. Every table has row level security, and anything sensitive runs inside a database function that checks the caller's role:
+
+- Joining a group, passwords, invite codes, roles and removing members only happen through functions such as `join_group` and `set_member_role`.
+- Group passwords are stored hashed, in a table the app cannot read. Five wrong tries lock that user out of that group for 15 minutes.
+- Hidden groups never appear in search and cannot be joined by id.
+- On a private task, the server does not send other people's progress to a member at all.
+
+## How notifications work
+
+1. A database trigger or the every-minute scheduler (`process_due_notifications`) writes rows into `notification_outbox`.
+2. The database calls the `push` edge function with a secret that only the database and the function know.
+3. The function claims the rows and sends them through FCM.
+
+A normal notification is drawn by Android itself. An alarm is sent as data only; the app wakes up and rings it with the alarm sound and Done / Snooze buttons.
+
+## Database changes
+
+Add a new file in `supabase/migrations/` and apply it:
+
+```
+supabase db push --remote="postgresql://postgres.<project-ref>:<db-password>@<pooler-host>:5432/postgres"
+```
+
+The project ref, password and host are in the git-ignored `.env`.
+
+## Deploying the push function
+
+```
+supabase login
+supabase functions deploy push --remote=<project-ref> --no-verify-jwt
+supabase secrets set --project-ref <project-ref> FCM_SERVICE_ACCOUNT="$(cat path/to/firebase-service-account.json)"
+```
+
+`--no-verify-jwt` is intended: the function is called by the database, not by a signed-in user, and checks its own secret header.
+
+## Tests
+
+```
+flutter analyze
+flutter test
+```
+
+Live checks against the real database. They use three throwaway accounts (`whenly.test1` to `3` at example.com) and clean up after themselves:
+
+```
+python3 tool/rls_test.py env/dev.json      # group security rules
+python3 tool/tasks_test.py env/dev.json    # tasks, privacy, scheduler
+```
+
+Design screenshots with sample data:
+
+```
+flutter test tool/screenshots_test.dart --update-goldens --dart-define=SHOTS_DIR=/some/folder
+```
+
+## Before going live
+
+- Create a real signing key for release builds (they are signed with the debug key now).
+- Rotate the Firebase service account key and set the new one as the function secret.
+- Delete the three test accounts.
+- Turn "Confirm email" back on in Supabase and set up a real email sender (the built-in one sends about two emails an hour).
+- Add `{{ .Token }}` to the "Reset password" email template so the reset code is shown.
+- Declare the full-screen-intent permission (alarms) in the Play Console.
+
+## Credits
+
+- 3D icons: Microsoft Fluent Emoji, MIT licence (`assets/3d/LICENSE.txt`)
+- Font: Plus Jakarta Sans, SIL Open Font Licence (`assets/fonts/OFL.txt`)
