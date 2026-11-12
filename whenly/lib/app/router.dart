@@ -7,7 +7,11 @@ import 'package:go_router/go_router.dart';
 import '../core/supabase/supabase_providers.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/sign_up_screen.dart';
-import '../features/home/presentation/home_screen.dart';
+import '../features/groups/presentation/create_group_screen.dart';
+import '../features/groups/presentation/find_groups_screen.dart';
+import '../features/groups/presentation/group_detail_screen.dart';
+import '../features/groups/presentation/group_settings_screen.dart';
+import '../features/groups/presentation/my_groups_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -27,7 +31,25 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+      GoRoute(path: '/', builder: (context, state) => const MyGroupsScreen()),
+      GoRoute(
+        path: '/groups/new',
+        builder: (context, state) => const CreateGroupScreen(),
+      ),
+      GoRoute(
+        path: '/groups/find',
+        builder: (context, state) => const FindGroupsScreen(),
+      ),
+      GoRoute(
+        path: '/groups/:id',
+        builder: (context, state) =>
+            GroupDetailScreen(groupId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/groups/:id/settings',
+        builder: (context, state) =>
+            GroupSettingsScreen(groupId: state.pathParameters['id']!),
+      ),
       GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfileScreen(),
