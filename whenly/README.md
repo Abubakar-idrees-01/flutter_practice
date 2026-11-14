@@ -17,6 +17,11 @@ Shared tasks and reminders for groups. A group agrees on what needs doing, who d
 - Task progress is private by default; an owner or admin can share it per task
 - Push notifications for new tasks, reminders, ended snoozes and overdue tasks
 - Ringing alarms for tasks marked "Ring as an alarm"
+- Comments on tasks
+- Join by invite code or by scanning the invite QR code
+- Remove and block members; an activity log for the owner and admins
+- Report a group or a member; staff review reports in the Admin screen
+- Delete your account from the profile
 - Light and dark theme
 
 ## Run it
@@ -45,11 +50,14 @@ lib/
     tasks/             task cards, task page, task form
     today/             the dashboard tab
     notifications/     push registration, alarms, alarm page
-    profile/           profile tab, theme and alarm switches
+    profile/           profile tab, theme and alarm switches, delete account
+    admin/             staff-only: app numbers and reports
 supabase/
   migrations/          the database, in order
   functions/push/      sends queued notifications through FCM
-tool/                  live test scripts and the screenshot renderer
+site/                  website: home, privacy policy, terms, delete account
+store/                 Play Store listing, form answers, graphics, release steps
+tool/                  live test scripts, icon and screenshot generators
 test/                  widget and unit tests
 ```
 
@@ -104,6 +112,7 @@ Live checks against the real database. They use three throwaway accounts (`whenl
 ```
 python3 tool/rls_test.py env/dev.json      # group security rules
 python3 tool/tasks_test.py env/dev.json    # tasks, privacy, scheduler
+python3 tool/moderation_test.py env/dev.json .env   # blocking, reports, staff, account deletion (needs psycopg)
 ```
 
 Design screenshots with sample data:
@@ -112,14 +121,26 @@ Design screenshots with sample data:
 flutter test tool/screenshots_test.dart --update-goldens --dart-define=SHOTS_DIR=/some/folder
 ```
 
-## Before going live
+## App icon and splash screen
 
-- Create a real signing key for release builds (they are signed with the debug key now).
-- Rotate the Firebase service account key and set the new one as the function secret.
-- Delete the three test accounts.
-- Turn "Confirm email" back on in Supabase and set up a real email sender (the built-in one sends about two emails an hour).
-- Add `{{ .Token }}` to the "Reset password" email template so the reset code is shown.
-- Declare the full-screen-intent permission (alarms) in the Play Console.
+The source images are in `assets/brand/`, made from `assets/brand/source.jpg` by `tool/make_icons.py`. After changing them:
+
+```
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
+
+## Releasing
+
+```
+flutter build appbundle --release --dart-define-from-file=env/prod.json
+```
+
+Release builds are signed with the upload key named in `android/key.properties` (git-ignored). Without that file they fall back to the debug key.
+
+Everything that still has to be done by hand before and during the Play Store release is in [store/RELEASE_STEPS.md](store/RELEASE_STEPS.md).
+
+Staff accounts are made by setting `profiles.app_role` to `moderator` or `super_admin` in the database; the app cannot change it.
 
 ## Credits
 
