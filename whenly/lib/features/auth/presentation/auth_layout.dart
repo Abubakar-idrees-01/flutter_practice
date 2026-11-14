@@ -8,14 +8,15 @@ import '../../../core/widgets/soft_card.dart';
 class AuthLayout extends StatelessWidget {
   const AuthLayout({
     super.key,
-    required this.art,
+    this.art,
     required this.title,
     required this.subtitle,
     required this.form,
     this.footer,
   });
 
-  final Art art;
+  /// The picture above the title. Null shows the app logo.
+  final Art? art;
   final String title;
   final String subtitle;
   final Widget form;
@@ -34,7 +35,11 @@ class AuthLayout extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Center(child: Art3D(art, size: 104)),
+                  Center(
+                    child: art == null
+                        ? const AppLogo(size: 104)
+                        : Art3D(art!, size: 104),
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     title,

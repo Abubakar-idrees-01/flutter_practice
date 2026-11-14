@@ -24,6 +24,24 @@ enum Art {
   zzz,
 }
 
+/// The Whenly app logo.
+class AppLogo extends StatelessWidget {
+  const AppLogo({super.key, this.size = 96});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      'assets/brand/logo.png',
+      width: size,
+      height: size,
+      filterQuality: FilterQuality.medium,
+      semanticLabel: 'Whenly',
+    );
+  }
+}
+
 class Art3D extends StatelessWidget {
   const Art3D(this.art, {super.key, this.size = 64});
 

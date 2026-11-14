@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/feedback.dart';
-import '../../../core/widgets/art3d.dart';
 import '../data/auth_repository.dart';
 import 'auth_layout.dart';
 
@@ -45,7 +44,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthLayout(
-      art: Art.bell,
       title: 'Welcome back',
       subtitle: 'Sign in to see your groups and reminders.',
       form: Form(

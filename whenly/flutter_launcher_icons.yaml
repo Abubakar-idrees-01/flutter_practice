@@ -1,0 +1,19 @@
+# App icons, generated from assets/brand/ (see tool/make_icons.py).
+# Regenerate with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  remove_alpha_ios: true
+  # Full square for iOS, which rounds the corners itself.
+  image_path: "assets/brand/icon_full.png"
+  # Rounded square for Android 7 and older.
+  image_path_android: "assets/brand/icon_round.png"
+  # Android 8+: the foreground already has its own margin and fills the layer.
+  adaptive_icon_background: "#5A50EA"
+  adaptive_icon_foreground: "assets/brand/icon_foreground.png"
+  adaptive_icon_foreground_inset: 0
+  web:
+    generate: true
+    image_path: "assets/brand/icon_full.png"
+    background_color: "#F3F1FF"
+    theme_color: "#5B4BF5"
