@@ -56,14 +56,16 @@ Task task({
   bool canManage = true,
   bool showProgress = false,
   bool ringAlarm = false,
+  TaskPriority priority = TaskPriority.high,
+  String description = 'Upload the PDF to the portal before midnight.',
   TaskRecurrence recurrence = TaskRecurrence.none,
 }) => Task(
   id: id,
   groupId: 'g1',
   groupName: 'BS Data Science Semester 5',
   title: title,
-  description: 'Upload the PDF to the portal before midnight.',
-  priority: TaskPriority.high,
+  description: description,
+  priority: priority,
   recurrence: recurrence,
   dueAt: dueAt,
   remindAt: dueAt?.subtract(const Duration(hours: 1)),
@@ -92,6 +94,7 @@ Future<void> pumpScreen(
   Size size = const Size(360, 640),
   double pixelRatio = 1,
   bool staff = false,
+  List<GroupSummary> groups = const [ownedGroup, joinedGroup],
 }) async {
   tester.view.physicalSize = size * pixelRatio;
   tester.view.devicePixelRatio = pixelRatio;
@@ -113,9 +116,7 @@ Future<void> pumpScreen(
             plan: 'free',
           ),
         ),
-        myGroupsProvider.overrideWith(
-          (ref) async => const [ownedGroup, joinedGroup],
-        ),
+        myGroupsProvider.overrideWith((ref) async => groups),
         groupMembersProvider.overrideWith((ref, id) async => members),
         groupSearchProvider.overrideWith(
           (ref, query) async => const [
@@ -201,6 +202,7 @@ Future<void> pumpScreen(
         ),
       ],
       child: MaterialApp(
+        debugShowCheckedModeBanner: false,
         theme: brightness == Brightness.light
             ? AppTheme.light()
             : AppTheme.dark(),

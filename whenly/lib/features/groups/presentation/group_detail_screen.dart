@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/feedback.dart';
 import '../../../core/widgets/app_background.dart';
+import '../../../core/widgets/app_fab.dart';
 import '../../../core/widgets/art3d.dart';
 import '../data/group_models.dart';
 import '../data/group_repository.dart';
@@ -73,11 +74,11 @@ class GroupDetailScreen extends ConsumerWidget {
           length: showActivity ? 3 : 2,
           child: AppScaffold(
             floatingActionButton: group.canCreateTasks
-                ? FloatingActionButton.extended(
+                ? AppFab(
+                    icon: Icons.add_task_rounded,
+                    label: 'Add task',
                     onPressed: () =>
                         context.push('/groups/${group.id}/tasks/new'),
-                    icon: const Icon(Icons.add_task_rounded),
-                    label: const Text('Add task'),
                   )
                 : null,
             appBar: AppBar(

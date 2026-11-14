@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/feedback.dart';
 import '../../../core/widgets/app_background.dart';
+import '../../../core/widgets/app_fab.dart';
 import '../../../core/widgets/art3d.dart';
 import '../../../core/widgets/soft_card.dart';
 import '../data/group_models.dart';
@@ -78,10 +79,10 @@ class MyGroupsScreen extends ConsumerWidget {
     return AppScaffold(
       background: false,
       appBar: AppBar(title: const Text('Groups')),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AppFab(
+        icon: Icons.add_rounded,
+        label: 'Add group',
         onPressed: () => _showAddOptions(context, ref),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Add group'),
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(myGroupsProvider.future),
