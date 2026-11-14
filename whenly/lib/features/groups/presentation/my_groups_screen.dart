@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,7 +27,7 @@ class MyGroupsScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Art3D(Art.sparkles, size: 36),
+                leading: const Art3D(Art.rocket, size: 36),
                 title: const Text('Create a group'),
                 subtitle: const Text('Start a new group and invite people'),
                 onTap: () {
@@ -43,6 +44,16 @@ class MyGroupsScreen extends ConsumerWidget {
                   context.push('/groups/find');
                 },
               ),
+              if (!kIsWeb)
+                ListTile(
+                  leading: const Art3D(Art.sparkles, size: 36),
+                  title: const Text('Scan a QR code'),
+                  subtitle: const Text('From someone\'s invite screen'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    context.push('/groups/scan');
+                  },
+                ),
               ListTile(
                 leading: const Art3D(Art.key, size: 36),
                 title: const Text('Join with invite code'),

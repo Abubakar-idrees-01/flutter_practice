@@ -10,6 +10,7 @@ import '../../../core/widgets/art3d.dart';
 import '../../../core/widgets/soft_card.dart';
 import '../data/task_models.dart';
 import '../data/task_repository.dart';
+import 'comments_card.dart';
 import 'task_actions.dart';
 import 'task_card.dart';
 
@@ -101,6 +102,8 @@ class TaskDetailScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   _Progress(task: task),
                 ],
+                const SizedBox(height: 16),
+                CommentsCard(task: task),
               ],
             ),
           ),

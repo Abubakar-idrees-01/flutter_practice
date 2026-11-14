@@ -11,6 +11,7 @@ import '../data/group_models.dart';
 import '../data/group_repository.dart';
 import 'group_widgets.dart';
 import 'join_dialogs.dart';
+import 'report_dialog.dart';
 
 class FindGroupsScreen extends ConsumerStatefulWidget {
   const FindGroupsScreen({super.key});
@@ -106,7 +107,7 @@ class _ResultTile extends ConsumerWidget {
     ].join(' · ');
     final theme = Theme.of(context);
     return SoftCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 0, 12),
       child: Row(
         children: [
           Art3D(visibilityArt(group.visibility), size: 42),
@@ -141,6 +142,19 @@ class _ResultTile extends ConsumerWidget {
             ),
             onPressed: () => joinFoundGroup(context, ref, group),
             child: const Text('Join'),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'More',
+            padding: EdgeInsets.zero,
+            onSelected: (_) => showReportDialog(
+              context,
+              ref,
+              groupId: group.id,
+              subject: '"${group.name}"',
+            ),
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 'report', child: Text('Report group')),
+            ],
           ),
         ],
       ),

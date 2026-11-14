@@ -212,3 +212,33 @@ class TaskProgressEntry {
 
   bool get isDone => completedAt != null;
 }
+
+class TaskComment {
+  const TaskComment({
+    required this.id,
+    required this.body,
+    required this.authorName,
+    required this.createdAt,
+    this.authorId,
+  });
+
+  factory TaskComment.fromJson(Map<String, dynamic> json) {
+    final profile = json['profiles'] as Map<String, dynamic>?;
+    final name = profile?['full_name'] as String? ?? '';
+    return TaskComment(
+      id: json['id'] as String,
+      body: json['body'] as String,
+      authorId: json['user_id'] as String?,
+      authorName: name.isEmpty ? 'Former member' : name,
+      createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+    );
+  }
+
+  final String id;
+  final String body;
+
+  /// Null when the author's account no longer exists.
+  final String? authorId;
+  final String authorName;
+  final DateTime createdAt;
+}

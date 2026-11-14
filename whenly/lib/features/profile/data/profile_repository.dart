@@ -24,6 +24,9 @@ class Profile {
   final String plan;
 
   bool get isPro => plan == 'pro';
+
+  /// Moderators and super admins, who can review reports.
+  bool get isStaff => appRole == 'moderator' || appRole == 'super_admin';
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
@@ -57,4 +60,7 @@ class ProfileRepository {
         .update({'full_name': fullName})
         .eq('id', userId);
   }
+
+  /// Permanently deletes the signed-in account on the server.
+  Future<void> deleteAccount() => _client.rpc('delete_my_account');
 }

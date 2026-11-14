@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_providers.dart';
 import '../../../core/theme/app_theme.dart';
@@ -66,6 +68,29 @@ class ProfileScreen extends ConsumerWidget {
     // Unlink the phone first, while we are still allowed to.
     await ref.read(pushServiceProvider).unregister();
     await ref.read(authRepositoryProvider).signOut();
+  }
+
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => const _DeleteAccountDialog(),
+    );
+    if (confirmed != true) return;
+    try {
+      await ref.read(pushServiceProvider).unregister();
+      await ref.read(profileRepositoryProvider).deleteAccount();
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        const SnackBar(content: Text('Your account has been deleted.')),
+      );
+    } catch (error) {
+      if (context.mounted) showMessage(context, friendlyError(error));
+      return;
+    }
+    // The account no longer exists, so the server cannot confirm a sign-out;
+    // just forget the session on this phone.
+    try {
+      await ref.read(supabaseProvider).auth.signOut(scope: SignOutScope.local);
+    } catch (_) {}
   }
 
   @override
@@ -228,6 +253,33 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ),
               ],
+              if (profile.isStaff) ...[
+                const SizedBox(height: 16),
+                SoftCard(
+                  onTap: () => context.push('/admin'),
+                  child: Row(
+                    children: [
+                      const Art3D(Art.lock, size: 40),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Admin', style: theme.textTheme.titleMedium),
+                            Text(
+                              'Reports and app numbers',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 24),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
@@ -238,10 +290,86 @@ class ProfileScreen extends ConsumerWidget {
                 icon: const Icon(Icons.logout_rounded),
                 label: const Text('Sign out'),
               ),
+              const SizedBox(height: 4),
+              TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: theme.colorScheme.error,
+                ),
+                onPressed: () => _deleteAccount(context, ref),
+                child: const Text('Delete my account'),
+              ),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+/// Asks the user to type DELETE, so the account cannot go by a stray tap.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final confirmed = _controller.text.trim().toUpperCase() == 'DELETE';
+    return AlertDialog(
+      title: const Text('Delete your account?'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'This removes your account, your progress and the tasks '
+              'assigned only to you. Groups you own pass to another member, '
+              'or are deleted if you are the only one in them.\n\n'
+              'This cannot be undone.',
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _controller,
+              autocorrect: false,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(
+                labelText: 'Type DELETE to confirm',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+          ),
+          onPressed: confirmed ? () => Navigator.pop(context, true) : null,
+          child: const Text('Delete account'),
+        ),
+      ],
     );
   }
 }

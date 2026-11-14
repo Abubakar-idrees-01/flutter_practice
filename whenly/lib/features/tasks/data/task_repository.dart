@@ -30,6 +30,11 @@ final taskProgressProvider = FutureProvider.autoDispose
       (ref, taskId) => ref.watch(taskRepositoryProvider).progress(taskId),
     );
 
+final taskCommentsProvider = FutureProvider.autoDispose
+    .family<List<TaskComment>, String>(
+      (ref, taskId) => ref.watch(taskRepositoryProvider).comments(taskId),
+    );
+
 /// Reloads everything that shows task data, after any task change.
 void refreshTasks(WidgetRef ref) {
   ref.invalidate(myTasksProvider);
@@ -99,5 +104,26 @@ class TaskRepository {
       for (final row in rows)
         TaskProgressEntry.fromJson(row as Map<String, dynamic>),
     ];
+  }
+
+  Future<List<TaskComment>> comments(String taskId) async {
+    final rows = await _client
+        .from('task_comments')
+        .select('id, body, user_id, created_at, profiles(full_name)')
+        .eq('task_id', taskId)
+        .order('created_at');
+    return [for (final row in rows) TaskComment.fromJson(row)];
+  }
+
+  Future<void> addComment(String taskId, String body) {
+    return _client.from('task_comments').insert({
+      'task_id': taskId,
+      'body': body,
+      'user_id': _client.auth.currentUser!.id,
+    });
+  }
+
+  Future<void> deleteComment(String commentId) {
+    return _client.from('task_comments').delete().eq('id', commentId);
   }
 }

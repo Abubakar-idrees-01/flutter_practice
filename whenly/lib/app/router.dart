@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/supabase/supabase_providers.dart';
+import '../features/admin/presentation/admin_screen.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/sign_up_screen.dart';
@@ -13,6 +14,7 @@ import '../features/groups/presentation/find_groups_screen.dart';
 import '../features/groups/presentation/group_detail_screen.dart';
 import '../features/groups/presentation/group_settings_screen.dart';
 import '../features/groups/presentation/my_groups_screen.dart';
+import '../features/groups/presentation/scan_invite_screen.dart';
 import '../features/notifications/alarm_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/tasks/presentation/task_detail_screen.dart';
@@ -74,6 +76,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/groups/find',
         builder: (_, _) => const FindGroupsScreen(),
       ),
+      GoRoute(
+        path: '/groups/scan',
+        builder: (_, _) => const ScanInviteScreen(),
+      ),
+      GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),
       GoRoute(
         path: '/groups/:id',
         builder: (_, state) =>

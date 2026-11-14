@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:whenly/core/supabase/supabase_providers.dart';
 import 'package:whenly/core/theme/app_theme.dart';
 import 'package:whenly/core/theme/theme_mode_controller.dart';
+import 'package:whenly/features/admin/data/admin_repository.dart';
 import 'package:whenly/features/groups/data/group_models.dart';
 import 'package:whenly/features/groups/data/group_repository.dart';
 import 'package:whenly/features/profile/data/profile_repository.dart';
@@ -90,6 +91,7 @@ Future<void> pumpScreen(
   Brightness brightness = Brightness.light,
   Size size = const Size(360, 640),
   double pixelRatio = 1,
+  bool staff = false,
 }) async {
   tester.view.physicalSize = size * pixelRatio;
   tester.view.devicePixelRatio = pixelRatio;
@@ -104,10 +106,10 @@ Future<void> pumpScreen(
         sharedPreferencesProvider.overrideWithValue(preferences),
         currentUserProvider.overrideWithValue(null),
         myProfileProvider.overrideWith(
-          (ref) async => const Profile(
+          (ref) async => Profile(
             id: 'u1',
             fullName: 'Abubakar Idrees',
-            appRole: 'user',
+            appRole: staff ? 'moderator' : 'user',
             plan: 'free',
           ),
         ),
@@ -125,6 +127,56 @@ Future<void> pumpScreen(
               memberCount: 7,
             ),
           ],
+        ),
+        blockedMembersProvider.overrideWith(
+          (ref, id) async => const [
+            BlockedMember(userId: 'u9', fullName: 'Spam Account'),
+          ],
+        ),
+        groupActivityProvider.overrideWith(
+          (ref, id) async => [
+            ActivityEntry(
+              kind: 'member_joined',
+              summary: 'Sara joined',
+              createdAt: DateTime(2026, 11, 12, 9),
+            ),
+          ],
+        ),
+        taskCommentsProvider.overrideWith(
+          (ref, id) async => [
+            TaskComment(
+              id: 'c1',
+              body: 'I uploaded mine, the portal is slow today.',
+              authorId: 'u2',
+              authorName: 'Sara',
+              createdAt: DateTime(2026, 11, 12, 9),
+            ),
+          ],
+        ),
+        adminStatsProvider.overrideWith(
+          (ref) async => const AdminStats(
+            users: 120,
+            newUsers: 14,
+            groups: 31,
+            tasks: 210,
+            phones: 95,
+            openReports: 1,
+          ),
+        ),
+        reportsProvider.overrideWith(
+          (ref, status) async => status != 'open'
+              ? const <Report>[]
+              : [
+                  Report(
+                    id: 'r1',
+                    reason: 'Spam or advertising: keeps posting links',
+                    groupName: 'Free iPhones giveaway group for everyone',
+                    createdAt: DateTime(2026, 11, 13, 20),
+                    memberCount: 240,
+                    groupId: 'g9',
+                    reporterName: 'Ali',
+                  ),
+                ],
         ),
         myTasksProvider.overrideWith((ref) async => tasks),
         groupTasksProvider.overrideWith((ref, id) async => tasks),

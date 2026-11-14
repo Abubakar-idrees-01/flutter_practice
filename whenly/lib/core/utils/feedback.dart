@@ -8,7 +8,11 @@ final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 /// Turns an exception into a message that is safe to show to the user.
 String friendlyError(Object error) {
   if (error is AuthException) return error.message;
-  if (error is PostgrestException) return error.message;
+  if (error is PostgrestException) {
+    // 42501: the database's own "not allowed" (row level security).
+    if (error.code == '42501') return 'You are not allowed to do that.';
+    return error.message;
+  }
   return 'Something went wrong. Check your internet and try again.';
 }
 

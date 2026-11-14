@@ -134,3 +134,37 @@ enum JoinResult {
     _ => JoinResult.notFound,
   };
 }
+
+class BlockedMember {
+  const BlockedMember({required this.userId, required this.fullName});
+
+  factory BlockedMember.fromJson(Map<String, dynamic> json) {
+    final name = json['full_name'] as String? ?? '';
+    return BlockedMember(
+      userId: json['user_id'] as String,
+      fullName: name.isEmpty ? 'Unnamed member' : name,
+    );
+  }
+
+  final String userId;
+  final String fullName;
+}
+
+/// One line of a group's activity log.
+class ActivityEntry {
+  const ActivityEntry({
+    required this.kind,
+    required this.summary,
+    required this.createdAt,
+  });
+
+  factory ActivityEntry.fromJson(Map<String, dynamic> json) => ActivityEntry(
+    kind: json['kind'] as String,
+    summary: json['summary'] as String,
+    createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+  );
+
+  final String kind;
+  final String summary;
+  final DateTime createdAt;
+}

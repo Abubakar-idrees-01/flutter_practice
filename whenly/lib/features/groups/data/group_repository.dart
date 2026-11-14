@@ -36,6 +36,19 @@ final groupSearchProvider = FutureProvider.autoDispose
       (ref, query) => ref.watch(groupRepositoryProvider).search(query),
     );
 
+/// People blocked from a group. Only the owner and admins may ask.
+final blockedMembersProvider = FutureProvider.autoDispose
+    .family<List<BlockedMember>, String>(
+      (ref, groupId) =>
+          ref.watch(groupRepositoryProvider).blockedMembers(groupId),
+    );
+
+/// The group's activity log. Empty for anyone but the owner and admins.
+final groupActivityProvider = FutureProvider.autoDispose
+    .family<List<ActivityEntry>, String>(
+      (ref, groupId) => ref.watch(groupRepositoryProvider).activity(groupId),
+    );
+
 /// All sensitive group changes go through database functions, which check the
 /// caller's role on the server.
 class GroupRepository {
@@ -135,11 +148,52 @@ class GroupRepository {
     );
   }
 
-  Future<void> removeMember(String groupId, String userId) {
+  /// [block] also stops them from joining again.
+  Future<void> removeMember(
+    String groupId,
+    String userId, {
+    bool block = false,
+  }) {
     return _client.rpc(
       'remove_member',
+      params: {'p_group_id': groupId, 'p_user_id': userId, 'p_block': block},
+    );
+  }
+
+  Future<List<BlockedMember>> blockedMembers(String groupId) async {
+    final rows = await _client.rpc(
+      'list_blocked_members',
+      params: {'p_group_id': groupId},
+    ) as List<dynamic>;
+    return [
+      for (final row in rows)
+        BlockedMember.fromJson(row as Map<String, dynamic>),
+    ];
+  }
+
+  Future<void> unblock(String groupId, String userId) {
+    return _client.rpc(
+      'unblock_member',
       params: {'p_group_id': groupId, 'p_user_id': userId},
     );
+  }
+
+  /// Reports the group, or one member of it when [userId] is given.
+  Future<void> report(String groupId, String reason, {String? userId}) {
+    return _client.rpc(
+      'submit_report',
+      params: {'p_group_id': groupId, 'p_reason': reason, 'p_user_id': userId},
+    );
+  }
+
+  Future<List<ActivityEntry>> activity(String groupId) async {
+    final rows = await _client
+        .from('group_activity')
+        .select('kind, summary, created_at')
+        .eq('group_id', groupId)
+        .order('id', ascending: false)
+        .limit(100);
+    return [for (final row in rows) ActivityEntry.fromJson(row)];
   }
 
   Future<void> leave(String groupId) {

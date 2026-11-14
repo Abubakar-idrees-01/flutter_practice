@@ -7,8 +7,10 @@ import '../../../core/widgets/app_background.dart';
 import '../../../core/widgets/art3d.dart';
 import '../data/group_models.dart';
 import '../data/group_repository.dart';
+import 'activity_tab.dart';
 import 'invite_sheet.dart';
 import 'members_tab.dart';
+import 'report_dialog.dart';
 import '../../tasks/presentation/group_tasks_tab.dart';
 
 class GroupDetailScreen extends ConsumerWidget {
@@ -65,8 +67,10 @@ class GroupDetailScreen extends ConsumerWidget {
             ),
           );
         }
+        // The activity log is for the people who run the group.
+        final showActivity = group.myRole.isManager;
         return DefaultTabController(
-          length: 2,
+          length: showActivity ? 3 : 2,
           child: AppScaffold(
             floatingActionButton: group.canCreateTasks
                 ? FloatingActionButton.extended(
@@ -91,6 +95,13 @@ class GroupDetailScreen extends ConsumerWidget {
                       context.push('/groups/${group.id}/settings');
                     } else if (value == 'leave') {
                       _leave(context, ref, group);
+                    } else if (value == 'report') {
+                      showReportDialog(
+                        context,
+                        ref,
+                        groupId: group.id,
+                        subject: 'this group',
+                      );
                     }
                   },
                   itemBuilder: (context) => [
@@ -104,13 +115,19 @@ class GroupDetailScreen extends ConsumerWidget {
                         value: 'leave',
                         child: Text('Leave group'),
                       ),
+                    if (group.myRole != GroupRole.owner)
+                      const PopupMenuItem(
+                        value: 'report',
+                        child: Text('Report group'),
+                      ),
                   ],
                 ),
               ],
-              bottom: const TabBar(
+              bottom: TabBar(
                 tabs: [
-                  Tab(text: 'Tasks'),
-                  Tab(text: 'Members'),
+                  const Tab(text: 'Tasks'),
+                  const Tab(text: 'Members'),
+                  if (showActivity) const Tab(text: 'Activity'),
                 ],
               ),
             ),
@@ -118,6 +135,7 @@ class GroupDetailScreen extends ConsumerWidget {
               children: [
                 GroupTasksTab(group: group),
                 MembersTab(group: group),
+                if (showActivity) ActivityTab(groupId: group.id),
               ],
             ),
           ),

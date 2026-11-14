@@ -7,6 +7,7 @@ import '../../../core/widgets/art3d.dart';
 import '../data/group_models.dart';
 import '../data/group_repository.dart';
 import 'group_widgets.dart';
+import 'report_dialog.dart';
 
 class MembersTab extends ConsumerWidget {
   const MembersTab({super.key, required this.group});
@@ -30,14 +31,48 @@ class MembersTab extends ConsumerWidget {
     try {
       await action();
       ref.invalidate(groupMembersProvider(group.id));
+      ref.invalidate(blockedMembersProvider(group.id));
+      ref.invalidate(groupActivityProvider(group.id));
       ref.invalidate(myGroupsProvider);
     } catch (error) {
       if (context.mounted) showMessage(context, friendlyError(error));
     }
   }
 
-  void _showActions(BuildContext context, WidgetRef ref, GroupMember member) {
-    final repository = ref.read(groupRepositoryProvider);
+  Future<void> _remove(
+    BuildContext context,
+    WidgetRef ref,
+    GroupMember member, {
+    required bool block,
+  }) async {
+    final confirmed = await confirmAction(
+      context,
+      title: block
+          ? 'Remove and block ${member.fullName}?'
+          : 'Remove ${member.fullName}?',
+      message: block
+          ? 'They lose access and cannot join this group again, '
+                'even with the password or an invite code.'
+          : 'They will lose access to this group and its tasks.',
+      confirmLabel: block ? 'Remove and block' : 'Remove',
+    );
+    if (!confirmed || !context.mounted) return;
+    await _run(
+      context,
+      ref,
+      () => ref
+          .read(groupRepositoryProvider)
+          .removeMember(group.id, member.userId, block: block),
+    );
+  }
+
+  void _showActions(
+    BuildContext context,
+    WidgetRef ref,
+    GroupMember member, {
+    required bool manageable,
+  }) {
+    final danger = Theme.of(context).colorScheme.error;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -53,9 +88,9 @@ class MembersTab extends ConsumerWidget {
                   member.fullName,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                subtitle: Text('Current role: ${member.role.label}'),
+                subtitle: Text('Role: ${member.role.label}'),
               ),
-              if (group.myRole == GroupRole.owner)
+              if (manageable && group.myRole == GroupRole.owner)
                 for (final role in const [
                   GroupRole.admin,
                   GroupRole.member,
@@ -70,34 +105,42 @@ class MembersTab extends ConsumerWidget {
                         _run(
                           context,
                           ref,
-                          () => repository.setMemberRole(
-                            group.id,
-                            member.userId,
-                            role,
-                          ),
+                          () => ref
+                              .read(groupRepositoryProvider)
+                              .setMemberRole(group.id, member.userId, role),
                         );
                       },
                     ),
-              ListTile(
-                leading: Icon(
-                  Icons.person_remove_outlined,
-                  color: Theme.of(context).colorScheme.error,
+              if (manageable) ...[
+                ListTile(
+                  leading: Icon(Icons.person_remove_outlined, color: danger),
+                  title: const Text('Remove from group'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _remove(context, ref, member, block: false);
+                  },
                 ),
-                title: const Text('Remove from group'),
-                onTap: () async {
+                ListTile(
+                  leading: Icon(Icons.block_rounded, color: danger),
+                  title: const Text('Remove and block'),
+                  subtitle: const Text('They cannot join again'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _remove(context, ref, member, block: true);
+                  },
+                ),
+              ],
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: const Text('Report to Whenly'),
+                onTap: () {
                   Navigator.pop(sheetContext);
-                  final confirmed = await confirmAction(
-                    context,
-                    title: 'Remove ${member.fullName}?',
-                    message:
-                        'They will lose access to this group and its tasks.',
-                    confirmLabel: 'Remove',
-                  );
-                  if (!confirmed || !context.mounted) return;
-                  await _run(
+                  showReportDialog(
                     context,
                     ref,
-                    () => repository.removeMember(group.id, member.userId),
+                    groupId: group.id,
+                    subject: member.fullName,
+                    userId: member.userId,
                   );
                 },
               ),
@@ -111,11 +154,20 @@ class MembersTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
     final members = ref.watch(groupMembersProvider(group.id));
     final myId = ref.watch(currentUserProvider)?.id;
+    // Only managers may ask the server for the blocked list.
+    final blocked = group.myRole.isManager
+        ? ref.watch(blockedMembersProvider(group.id)).value ?? const []
+        : const <BlockedMember>[];
 
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(groupMembersProvider(group.id).future),
+      onRefresh: () async {
+        ref.invalidate(blockedMembersProvider(group.id));
+        ref.invalidate(groupMembersProvider(group.id));
+        await ref.read(groupMembersProvider(group.id).future);
+      },
       child: members.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => EmptyState(
@@ -123,24 +175,62 @@ class MembersTab extends ConsumerWidget {
           title: 'Could not load members',
           message: friendlyError(error),
         ),
-        data: (members) => ListView.builder(
+        data: (members) => ListView(
           padding: const EdgeInsets.only(bottom: 96),
-          itemCount: members.length,
-          itemBuilder: (context, index) {
-            final member = members[index];
-            final isMe = member.userId == myId;
-            final manageable = _canManage(member, myId);
-            return ListTile(
-              leading: CircleAvatar(
-                child: Text(member.fullName.characters.first.toUpperCase()),
+          children: [
+            for (final member in members)
+              ListTile(
+                leading: CircleAvatar(
+                  child: Text(member.fullName.characters.first.toUpperCase()),
+                ),
+                title: Text(
+                  member.userId == myId
+                      ? '${member.fullName} (you)'
+                      : member.fullName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: RoleChip(member.role),
+                onTap: member.userId == myId
+                    ? null
+                    : () => _showActions(
+                        context,
+                        ref,
+                        member,
+                        manageable: _canManage(member, myId),
+                      ),
               ),
-              title: Text(isMe ? '${member.fullName} (you)' : member.fullName),
-              trailing: RoleChip(member.role),
-              onTap: manageable
-                  ? () => _showActions(context, ref, member)
-                  : null,
-            );
-          },
+            if (blocked.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+                child: Text(
+                  'Blocked (${blocked.length})',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              for (final person in blocked)
+                ListTile(
+                  leading: const CircleAvatar(child: Icon(Icons.block_rounded)),
+                  title: Text(
+                    person.fullName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: TextButton(
+                    onPressed: () => _run(
+                      context,
+                      ref,
+                      () => ref
+                          .read(groupRepositoryProvider)
+                          .unblock(group.id, person.userId),
+                    ),
+                    child: const Text('Unblock'),
+                  ),
+                ),
+            ],
+          ],
         ),
       ),
     );
