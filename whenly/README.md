@@ -20,7 +20,9 @@ Shared tasks and reminders for groups. A group agrees on what needs doing, who d
 - Comments on tasks
 - Join by invite code or by scanning the invite QR code
 - Remove and block members; an activity log for the owner and admins
-- Report a group or a member; staff review reports in the Admin screen
+- Report a group or a member, choosing a type (spam, harassment, inappropriate, scam, other)
+- Messages from the Whenly team (warnings, notes, announcements), with a bell and unread count on Today
+- Admin screen for staff (see below)
 - Delete your account from the profile
 - Light and dark theme
 
@@ -51,7 +53,8 @@ lib/
     today/             the dashboard tab
     notifications/     push registration, alarms, alarm page
     profile/           profile tab, theme and alarm switches, delete account
-    admin/             staff-only: app numbers and reports
+    admin/             staff-only: reports, users, groups, bans, announcements, history
+    notices/           Messages screen: warnings and announcements for the user
 supabase/
   migrations/          the database, in order
   functions/push/      sends queued notifications through FCM
@@ -71,6 +74,25 @@ The app is never trusted. Every table has row level security, and anything sensi
 - Group passwords are stored hashed, in a table the app cannot read. Five wrong tries lock that user out of that group for 15 minutes.
 - Hidden groups never appear in search and cannot be joined by id.
 - On a private task, the server does not send other people's progress to a member at all.
+
+## Admin screen
+
+Profile shows an **Admin** card to staff. There are two staff roles:
+
+- **Moderator**: Reports, Users, Groups and Banned tabs.
+- **Super admin**: all of that, plus making or removing moderators, the Announce tab and the History tab. The first super admin is set in the SQL Editor (see `store/RELEASE_STEPS.md`); the app can never make anyone a super admin.
+
+What the tabs do:
+
+- **Reports**: all reports about the same group, or the same member, are one case. A case's importance is High for harassment or scams (or 5+ people reporting), Medium for inappropriate content, Low for spam and other. Filters: groups or members, importance, type. Actions: Dismiss, Warn (says what ban follows: 1, 3, 7, 30 days or forever), Ban for a set time, Delete group (group cases only).
+- **Automatic warning**: when 3 different people report the same group or member, its owner or the member gets a warning by itself. One report never warns anyone. Reporters are never named.
+- **Users**: search by name or email; warn, ban, unban; super admin can make moderators. Staff cannot be warned or banned.
+- **Groups**: every group, hidden ones too, with members; delete with a reason the owner sees.
+- **Banned**: who is banned, why, by whom and until when; Unban.
+- **Announce**: a message to every user, as a push and in Messages. At most 5 a day.
+- **History**: every staff action and automatic warning.
+
+Bans use Supabase Auth's `banned_until`, so they end by themselves. Every rule above is enforced in the database functions, not only in the app.
 
 ## How notifications work
 
@@ -113,12 +135,14 @@ Live checks against the real database. They use three throwaway accounts (`whenl
 python3 tool/rls_test.py env/dev.json      # group security rules
 python3 tool/tasks_test.py env/dev.json    # tasks, privacy, scheduler
 python3 tool/moderation_test.py env/dev.json .env   # blocking, reports, staff, account deletion (needs psycopg)
+python3 tool/admin_tools_test.py env/dev.json .env  # report cases, warnings, bans, admin tabs (needs psycopg)
 ```
 
 Design screenshots with sample data:
 
 ```
 flutter test tool/screenshots_test.dart --update-goldens --dart-define=SHOTS_DIR=/some/folder
+flutter test tool/admin_screenshots_test.dart --update-goldens --dart-define=SHOTS_DIR=/some/folder
 ```
 
 ## App icon and splash screen
