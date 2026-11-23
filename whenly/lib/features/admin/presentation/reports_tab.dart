@@ -433,30 +433,28 @@ class _CaseCard extends ConsumerWidget {
                 if (open)
                   Wrap(
                     spacing: 8,
-                    runSpacing: 4,
+                    runSpacing: 8,
                     children: [
-                      OutlinedButton(
+                      _ActionButton(
+                        'Dismiss',
                         onPressed: () => _dismiss(context, ref),
-                        child: const Text('Dismiss'),
                       ),
-                      OutlinedButton(
+                      _ActionButton(
+                        'Warn',
                         onPressed: () => _warn(context, ref),
-                        child: const Text('Warn'),
                       ),
-                      OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: scheme.error,
-                        ),
+                      _ActionButton(
+                        'Ban',
+                        danger: true,
                         onPressed: () => _ban(context, ref),
-                        child: const Text('Ban'),
                       ),
-                      if (c.groupId != null)
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: scheme.error,
-                          ),
+                      // A member's misconduct is never a reason to remove the
+                      // whole group, so only group cases offer this.
+                      if (!c.isAboutMember && c.groupId != null)
+                        _ActionButton(
+                          'Delete group',
+                          danger: true,
                           onPressed: () => _deleteGroup(context, ref),
-                          child: const Text('Delete group'),
                         ),
                     ],
                   ),
@@ -465,6 +463,32 @@ class _CaseCard extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton(
+    this.label, {
+    required this.onPressed,
+    this.danger = false,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        visualDensity: VisualDensity.compact,
+        foregroundColor: danger ? Theme.of(context).colorScheme.error : null,
+      ),
+      onPressed: onPressed,
+      child: Text(label),
     );
   }
 }
