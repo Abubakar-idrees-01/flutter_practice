@@ -308,7 +308,12 @@ class _BoardPainter extends CustomPainter {
     return TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(color: color, fontSize: sq * 0.2, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          fontFamily: appFont,
+          color: color,
+          fontSize: sq * 0.2,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+
+import '../../board/piece_view.dart';
+import '../../game/chess_game.dart';
+import '../../theme/app_theme.dart';
+
+/// Name, turn indicator and captured pieces for one side.
+class PlayerBar extends StatelessWidget {
+  const PlayerBar({super.key, required this.game, required this.side, required this.name});
+
+  final ChessGame game;
+  final Side side;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final toMove = !game.isOver && game.turn == side;
+    final inCheck = toMove && game.inCheck;
+    final captured = game.capturedBy(side);
+    final lead = game.materialLead(side);
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: toMove ? AppColors.surfaceHigh : AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: inCheck
+              ? AppColors.danger
+              : toMove
+                  ? AppColors.gold.withValues(alpha: 0.7)
+                  : AppColors.outline,
+          width: toMove ? 1.5 : 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: side == Side.white ? AppColors.boardLight : const Color(0xFF3A3F47),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: pieceView(PieceKind.king, side, 40),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                SizedBox(
+                  height: 18,
+                  child: Row(
+                    children: [
+                      for (final kind in captured)
+                        Align(
+                          widthFactor: 0.62, // overlap like a small stack
+                          child: pieceView(kind, side.opponent, 18),
+                        ),
+                      if (lead > 0) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          '+$lead',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (inCheck)
+            const _Badge(text: 'Check!', color: AppColors.danger)
+          else if (toMove)
+            const _Badge(text: 'To move', color: AppColors.gold),
+        ],
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.text, required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color),
+      ),
+    );
+  }
+}

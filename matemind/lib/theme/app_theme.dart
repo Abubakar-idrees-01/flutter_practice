@@ -21,6 +21,10 @@ abstract final class AppColors {
   static const boardDark = Color(0xFFB08562);
 }
 
+/// The app's font. Named everywhere a style is built by hand so text looks
+/// the same on every phone (and in screenshots).
+const appFont = 'Roboto';
+
 ThemeData buildAppTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: AppColors.gold,
@@ -35,6 +39,7 @@ ThemeData buildAppTheme() {
 
   return ThemeData(
     useMaterial3: true,
+    fontFamily: appFont,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.ink,
     appBarTheme: const AppBarTheme(
@@ -51,7 +56,7 @@ ThemeData buildAppTheme() {
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: appFont, fontSize: 16, fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(

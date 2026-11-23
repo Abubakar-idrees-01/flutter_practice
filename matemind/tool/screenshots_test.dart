@@ -5,14 +5,16 @@
 //
 // Pictures land in build/screenshots/ (or SHOT_DIR if set).
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:matemind/board/chess_board.dart';
+import 'package:matemind/game/chess_game.dart';
 import 'package:matemind/main.dart';
+import 'package:matemind/theme/app_theme.dart';
 
 /// Flutter's own copy of Roboto and Material Icons, found by walking up from
 /// the test runner (which lives inside the Flutter SDK).
@@ -26,7 +28,7 @@ final _fonts = () {
 final _outDir = Platform.environment['SHOT_DIR'] ?? 'build/screenshots';
 
 Future<void> _loadFonts() async {
-  final roboto = FontLoader('Roboto');
+  final roboto = FontLoader(appFont);
   for (final name in ['Roboto-Regular', 'Roboto-Medium', 'Roboto-Bold', 'Roboto-Black']) {
     roboto.addFont(File('$_fonts/$name.ttf').readAsBytes().then(ByteData.sublistView));
   }
@@ -64,4 +66,36 @@ void main() {
     await pumpApp(tester);
     await shot(tester, 'home');
   });
+
+  testWidgets('pass and play', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Pass & Play'));
+    await tester.pumpAndSettle();
+    // A short game: 1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6 4.Qxf7# (scholar's mate)
+    for (final m in ['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6']) {
+      await moveOnBoard(tester, m);
+    }
+    await tester.tapAt(squareCentre(tester, 'h5'));
+    await tester.pump();
+    await shot(tester, 'pass_and_play_selected');
+    await tester.tapAt(squareCentre(tester, 'f7'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'pass_and_play_mate');
+  });
+}
+
+Offset squareCentre(WidgetTester tester, String square) {
+  final board = find.byType(ChessBoard);
+  final topLeft = tester.getTopLeft(board);
+  final sq = tester.getSize(board).width / 8;
+  final file = ChessGame.files.indexOf(square[0]);
+  final rank = int.parse(square[1]);
+  return topLeft + Offset(file * sq + sq / 2, (8 - rank) * sq + sq / 2);
+}
+
+Future<void> moveOnBoard(WidgetTester tester, String move) async {
+  await tester.tapAt(squareCentre(tester, move.substring(0, 2)));
+  await tester.pump();
+  await tester.tapAt(squareCentre(tester, move.substring(2, 4)));
+  await tester.pumpAndSettle();
 }
