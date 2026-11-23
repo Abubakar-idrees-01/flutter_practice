@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/app_background.dart';
 import 'reports_tab.dart';
+import 'users_tab.dart';
 
 /// Staff-only tools. The server rejects every request from these tabs for
 /// accounts that are not staff, whatever the app shows.
@@ -11,7 +12,10 @@ class AdminScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tabs = <(String, Widget)>[('Reports', const ReportsTab())];
+    final tabs = <(String, Widget)>[
+      ('Reports', const ReportsTab()),
+      ('Users', const UsersTab()),
+    ];
 
     return DefaultTabController(
       length: tabs.length,

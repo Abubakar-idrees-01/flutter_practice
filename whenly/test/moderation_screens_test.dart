@@ -200,4 +200,66 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nothing closed yet'), findsOneWidget);
   });
+
+  Future<void> openTab(WidgetTester tester, String label) async {
+    await tester.tap(find.widgetWithText(Tab, label));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('users tab lists and searches accounts', (tester) async {
+    await pumpScreen(tester, const AdminScreen(), staff: true);
+    await openTab(tester, 'Users');
+    expect(find.text('Sara'), findsOneWidget);
+    expect(find.text('Moderator'), findsOneWidget);
+    expect(find.textContaining('Banned until'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'ali');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.text('Ali'), findsOneWidget);
+    expect(find.text('Sara'), findsNothing);
+  });
+
+  testWidgets('a banned user can be unbanned, not banned again', (
+    tester,
+  ) async {
+    await pumpScreen(tester, const AdminScreen(), staff: true);
+    await openTab(tester, 'Users');
+    await tester.tap(find.text('Rude Member With A Very Long Display Name'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unban'), findsOneWidget);
+    expect(find.text('Ban'), findsNothing);
+    expect(find.text('Warn'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('BS Data Science Semester 5'),
+      200,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .last,
+    );
+    // Moderators cannot change roles.
+    expect(find.text('Make moderator'), findsNothing);
+  });
+
+  testWidgets('super admin can make a moderator', (tester) async {
+    await pumpScreen(tester, const AdminScreen(), superAdmin: true);
+    await openTab(tester, 'Users');
+    await tester.tap(find.text('Ali'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ban'), findsOneWidget);
+    expect(find.text('Make moderator'), findsOneWidget);
+  });
+
+  testWidgets('super admin can remove a moderator, not ban them', (
+    tester,
+  ) async {
+    await pumpScreen(tester, const AdminScreen(), superAdmin: true);
+    await openTab(tester, 'Users');
+    await tester.tap(find.text('Sara'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove moderator'), findsOneWidget);
+    expect(find.text('Ban'), findsNothing);
+  });
 }

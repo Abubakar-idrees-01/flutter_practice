@@ -45,6 +45,45 @@ const members = [
   ),
 ];
 
+final adminUsers = [
+  AdminUser(
+    id: 'u9',
+    fullName: 'Rude Member With A Very Long Display Name',
+    email: 'rude.member.with.a.long.address@example.com',
+    appRole: 'user',
+    plan: 'free',
+    createdAt: DateTime(2026, 11, 1),
+    lastSignInAt: DateTime(2026, 11, 22),
+    isBanned: true,
+    bannedUntil: DateTime(2026, 11, 30),
+    banReason: 'Harassment or hate',
+    groupCount: 2,
+    reportCount: 3,
+  ),
+  AdminUser(
+    id: 'u3',
+    fullName: 'Sara',
+    email: 'sara@example.com',
+    appRole: 'moderator',
+    plan: 'free',
+    createdAt: DateTime(2026, 11, 2),
+    isBanned: false,
+    groupCount: 1,
+    reportCount: 0,
+  ),
+  AdminUser(
+    id: 'u4',
+    fullName: 'Ali',
+    email: 'ali@example.com',
+    appRole: 'user',
+    plan: 'pro',
+    createdAt: DateTime(2026, 11, 3),
+    isBanned: false,
+    groupCount: 4,
+    reportCount: 0,
+  ),
+];
+
 final openCases = [
   ReportCase(
     reportId: 'r2',
@@ -220,6 +259,25 @@ Future<void> pumpScreen(
             openReports: 4,
             banned: 2,
           ),
+        ),
+        adminUsersProvider.overrideWith(
+          (ref, query) async => [
+            for (final user in adminUsers)
+              if (query.isEmpty ||
+                  user.fullName.toLowerCase().contains(query.toLowerCase()))
+                user,
+          ],
+        ),
+        adminUserGroupsProvider.overrideWith(
+          (ref, id) async => const [
+            AdminUserGroup(
+              groupId: 'g1',
+              name: 'BS Data Science Semester 5',
+              visibility: GroupVisibility.private,
+              role: GroupRole.owner,
+              memberCount: 42,
+            ),
+          ],
         ),
         reportCasesProvider.overrideWith(
           (ref, open) async => open ? openCases : const <ReportCase>[],
