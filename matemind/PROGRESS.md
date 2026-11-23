@@ -9,11 +9,13 @@ as they land on `main`.
 - [x] Game logic: legal moves, check, mate, stalemate, castling, en passant,
       promotion, threefold, 50-move, insufficient material, undo, resign, draw
 - [x] Rule tests (`test/chess_game_test.dart`)
-- [ ] App theme and home screen
-- [ ] Board widget: tap + drag to move, legal-move dots, last move, check glow
-- [ ] Promotion picker
-- [ ] Pass & Play screen: player bars, captured pieces, move list, undo,
+- [x] App theme and home screen
+- [x] Board widget: tap + drag to move, legal-move dots, last move, check glow
+- [x] Promotion picker
+- [x] Pass & Play screen: player bars, captured pieces, move list, undo,
       flip, resign, draw, game-over dialog
+- [x] Debug APK builds; screenshots via `flutter test tool/screenshots_test.dart`
+- [ ] Try it on a real phone (needs the user's device)
 
 ## Phase 2 — Play vs computer
 - [ ] Own Dart engine (alpha-beta search, runs in a background isolate)
