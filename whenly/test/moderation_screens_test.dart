@@ -202,6 +202,8 @@ void main() {
   });
 
   Future<void> openTab(WidgetTester tester, String label) async {
+    await tester.ensureVisible(find.widgetWithText(Tab, label));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(Tab, label));
     await tester.pumpAndSettle();
   }
@@ -261,5 +263,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Remove moderator'), findsOneWidget);
     expect(find.text('Ban'), findsNothing);
+  });
+
+  testWidgets('groups tab shows hidden groups and can delete', (tester) async {
+    await pumpScreen(tester, const AdminScreen(), staff: true);
+    await openTab(tester, 'Groups');
+    expect(find.text('Hidden'), findsOneWidget);
+    expect(find.text('3 open reports'), findsOneWidget);
+    await tester.tap(find.textContaining('Free iPhones'));
+    await tester.pumpAndSettle();
+    expect(find.text('spam@example.com'), findsOneWidget);
+    await tester.tap(find.text('Delete group'));
+    await tester.pumpAndSettle();
+    // The reason is required before the delete button works.
+    TextButton confirm() => tester.widget<TextButton>(
+      find.widgetWithText(TextButton, 'Delete group'),
+    );
+    expect(confirm().onPressed, isNull);
+    await tester.enterText(find.byType(TextField).last, 'Scam links');
+    await tester.pump();
+    expect(confirm().onPressed, isNotNull);
+  });
+
+  testWidgets('banned tab lists bans with an Unban button', (tester) async {
+    await pumpScreen(
+      tester,
+      const AdminScreen(),
+      staff: true,
+      brightness: Brightness.dark,
+    );
+    await openTab(tester, 'Banned');
+    expect(find.text('Banned until 30 Nov 2026'), findsOneWidget);
+    expect(find.text('Banned forever'), findsOneWidget);
+    expect(find.text('Unban'), findsNWidgets(2));
   });
 }

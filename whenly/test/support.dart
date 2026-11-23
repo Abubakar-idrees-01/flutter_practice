@@ -279,6 +279,53 @@ Future<void> pumpScreen(
             ),
           ],
         ),
+        adminGroupsProvider.overrideWith(
+          (ref, query) async => [
+            AdminGroup(
+              id: 'g9',
+              name: 'Free iPhones giveaway group for everyone who joins today',
+              description: 'Click the link in the first task',
+              visibility: GroupVisibility.hidden,
+              ownerId: 'u9',
+              ownerName: 'Spam Account',
+              memberCount: 240,
+              taskCount: 12,
+              openReportCount: 3,
+              createdAt: DateTime(2026, 11, 10),
+            ),
+          ],
+        ),
+        adminGroupMembersProvider.overrideWith(
+          (ref, id) async => [
+            AdminGroupMember(
+              userId: 'u9',
+              fullName: 'Spam Account',
+              email: 'spam@example.com',
+              role: GroupRole.owner,
+              joinedAt: DateTime(2026, 11, 10),
+            ),
+          ],
+        ),
+        bannedAccountsProvider.overrideWith(
+          (ref) async => [
+            BannedAccount(
+              userId: 'u9',
+              fullName: 'Rude Member With A Very Long Display Name',
+              email: 'rude.member.with.a.long.address@example.com',
+              reason: 'Harassment or hate (insulted people in comments)',
+              bannedUntil: DateTime(2026, 11, 30),
+              bannedByName: 'Abubakar',
+              createdAt: DateTime(2026, 11, 23),
+            ),
+            BannedAccount(
+              userId: 'u8',
+              fullName: 'Scammer',
+              email: 'scam@example.com',
+              reason: 'Scam or fraud',
+              createdAt: DateTime(2026, 11, 20),
+            ),
+          ],
+        ),
         reportCasesProvider.overrideWith(
           (ref, open) async => open ? openCases : const <ReportCase>[],
         ),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/app_background.dart';
+import 'banned_tab.dart';
+import 'groups_tab.dart';
 import 'reports_tab.dart';
 import 'users_tab.dart';
 
@@ -15,6 +17,8 @@ class AdminScreen extends ConsumerWidget {
     final tabs = <(String, Widget)>[
       ('Reports', const ReportsTab()),
       ('Users', const UsersTab()),
+      ('Groups', const GroupsTab()),
+      ('Banned', const BannedTab()),
     ];
 
     return DefaultTabController(

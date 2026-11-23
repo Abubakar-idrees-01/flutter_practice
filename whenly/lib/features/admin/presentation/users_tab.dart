@@ -301,6 +301,9 @@ class _UserSheet extends ConsumerWidget {
               ),
               if (user.isBanned)
                 FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(88, 44),
+                  ),
                   onPressed: () => _unban(context, ref),
                   icon: const Icon(Icons.lock_open_rounded),
                   label: const Text('Unban'),
