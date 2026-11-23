@@ -2,15 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/feedback.dart';
+import '../../admin/data/report_category.dart';
 import '../data/group_repository.dart';
-
-const _reasons = [
-  'Spam or advertising',
-  'Harassment or hate',
-  'Inappropriate content',
-  'Scam or fraud',
-  'Something else',
-];
 
 /// Lets the user report a group, or one of its members when [userId] is set.
 /// Reports go to the Whenly moderators, not to the group.
@@ -21,15 +14,16 @@ Future<void> showReportDialog(
   required String subject,
   String? userId,
 }) async {
-  final reason = await showDialog<String>(
+  final result = await showDialog<(ReportCategory, String)>(
     context: context,
     builder: (_) => _ReportDialog(subject: subject),
   );
-  if (reason == null || !context.mounted) return;
+  if (result == null || !context.mounted) return;
+  final (category, reason) = result;
   try {
     await ref
         .read(groupRepositoryProvider)
-        .report(groupId, reason, userId: userId);
+        .report(groupId, reason, category: category.code, userId: userId);
     if (context.mounted) {
       showMessage(context, 'Thank you. Our team will review this report.');
     }
@@ -49,7 +43,7 @@ class _ReportDialog extends StatefulWidget {
 
 class _ReportDialogState extends State<_ReportDialog> {
   final _details = TextEditingController();
-  String _reason = _reasons.first;
+  ReportCategory _category = ReportCategory.spam;
 
   @override
   void dispose() {
@@ -59,7 +53,11 @@ class _ReportDialogState extends State<_ReportDialog> {
 
   void _submit() {
     final details = _details.text.trim();
-    Navigator.pop(context, details.isEmpty ? _reason : '$_reason: $details');
+    final label = _category.label;
+    Navigator.pop(context, (
+      _category,
+      details.isEmpty ? label : '$label: $details',
+    ));
   }
 
   @override
@@ -68,17 +66,17 @@ class _ReportDialogState extends State<_ReportDialog> {
       title: Text('Report ${widget.subject}'),
       contentPadding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
       content: SingleChildScrollView(
-        child: RadioGroup<String>(
-          groupValue: _reason,
-          onChanged: (value) => setState(() => _reason = value ?? _reason),
+        child: RadioGroup<ReportCategory>(
+          groupValue: _category,
+          onChanged: (value) => setState(() => _category = value ?? _category),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final reason in _reasons)
-                RadioListTile<String>(
+              for (final category in ReportCategory.values)
+                RadioListTile<ReportCategory>(
                   dense: true,
-                  value: reason,
-                  title: Text(reason),
+                  value: category,
+                  title: Text(category.label),
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

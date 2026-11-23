@@ -179,10 +179,20 @@ class GroupRepository {
   }
 
   /// Reports the group, or one member of it when [userId] is given.
-  Future<void> report(String groupId, String reason, {String? userId}) {
+  Future<void> report(
+    String groupId,
+    String reason, {
+    required String category,
+    String? userId,
+  }) {
     return _client.rpc(
       'submit_report',
-      params: {'p_group_id': groupId, 'p_reason': reason, 'p_user_id': userId},
+      params: {
+        'p_group_id': groupId,
+        'p_reason': reason,
+        'p_user_id': userId,
+        'p_category': category,
+      },
     );
   }
 
