@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/router.dart';
 import '../../core/supabase/supabase_providers.dart';
 import '../../core/utils/feedback.dart';
+import '../notices/data/notices_repository.dart';
 import '../tasks/data/task_repository.dart';
 import 'alarm_service.dart';
 import 'push_service.dart';
@@ -108,6 +109,11 @@ class _PushListenerState extends ConsumerState<PushListener> {
   }
 
   void _open(RemoteMessage message) {
+    if (message.data['kind'] == 'notice') {
+      ref.invalidate(myNoticesProvider);
+      ref.read(routerProvider).push('/notices');
+      return;
+    }
     final taskId = message.data['task_id'] as String?;
     if (taskId != null && taskId.isNotEmpty) _openTask(taskId);
   }
@@ -124,6 +130,22 @@ class _PushListenerState extends ConsumerState<PushListener> {
     }
     final title = message.notification?.title;
     if (title == null) return;
+    if (message.data['kind'] == 'notice') {
+      ref.invalidate(myNoticesProvider);
+      scaffoldMessengerKey.currentState
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(title),
+            duration: const Duration(seconds: 6),
+            action: SnackBarAction(
+              label: 'Read',
+              onPressed: () => ref.read(routerProvider).push('/notices'),
+            ),
+          ),
+        );
+      return;
+    }
     final taskId = message.data['task_id'] as String?;
     scaffoldMessengerKey.currentState
       ?..hideCurrentSnackBar()

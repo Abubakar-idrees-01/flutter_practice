@@ -8,6 +8,7 @@ import 'package:whenly/core/theme/theme_mode_controller.dart';
 import 'package:whenly/features/admin/data/admin_repository.dart';
 import 'package:whenly/features/groups/data/group_models.dart';
 import 'package:whenly/features/groups/data/group_repository.dart';
+import 'package:whenly/features/notices/data/notices_repository.dart';
 import 'package:whenly/features/profile/data/profile_repository.dart';
 import 'package:whenly/features/tasks/data/task_models.dart';
 import 'package:whenly/features/tasks/data/task_repository.dart';
@@ -95,6 +96,7 @@ Future<void> pumpScreen(
   double pixelRatio = 1,
   bool staff = false,
   List<GroupSummary> groups = const [ownedGroup, joinedGroup],
+  List<Notice> notices = const [],
 }) async {
   tester.view.physicalSize = size * pixelRatio;
   tester.view.devicePixelRatio = pixelRatio;
@@ -117,6 +119,7 @@ Future<void> pumpScreen(
           ),
         ),
         myGroupsProvider.overrideWith((ref) async => groups),
+        myNoticesProvider.overrideWith((ref) async => notices),
         groupMembersProvider.overrideWith((ref, id) async => members),
         groupSearchProvider.overrideWith(
           (ref, query) async => const [

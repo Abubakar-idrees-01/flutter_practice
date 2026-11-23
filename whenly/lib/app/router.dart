@@ -15,6 +15,7 @@ import '../features/groups/presentation/group_detail_screen.dart';
 import '../features/groups/presentation/group_settings_screen.dart';
 import '../features/groups/presentation/my_groups_screen.dart';
 import '../features/groups/presentation/scan_invite_screen.dart';
+import '../features/notices/presentation/notices_screen.dart';
 import '../features/notifications/alarm_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/tasks/presentation/task_detail_screen.dart';
@@ -81,6 +82,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const ScanInviteScreen(),
       ),
       GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),
+      GoRoute(path: '/notices', builder: (_, _) => const NoticesScreen()),
       GoRoute(
         path: '/groups/:id',
         builder: (_, state) =>

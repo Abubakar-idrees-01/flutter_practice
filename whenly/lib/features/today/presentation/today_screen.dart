@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/feedback.dart';
 import '../../../core/widgets/app_background.dart';
 import '../../../core/widgets/art3d.dart';
 import '../../../core/widgets/soft_card.dart';
+import '../../notices/data/notices_repository.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../tasks/data/task_models.dart';
 import '../../tasks/data/task_repository.dart';
@@ -36,7 +38,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          onRefresh: () => ref.refresh(myTasksProvider.future),
+          onRefresh: () {
+            ref.invalidate(myNoticesProvider);
+            return ref.refresh(myTasksProvider.future);
+          },
           child: tasks.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => EmptyState(
@@ -78,9 +83,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                           style: theme.textTheme.headlineMedium,
                         ),
                       ),
+                      const _MessagesButton(),
                       const Art3D(Art.wave, size: 40),
                     ],
                   ),
+                  const _WarningBanner(),
                   const SizedBox(height: 16),
                   _Hero(openCount: open.length, overdueCount: overdue.length),
                   const SizedBox(height: 16),
@@ -141,6 +148,88 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 ],
               );
             },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bell with the number of unread messages from the Whenly team.
+class _MessagesButton extends ConsumerWidget {
+  const _MessagesButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread =
+        ref.watch(myNoticesProvider).value?.where((n) => n.unread).length ?? 0;
+    return IconButton(
+      tooltip: unread == 0 ? 'Messages' : '$unread new messages',
+      onPressed: () => context.push('/notices'),
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        label: Text('$unread'),
+        child: const Icon(Icons.notifications_outlined),
+      ),
+    );
+  }
+}
+
+/// A warning the user has not read yet stays at the top of Today.
+class _WarningBanner extends ConsumerWidget {
+  const _WarningBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notices = ref.watch(myNoticesProvider).value ?? const [];
+    final warning = notices
+        .where((n) => n.unread && n.kind == NoticeKind.warning)
+        .firstOrNull;
+    if (warning == null) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Material(
+        color: scheme.errorContainer,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => context.push('/notices'),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: scheme.error),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        warning.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: scheme.onErrorContainer,
+                        ),
+                      ),
+                      Text(
+                        'Tap to read the warning from the Whenly team',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onErrorContainer,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: scheme.onErrorContainer,
+                ),
+              ],
+            ),
           ),
         ),
       ),
