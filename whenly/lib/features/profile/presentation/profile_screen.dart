@@ -267,7 +267,7 @@ class ProfileScreen extends ConsumerWidget {
                           children: [
                             Text('Admin', style: theme.textTheme.titleMedium),
                             Text(
-                              'Reports and app numbers',
+                              'Reports, users, groups and bans',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),

@@ -297,4 +297,35 @@ void main() {
     expect(find.text('Banned forever'), findsOneWidget);
     expect(find.text('Unban'), findsNWidgets(2));
   });
+
+  testWidgets('moderators do not get Announce or History', (tester) async {
+    await pumpScreen(tester, const AdminScreen(), staff: true);
+    expect(find.widgetWithText(Tab, 'Announce'), findsNothing);
+    expect(find.widgetWithText(Tab, 'History'), findsNothing);
+  });
+
+  testWidgets('super admin writes an announcement', (tester) async {
+    await pumpScreen(tester, const AdminScreen(), superAdmin: true);
+    await openTab(tester, 'Announce');
+    expect(find.text('New: ringing alarms'), findsOneWidget);
+
+    FilledButton send() => tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Send to everyone'),
+        matching: find.byWidgetPredicate((w) => w is FilledButton),
+      ),
+    );
+    expect(send().onPressed, isNull);
+    await tester.enterText(find.byType(TextField).at(0), 'Planned update');
+    await tester.enterText(find.byType(TextField).at(1), 'Back in 5 minutes');
+    await tester.pump();
+    expect(send().onPressed, isNotNull);
+  });
+
+  testWidgets('super admin reads the history', (tester) async {
+    await pumpScreen(tester, const AdminScreen(), superAdmin: true);
+    await openTab(tester, 'History');
+    expect(find.textContaining('Sara ·'), findsOneWidget);
+    expect(find.textContaining('Automatic ·'), findsOneWidget);
+  });
 }

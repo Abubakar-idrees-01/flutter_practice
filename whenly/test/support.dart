@@ -326,6 +326,37 @@ Future<void> pumpScreen(
             ),
           ],
         ),
+        announcementsProvider.overrideWith(
+          (ref) async => [
+            Announcement(
+              id: 1,
+              title: 'New: ringing alarms',
+              body: 'Tasks can now ring like an alarm clock.',
+              createdAt: DateTime(2026, 11, 20, 9),
+              sentByName: 'Abubakar',
+            ),
+          ],
+        ),
+        adminLogProvider.overrideWith(
+          (ref) async => [
+            AdminLogEntry(
+              id: 2,
+              action: 'ban',
+              summary:
+                  'Account banned for 7 days: Rude Member (reported in '
+                  '"BS Data Science Semester 5")',
+              actorName: 'Sara',
+              createdAt: DateTime(2026, 11, 23, 10),
+            ),
+            AdminLogEntry(
+              id: 1,
+              action: 'warn',
+              summary:
+                  'Automatic warning to Spam Account (owner of "Free iPhones")',
+              createdAt: DateTime(2026, 11, 21, 9),
+            ),
+          ],
+        ),
         reportCasesProvider.overrideWith(
           (ref, open) async => open ? openCases : const <ReportCase>[],
         ),
