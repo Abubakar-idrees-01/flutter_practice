@@ -6,6 +6,7 @@ import 'package:whenly/core/supabase/supabase_providers.dart';
 import 'package:whenly/core/theme/app_theme.dart';
 import 'package:whenly/core/theme/theme_mode_controller.dart';
 import 'package:whenly/features/admin/data/admin_repository.dart';
+import 'package:whenly/features/admin/data/report_category.dart';
 import 'package:whenly/features/groups/data/group_models.dart';
 import 'package:whenly/features/groups/data/group_repository.dart';
 import 'package:whenly/features/notices/data/notices_repository.dart';
@@ -41,6 +42,55 @@ const members = [
     userId: 'u2',
     fullName: 'Sara With A Really Long Name That Keeps Going On',
     role: GroupRole.viewer,
+  ),
+];
+
+final openCases = [
+  ReportCase(
+    reportId: 'r2',
+    groupId: 'g1',
+    groupName: 'BS Data Science Semester 5',
+    memberCount: 42,
+    reportedUserId: 'u9',
+    reportedUserName: 'Rude Member With A Very Long Display Name',
+    reportCount: 1,
+    reporterCount: 1,
+    categories: const [ReportCategory.harassment],
+    priority: ReportPriority.high,
+    firstAt: DateTime(2026, 11, 22, 18),
+    lastAt: DateTime(2026, 11, 22, 18),
+    reports: [
+      CaseReport(
+        id: 'r2',
+        reason: 'Harassment or hate: insults people in the comments',
+        category: ReportCategory.harassment,
+        createdAt: DateTime(2026, 11, 22, 18),
+        reporterName: 'Sara',
+      ),
+    ],
+  ),
+  ReportCase(
+    reportId: 'r1',
+    groupId: 'g9',
+    groupName: 'Free iPhones giveaway group for everyone',
+    memberCount: 240,
+    ownerName: 'Spam Account',
+    reportCount: 3,
+    reporterCount: 3,
+    categories: const [ReportCategory.spam, ReportCategory.other],
+    priority: ReportPriority.low,
+    firstAt: DateTime(2026, 11, 13, 20),
+    lastAt: DateTime(2026, 11, 21, 9),
+    warnedAt: DateTime(2026, 11, 21, 9),
+    reports: [
+      CaseReport(
+        id: 'r1',
+        reason: 'Spam or advertising: keeps posting links',
+        category: ReportCategory.spam,
+        createdAt: DateTime(2026, 11, 13, 20),
+        reporterName: 'Ali',
+      ),
+    ],
   ),
 ];
 
@@ -95,6 +145,7 @@ Future<void> pumpScreen(
   Size size = const Size(360, 640),
   double pixelRatio = 1,
   bool staff = false,
+  bool superAdmin = false,
   List<GroupSummary> groups = const [ownedGroup, joinedGroup],
   List<Notice> notices = const [],
 }) async {
@@ -114,7 +165,9 @@ Future<void> pumpScreen(
           (ref) async => Profile(
             id: 'u1',
             fullName: 'Abubakar Idrees',
-            appRole: staff ? 'moderator' : 'user',
+            appRole: superAdmin
+                ? 'super_admin'
+                : (staff ? 'moderator' : 'user'),
             plan: 'free',
           ),
         ),
@@ -164,23 +217,12 @@ Future<void> pumpScreen(
             groups: 31,
             tasks: 210,
             phones: 95,
-            openReports: 1,
+            openReports: 4,
+            banned: 2,
           ),
         ),
-        reportsProvider.overrideWith(
-          (ref, status) async => status != 'open'
-              ? const <Report>[]
-              : [
-                  Report(
-                    id: 'r1',
-                    reason: 'Spam or advertising: keeps posting links',
-                    groupName: 'Free iPhones giveaway group for everyone',
-                    createdAt: DateTime(2026, 11, 13, 20),
-                    memberCount: 240,
-                    groupId: 'g9',
-                    reporterName: 'Ali',
-                  ),
-                ],
+        reportCasesProvider.overrideWith(
+          (ref, open) async => open ? openCases : const <ReportCase>[],
         ),
         myTasksProvider.overrideWith((ref) async => tasks),
         groupTasksProvider.overrideWith((ref, id) async => tasks),

@@ -27,6 +27,10 @@ class Profile {
 
   /// Moderators and super admins, who can review reports.
   bool get isStaff => appRole == 'moderator' || appRole == 'super_admin';
+
+  /// The app owner: can also manage staff, send announcements and read the
+  /// admin history.
+  bool get isSuperAdmin => appRole == 'super_admin';
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>(

@@ -12,7 +12,11 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(
     finder,
     200,
-    scrollable: find.byType(Scrollable).first,
+    scrollable: find
+        .byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        )
+        .first,
   );
   await tester.pumpAndSettle();
 }
@@ -124,12 +128,64 @@ void main() {
     await scrollTo(tester, find.text('Admin'));
   });
 
-  testWidgets('admin screen lists reports with actions', (tester) async {
+  testWidgets('admin reports show cases, importance and actions', (
+    tester,
+  ) async {
     await pumpScreen(tester, const AdminScreen(), staff: true);
     expect(find.text('120'), findsOneWidget);
-    await scrollTo(tester, find.text('Ban account'));
-    expect(find.text('Dismiss'), findsOneWidget);
-    expect(find.text('Delete group'), findsOneWidget);
+    expect(find.text('Open (2)'), findsOneWidget);
+    await scrollTo(tester, find.text('Low importance'));
+    // The high importance case comes first.
+    final labels = tester
+        .widgetList<Text>(
+          find.textContaining(' importance', skipOffstage: false),
+        )
+        .map((text) => text.data)
+        .toList();
+    expect(labels, ['High importance', 'Low importance']);
+    expect(find.text('3 reports · 3 people'), findsOneWidget);
+    expect(find.textContaining('Warned'), findsOneWidget);
+    expect(find.text('Warn'), findsWidgets);
+    expect(find.text('Ban'), findsWidgets);
+    expect(find.text('Delete group'), findsWidgets);
+  });
+
+  testWidgets('admin report filters narrow the list', (tester) async {
+    await pumpScreen(tester, const AdminScreen(), staff: true);
+    await scrollTo(tester, find.text('Members'));
+    await tester.tap(find.text('Members'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Rude Member With A Very Long Display Name'),
+      findsOneWidget,
+    );
+    expect(find.text('Free iPhones giveaway group for everyone'), findsNothing);
+
+    await tester.tap(find.text('Low'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing matches these filters'), findsOneWidget);
+  });
+
+  testWidgets('a case opens to show each report', (tester) async {
+    await pumpScreen(tester, const AdminScreen(), staff: true);
+    await scrollTo(tester, find.text('See the report'));
+    await tester.tap(find.text('See the report'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Harassment or hate: insults people in the comments'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('warn dialog asks for the ban length', (tester) async {
+    await pumpScreen(tester, const AdminScreen(), staff: true);
+    await scrollTo(tester, find.text('Warn'));
+    await tester.tap(find.text('Warn').first);
+    await tester.pumpAndSettle();
+    expect(find.text('If it continues, ban them for'), findsOneWidget);
+    expect(find.text('7 days'), findsOneWidget);
+    expect(find.text('Forever'), findsOneWidget);
+    expect(find.text('Send warning'), findsOneWidget);
   });
 
   testWidgets('admin closed tab can be empty', (tester) async {
@@ -139,6 +195,7 @@ void main() {
       staff: true,
       brightness: Brightness.dark,
     );
+    await scrollTo(tester, find.text('Closed'));
     await tester.tap(find.text('Closed'));
     await tester.pumpAndSettle();
     expect(find.text('Nothing closed yet'), findsOneWidget);
