@@ -1,0 +1,319 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../game/chess_game.dart';
+import '../theme/app_theme.dart';
+import 'piece_view.dart';
+import 'promotion_picker.dart';
+
+/// An interactive chess board.
+///
+/// Move by tapping a piece then a square, or by dragging. Shows legal-move
+/// dots, the last move, the selected piece and a red glow on a checked king.
+class ChessBoard extends StatefulWidget {
+  const ChessBoard({
+    super.key,
+    required this.game,
+    this.flipped = false,
+    this.playableSide,
+    this.onMoved,
+  });
+
+  final ChessGame game;
+
+  /// Show the board from Black's side.
+  final bool flipped;
+
+  /// Only this side may be moved by touch. Null means whoever's turn it is
+  /// (Pass & Play).
+  final Side? playableSide;
+
+  /// Called after the player makes a move.
+  final VoidCallback? onMoved;
+
+  @override
+  State<ChessBoard> createState() => _ChessBoardState();
+}
+
+class _ChessBoardState extends State<ChessBoard> {
+  String? _selected;
+  String? _dragFrom;
+  Offset? _dragPosition;
+  double _squareSize = 0;
+
+  ChessGame get _game => widget.game;
+
+  bool _canMove(String square) {
+    final piece = _game.pieceAt(square);
+    if (piece == null || _game.isOver || piece.side != _game.turn) return false;
+    return widget.playableSide == null || widget.playableSide == piece.side;
+  }
+
+  String? _squareAt(Offset p) {
+    final col = (p.dx / _squareSize).floor();
+    final row = (p.dy / _squareSize).floor();
+    if (col < 0 || col > 7 || row < 0 || row > 7) return null;
+    final file = widget.flipped ? 7 - col : col;
+    final rank = widget.flipped ? row + 1 : 8 - row;
+    return '${ChessGame.files[file]}$rank';
+  }
+
+  Offset _topLeftOf(String square) {
+    final file = ChessGame.files.indexOf(square[0]);
+    final rank = int.parse(square[1]);
+    final col = widget.flipped ? 7 - file : file;
+    final row = widget.flipped ? rank - 1 : 8 - rank;
+    return Offset(col * _squareSize, row * _squareSize);
+  }
+
+  Future<void> _tryMove(String from, String to) async {
+    PieceKind? promotion;
+    if (_game.isPromotion(from, to)) {
+      promotion = await showPromotionPicker(context, _game.turn);
+      if (promotion == null || !mounted) return;
+    }
+    if (_game.move(from, to, promotion: promotion)) {
+      HapticFeedback.lightImpact();
+      setState(() => _selected = null);
+      widget.onMoved?.call();
+    }
+  }
+
+  void _onTapUp(TapUpDetails details) {
+    final square = _squareAt(details.localPosition);
+    if (square == null) return;
+    final selected = _selected;
+    if (selected != null && _game.legalTargets(selected).contains(square)) {
+      _tryMove(selected, square);
+    } else if (square != selected && _canMove(square)) {
+      setState(() => _selected = square);
+    } else {
+      setState(() => _selected = null);
+    }
+  }
+
+  void _onPanStart(DragStartDetails details) {
+    final square = _squareAt(details.localPosition);
+    if (square == null || !_canMove(square)) return;
+    setState(() {
+      _selected = square;
+      _dragFrom = square;
+      _dragPosition = details.localPosition;
+    });
+  }
+
+  void _onPanUpdate(DragUpdateDetails details) {
+    if (_dragFrom == null) return;
+    setState(() => _dragPosition = details.localPosition);
+  }
+
+  void _onPanEnd([DragEndDetails? _]) {
+    final from = _dragFrom;
+    final target = _dragPosition == null ? null : _squareAt(_dragPosition!);
+    setState(() {
+      _dragFrom = null;
+      _dragPosition = null;
+    });
+    if (from != null && target != null && _game.legalTargets(from).contains(target)) {
+      _tryMove(from, target);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          _squareSize = constraints.maxWidth / 8;
+          return ListenableBuilder(
+            listenable: _game,
+            builder: (context, _) => _buildBoard(),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildBoard() {
+    // Drop a selection the game no longer allows (e.g. after an undo).
+    if (_selected != null && !_canMove(_selected!)) _selected = null;
+    final selected = _selected;
+    final targets = selected == null ? const <String>{} : _game.legalTargets(selected);
+    final hover = _dragPosition == null ? null : _squareAt(_dragPosition!);
+    final size = _squareSize;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: GestureDetector(
+        onTapUp: _onTapUp,
+        onPanStart: _onPanStart,
+        onPanUpdate: _onPanUpdate,
+        onPanEnd: _onPanEnd,
+        onPanCancel: _onPanEnd,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _BoardPainter(
+                  flipped: widget.flipped,
+                  lastMove: _game.lastMove,
+                  selected: selected,
+                  targets: targets,
+                  occupied: {
+                    for (final t in targets)
+                      if (_game.pieceAt(t) != null) t,
+                  },
+                  checkSquare: _game.checkedKingSquare,
+                  hover: targets.contains(hover) ? hover : null,
+                ),
+              ),
+            ),
+            for (final square in _allSquares)
+              if (square != _dragFrom)
+                if (_game.pieceAt(square) case final piece?)
+                  Positioned(
+                    left: _topLeftOf(square).dx,
+                    top: _topLeftOf(square).dy,
+                    width: size,
+                    height: size,
+                    child: IgnorePointer(child: pieceView(piece.kind, piece.side, size)),
+                  ),
+            if (_dragFrom != null && _dragPosition != null)
+              if (_game.pieceAt(_dragFrom!) case final piece?)
+                Positioned(
+                  // Lift the piece a little above the finger so it stays visible.
+                  left: _dragPosition!.dx - size * 0.6,
+                  top: _dragPosition!.dy - size * 0.95,
+                  width: size * 1.2,
+                  height: size * 1.2,
+                  child: IgnorePointer(child: pieceView(piece.kind, piece.side, size * 1.2)),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static final _allSquares = [
+    for (var rank = 1; rank <= 8; rank++)
+      for (final file in ChessGame.files.split('')) '$file$rank',
+  ];
+}
+
+class _BoardPainter extends CustomPainter {
+  _BoardPainter({
+    required this.flipped,
+    required this.lastMove,
+    required this.selected,
+    required this.targets,
+    required this.occupied,
+    required this.checkSquare,
+    required this.hover,
+  });
+
+  final bool flipped;
+  final PlayedMove? lastMove;
+  final String? selected;
+  final Set<String> targets;
+  final Set<String> occupied;
+  final String? checkSquare;
+  final String? hover;
+
+  static const _lastMoveTint = Color(0x73F4D35E);
+  static const _selectedTint = Color(0x99F4D35E);
+  static const _hint = Color(0x38000000);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sq = size.width / 8;
+    Rect rectOf(String square) {
+      final file = ChessGame.files.indexOf(square[0]);
+      final rank = int.parse(square[1]);
+      final col = flipped ? 7 - file : file;
+      final row = flipped ? rank - 1 : 8 - rank;
+      return Rect.fromLTWH(col * sq, row * sq, sq, sq);
+    }
+
+    // Squares and coordinates.
+    for (var row = 0; row < 8; row++) {
+      for (var col = 0; col < 8; col++) {
+        final light = (row + col).isEven;
+        final rect = Rect.fromLTWH(col * sq, row * sq, sq, sq);
+        canvas.drawRect(rect, Paint()..color = light ? AppColors.boardLight : AppColors.boardDark);
+
+        final labelColor = light ? AppColors.boardDark : AppColors.boardLight;
+        if (col == 0) {
+          final rank = flipped ? row + 1 : 8 - row;
+          _label(canvas, '$rank', rect.topLeft + Offset(sq * 0.06, sq * 0.03), labelColor, sq);
+        }
+        if (row == 7) {
+          final file = ChessGame.files[flipped ? 7 - col : col];
+          final painter = _textPainter(file, labelColor, sq);
+          painter.paint(
+            canvas,
+            rect.bottomRight - Offset(painter.width + sq * 0.07, painter.height + sq * 0.02),
+          );
+        }
+      }
+    }
+
+    // Highlights.
+    final last = lastMove;
+    if (last != null) {
+      canvas.drawRect(rectOf(last.from), Paint()..color = _lastMoveTint);
+      canvas.drawRect(rectOf(last.to), Paint()..color = _lastMoveTint);
+    }
+    if (selected != null) {
+      canvas.drawRect(rectOf(selected!), Paint()..color = _selectedTint);
+    }
+    if (checkSquare != null) {
+      final rect = rectOf(checkSquare!);
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = const RadialGradient(
+            colors: [Color(0xFFFF3B30), Color(0xAAE5675C), Color(0x00E5675C)],
+            stops: [0, 0.45, 1],
+          ).createShader(rect),
+      );
+    }
+    if (hover != null) {
+      canvas.drawRect(rectOf(hover!), Paint()..color = const Color(0x40FFFFFF));
+    }
+
+    // Legal-move hints: dots for empty squares, rings for captures.
+    for (final t in targets) {
+      final rect = rectOf(t);
+      if (occupied.contains(t)) {
+        canvas.drawCircle(
+          rect.center,
+          sq * 0.44,
+          Paint()
+            ..color = _hint
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = sq * 0.09,
+        );
+      } else {
+        canvas.drawCircle(rect.center, sq * 0.15, Paint()..color = _hint);
+      }
+    }
+  }
+
+  void _label(Canvas canvas, String text, Offset at, Color color, double sq) {
+    _textPainter(text, color, sq).paint(canvas, at);
+  }
+
+  TextPainter _textPainter(String text, Color color, double sq) {
+    return TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(color: color, fontSize: sq * 0.2, fontWeight: FontWeight.w700),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+  }
+
+  @override
+  bool shouldRepaint(_BoardPainter old) => true;
+}

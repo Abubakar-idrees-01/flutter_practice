@@ -39,7 +39,7 @@ class HomeScreen extends StatelessWidget {
               _ModeCard(
                 icon: Icons.smart_toy_rounded,
                 title: 'Play vs Computer',
-                subtitle: 'Five levels, from beginner to master',
+                subtitle: 'Five levels, beginner to master',
                 soon: true,
                 onTap: () => _comingSoon(context, 'Play vs Computer'),
               ),
@@ -76,6 +76,7 @@ class _Logo extends StatelessWidget {
           width: 96,
           height: 96,
           alignment: Alignment.center,
+          padding: const EdgeInsets.only(top: 6),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: AppColors.surfaceHigh,
