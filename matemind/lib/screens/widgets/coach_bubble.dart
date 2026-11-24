@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../coach/coach.dart';
 import '../../theme/app_theme.dart';
+import '../../ui/kit.dart';
+import 'player_bar.dart';
 
 /// The coach's comment on the last move: a verdict, a short reason, and for
 /// weaker moves a chance to try again.
@@ -52,16 +54,12 @@ class CoachBubble extends StatelessWidget {
       decoration: _box(AppColors.outline),
       child: Row(
         children: [
-          const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold),
-          ),
+          const ThinkingDots(),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Coach is looking at $busyWith…',
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+              style: AppText.body.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -110,12 +108,12 @@ class CoachBubble extends StatelessWidget {
                           TextSpan(text: q.label, style: TextStyle(color: q.color)),
                         ],
                       ),
-                      style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontFamily: appFont, fontSize: 15.5, fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       note.message,
-                      style: const TextStyle(fontSize: 14, color: AppColors.text, height: 1.3),
+                      style: AppText.body.copyWith(color: AppColors.text.withValues(alpha: 0.88), height: 1.35),
                     ),
                   ],
                 ),
@@ -124,36 +122,39 @@ class CoachBubble extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.ink,
+                  color: const Color(0xFF0E121B),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   scoreText(note.scoreAfter),
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textMuted,
-                  ),
+                  style: AppText.numbers(12.5, color: AppColors.textMuted),
                 ),
               ),
             ],
           ),
           if (q.isBad && (onTryAgain != null || onShowBest != null))
             Padding(
-              padding: const EdgeInsets.only(left: 38),
+              padding: const EdgeInsets.only(left: 46, top: 10, bottom: 4),
               child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   if (onTryAgain != null)
-                    TextButton.icon(
+                    GameButton(
+                      label: 'Try again',
+                      icon: Icons.replay_rounded,
+                      height: 36,
+                      expand: false,
                       onPressed: onTryAgain,
-                      icon: const Icon(Icons.replay_rounded, size: 18),
-                      label: const Text('Try again'),
                     ),
                   if (onShowBest != null)
-                    TextButton.icon(
+                    GameButton(
+                      label: 'Show me',
+                      icon: Icons.visibility_rounded,
+                      style: GameButtonStyle.secondary,
+                      height: 36,
+                      expand: false,
                       onPressed: onShowBest,
-                      icon: const Icon(Icons.visibility_rounded, size: 18),
-                      label: const Text('Show me'),
                     ),
                 ],
               ),
@@ -166,8 +167,14 @@ class CoachBubble extends StatelessWidget {
   }
 
   static BoxDecoration _box(Color border) => BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [border == AppColors.outline ? AppColors.surface : border.withValues(alpha: 0.12), AppColors.surface],
+          stops: const [0, 0.55],
+        ),
         border: Border.all(color: border),
+        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 14, offset: Offset(0, 5))],
       );
 }

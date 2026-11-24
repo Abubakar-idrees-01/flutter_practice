@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matemind/board/chess_board.dart';
+import 'package:matemind/ui/kit.dart';
 import 'package:matemind/game/chess_game.dart';
 import 'package:matemind/settings/settings.dart';
 
@@ -100,8 +101,8 @@ void main() {
     expect(find.text('Promote pawn to'), findsOneWidget);
     // Choices are queen, rook, bishop, knight — pick the rook.
     final choices = find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.byType(InkWell),
+      of: find.byType(GameDialog),
+      matching: find.byType(Pressable),
     );
     await tester.tap(choices.at(1));
     await tester.pumpAndSettle();

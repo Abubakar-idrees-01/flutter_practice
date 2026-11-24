@@ -5,7 +5,11 @@ import '../coach/coach.dart';
 import '../coach/review.dart';
 import '../game/chess_game.dart';
 import '../game/game_history.dart';
+import '../game/bots.dart';
 import '../theme/app_theme.dart';
+import '../ui/art.dart';
+import '../ui/kit.dart';
+import 'widgets/player_bar.dart';
 import 'widgets/coach_bubble.dart';
 import 'widgets/eval_graph.dart';
 import 'widgets/move_list.dart';
@@ -109,85 +113,72 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final note = _noteForCurrent;
     final best = note?.best;
     final flipped = record.you == Side.black;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Game review')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-          children: [
-            if (review == null)
-              _Progress(done: _done, total: _moves.length)
-            else ...[
-              _Summary(record: record, review: review),
-              const SizedBox(height: 10),
-              EvalGraph(
-                scores: review.whiteScores(),
-                marks: [for (final n in review.notes) n.quality],
-                selected: _ply - 1,
-                onSelect: (i) => _goTo(i + 1),
-              ),
-            ],
+    return GameScaffold(
+      title: 'Game review',
+      subtitle: '${record.white} vs ${record.black} · ${record.reason.label}',
+      glow: AppColors.pass,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+        children: [
+          if (review == null)
+            _Progress(done: _done, total: _moves.length)
+          else ...[
+            _Summary(record: record, review: review),
             const SizedBox(height: 10),
-            ChessBoard(
-              game: _game,
-              flipped: flipped,
-              interactive: false,
-              hint: _showBest && best != null ? (best.substring(0, 2), best.substring(2, 4)) : null,
+            EvalGraph(
+              scores: review.whiteScores(),
+              marks: [for (final n in review.notes) n.quality],
+              selected: _ply - 1,
+              onSelect: (i) => _goTo(i + 1),
             ),
-            const SizedBox(height: 10),
-            MoveList(
-              moves: [
-                for (var i = 0; i < _moves.length; i++) _playedMoves[i],
-              ],
-              selected: _ply == 0 ? -1 : _ply - 1,
-              onTap: (i) => _goTo(i + 1),
-              marks: review?.notes.map((n) => n.quality).toList(),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                IconButton(
-                  tooltip: 'Start',
-                  onPressed: _ply > 0 ? () => _goTo(0) : null,
-                  icon: const Icon(Icons.first_page_rounded, size: 30),
-                ),
-                IconButton(
-                  tooltip: 'Previous move',
-                  onPressed: _ply > 0 ? () => _goTo(_ply - 1) : null,
-                  icon: const Icon(Icons.chevron_left_rounded, size: 34),
-                ),
-                IconButton(
-                  tooltip: 'Next move',
-                  onPressed: _ply < _moves.length ? () => _goTo(_ply + 1) : null,
-                  icon: const Icon(Icons.chevron_right_rounded, size: 34),
-                ),
-                IconButton(
-                  tooltip: 'End',
-                  onPressed: _ply < _moves.length ? () => _goTo(_moves.length) : null,
-                  icon: const Icon(Icons.last_page_rounded, size: 30),
-                ),
-              ],
-            ),
-            if (note != null) ...[
-              const SizedBox(height: 4),
-              CoachBubble(
-                note: note,
-                busyWith: null,
-                who: record.nameOf(review!.moverOf(_ply - 1)),
-              ),
-              if (!note.playedBest)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: OutlinedButton.icon(
-                    onPressed: _toggleBest,
-                    icon: Icon(_showBest ? Icons.visibility_off_rounded : Icons.visibility_rounded),
-                    label: Text(_showBest ? 'Back to the game move' : 'Show ${note.bestSan} on the board'),
-                  ),
-                ),
-            ],
           ],
-        ),
+          const SizedBox(height: 12),
+          ChessBoard(
+            game: _game,
+            flipped: flipped,
+            interactive: false,
+            hint: _showBest && best != null ? (best.substring(0, 2), best.substring(2, 4)) : null,
+          ),
+          const SizedBox(height: 12),
+          MoveList(
+            moves: [for (var i = 0; i < _moves.length; i++) _playedMoves[i]],
+            selected: _ply == 0 ? -1 : _ply - 1,
+            onTap: (i) => _goTo(i + 1),
+            marks: review?.notes.map((n) => n.quality).toList(),
+          ),
+          const SizedBox(height: 10),
+          GameDock(
+            children: [
+              DockButton(icon: Icons.first_page_rounded, label: 'Start', onTap: _ply > 0 ? () => _goTo(0) : null),
+              DockButton(icon: Icons.chevron_left_rounded, label: 'Back', onTap: _ply > 0 ? () => _goTo(_ply - 1) : null),
+              DockButton(
+                icon: Icons.chevron_right_rounded,
+                label: 'Next',
+                onTap: _ply < _moves.length ? () => _goTo(_ply + 1) : null,
+              ),
+              DockButton(
+                icon: Icons.last_page_rounded,
+                label: 'End',
+                onTap: _ply < _moves.length ? () => _goTo(_moves.length) : null,
+              ),
+            ],
+          ),
+          if (note != null) ...[
+            const SizedBox(height: 12),
+            CoachBubble(note: note, busyWith: null, who: record.nameOf(review!.moverOf(_ply - 1))),
+            if (!note.playedBest)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: GameButton(
+                  style: GameButtonStyle.secondary,
+                  height: 48,
+                  onPressed: _toggleBest,
+                  icon: _showBest ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                  label: _showBest ? 'Back to the game move' : 'Show ${note.bestSan} on the board',
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }
@@ -212,25 +203,16 @@ class _Progress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.outline),
-      ),
+    return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.school_rounded, color: AppColors.gold),
-              const SizedBox(width: 10),
+              const ThinkingDots(color: AppColors.pass),
+              const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  'Coach is reviewing the game… $done / $total',
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                ),
+                child: Text('Coach is reviewing the game… $done / $total', style: AppText.title.copyWith(fontSize: 15)),
               ),
             ],
           ),
@@ -239,9 +221,9 @@ class _Progress extends StatelessWidget {
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: total == 0 ? 1 : done / total,
-              minHeight: 6,
-              color: AppColors.gold,
-              backgroundColor: AppColors.surfaceHigh,
+              minHeight: 8,
+              color: AppColors.pass,
+              backgroundColor: const Color(0xFF0E121B),
             ),
           ),
         ],
@@ -250,87 +232,97 @@ class _Progress extends StatelessWidget {
   }
 }
 
+/// Both players' accuracy, then how many moves of each kind they played.
 class _Summary extends StatelessWidget {
   const _Summary({required this.record, required this.review});
 
   final GameRecord record;
   final GameReview review;
 
+  Widget _portrait(Side side) {
+    final name = record.nameOf(side);
+    final bot = bots.where((b) => b.name == name).firstOrNull;
+    return bot != null ? BotAvatar(bot: bot, size: 40) : SidePortrait(side: side, size: 40);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.outline),
-      ),
+    final white = review.counts(Side.white);
+    final black = review.counts(Side.black);
+    Widget player(Side side) => Expanded(
       child: Column(
         children: [
+          _portrait(side),
+          const SizedBox(height: 6),
           Text(
-            '${record.white}  ${record.score}  ${record.black}',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            record.nameOf(side),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.title.copyWith(fontSize: 13.5, color: AppColors.textMuted),
           ),
-          Text(
-            record.reason.label,
-            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _SideColumn(side: Side.white, record: record, review: review)),
-              Container(width: 1, height: 150, color: AppColors.outline),
-              Expanded(child: _SideColumn(side: Side.black, record: record, review: review)),
-            ],
-          ),
+          const SizedBox(height: 2),
+          Text('${review.accuracy(side).toStringAsFixed(1)}%', style: AppText.display(28, weight: FontWeight.w900)),
+          Text('accuracy', style: AppText.eyebrow.copyWith(fontSize: 10, letterSpacing: 1.2)),
         ],
       ),
     );
-  }
-}
-
-class _SideColumn extends StatelessWidget {
-  const _SideColumn({required this.side, required this.record, required this.review});
-
-  final Side side;
-  final GameRecord record;
-  final GameReview review;
-
-  @override
-  Widget build(BuildContext context) {
-    final counts = review.counts(side);
-    return Column(
-      children: [
-        Text(
-          record.nameOf(side),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 13.5),
-        ),
-        Text(
-          '${review.accuracy(side).toStringAsFixed(1)}%',
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.text),
-        ),
-        const Text('accuracy', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-        const SizedBox(height: 8),
-        for (final q in MoveQuality.values)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 1),
-            child: Row(
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              player(Side.white),
+              Column(
+                children: [
+                  Text(record.score, style: AppText.display(22, color: AppColors.gold)),
+                  Text(record.reason.label, style: AppText.body.copyWith(fontSize: 11.5)),
+                ],
+              ),
+              player(Side.black),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(12)),
+            child: Column(
               children: [
-                Icon(q.icon, size: 15, color: q.color),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(q.label, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
-                ),
-                Text(
-                  '${counts[q]}',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: q.color),
-                ),
+                for (final q in MoveQuality.values)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 30,
+                          child: Text('${white[q]}', style: AppText.numbers(13.5, color: (white[q] ?? 0) > 0 ? q.color : AppColors.textFaint)),
+                        ),
+                        Expanded(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(q.icon, size: 14, color: q.color),
+                              const SizedBox(width: 6),
+                              Text(q.label, style: AppText.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: 30,
+                          child: Text(
+                            '${black[q]}',
+                            textAlign: TextAlign.right,
+                            style: AppText.numbers(13.5, color: (black[q] ?? 0) > 0 ? q.color : AppColors.textFaint),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 }

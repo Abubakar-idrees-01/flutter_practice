@@ -61,7 +61,13 @@ Future<void> _loadFonts() async {
 
 /// Saves what is on screen as [name].png.
 Future<void> shot(WidgetTester tester, String name, {bool settle = true}) async {
-  if (settle) await tester.pumpAndSettle();
+  if (settle) {
+    // Some things never stop moving (a bot's "thinking" dots), so run the
+    // frames for a fixed while instead of waiting for stillness.
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(_rootKey));
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 1);

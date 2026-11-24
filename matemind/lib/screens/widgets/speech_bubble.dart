@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../game/reactions.dart';
 import '../../theme/app_theme.dart';
+import '../../ui/kit.dart';
 
 /// Shows [message] in a speech bubble floating next to [child] (above it
 /// when [below] is false), on top of everything else. Null hides it.
@@ -152,8 +153,6 @@ class _TailPainter extends CustomPainter {
 Future<String?> showReactionPicker(BuildContext context) {
   return showModalBottomSheet<String>(
     context: context,
-    backgroundColor: AppColors.surfaceHigh,
-    showDragHandle: true,
     builder: (context) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -161,33 +160,43 @@ Future<String?> showReactionPicker(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                for (final e in reactionEmojis)
-                  InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => Navigator.of(context).pop(e),
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: Text(e, style: const TextStyle(fontSize: 28)),
+            const Eyebrow('React'),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0E121B),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.outline),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  for (final e in reactionEmojis)
+                    Pressable(
+                      onTap: () => Navigator.of(context).pop(e),
+                      scale: 0.8,
+                      semanticLabel: e,
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Text(e, style: const TextStyle(fontSize: 30)),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
+            const Eyebrow('Say'),
             Wrap(
               spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
+              runSpacing: 10,
               children: [
                 for (final p in reactionPhrases)
-                  ActionChip(
-                    label: Text(p),
+                  GameButton(
+                    label: p,
+                    style: GameButtonStyle.secondary,
+                    height: 40,
+                    expand: false,
                     onPressed: () => Navigator.of(context).pop(p),
-                    backgroundColor: AppColors.surface,
-                    side: const BorderSide(color: AppColors.outline),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
               ],
             ),

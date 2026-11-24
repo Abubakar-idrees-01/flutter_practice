@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import '../game/chess_game.dart';
 import '../openings/openings.dart';
 import '../settings/settings.dart';
+import '../board/mini_board.dart';
 import '../theme/app_theme.dart';
+import '../ui/art.dart';
+import '../ui/kit.dart';
 import 'opening_trainer_screen.dart';
 
 /// The list of openings to learn, for White and for Black.
@@ -18,37 +21,63 @@ class OpeningsScreen extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 16, 4, 10),
-            child: Text(
-              'PLAY AS ${side.label.toUpperCase()}',
-              style: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-                color: AppColors.textMuted,
-              ),
-            ),
+          const SizedBox(height: 22),
+          Row(
+            children: [
+              SidePortrait(side: side, size: 26),
+              const SizedBox(width: 10),
+              Expanded(child: Eyebrow('Play as ${side.label}')),
+            ],
           ),
+          const SizedBox(height: 4),
           for (final o in list) _OpeningCard(opening: o, learned: learned.contains(o.name)),
         ],
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Openings')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          children: [
-            Text(
-              '${learned.length} of ${openings.length} learned',
-              style: const TextStyle(color: AppColors.textMuted),
+    final progress = openings.isEmpty ? 0.0 : learned.length / openings.length;
+    return GameScaffold(
+      title: 'Openings',
+      glow: AppColors.gold,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+        children: [
+          Panel(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('${learned.length}', style: AppText.display(40, color: AppColors.gold, weight: FontWeight.w900)),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6, left: 4),
+                      child: Text('/ ${openings.length} learned', style: AppText.title.copyWith(color: AppColors.textMuted)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 8,
+                    backgroundColor: const Color(0xFF0E121B),
+                    color: AppColors.gold,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Learn the main lines. The coach plays the other side and the bots use the same book.',
+                  style: AppText.body.copyWith(fontSize: 13),
+                ),
+              ],
             ),
-            section(Side.white),
-            section(Side.black),
-          ],
-        ),
+          ),
+          section(Side.white),
+          section(Side.black),
+        ],
       ),
     );
   }
@@ -77,51 +106,48 @@ class _OpeningCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => OpeningTrainerScreen(opening: opening)),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: learned ? AppColors.success.withValues(alpha: 0.6) : AppColors.outline),
+      child: Panel(
+        radius: 18,
+        padding: const EdgeInsets.all(12),
+        borderColor: learned ? AppColors.success.withValues(alpha: 0.45) : null,
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => OpeningTrainerScreen(opening: opening)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            MiniBoard.afterMoves(
+              opening.moves.take(6).toList(),
+              size: 76,
+              flipped: opening.side == Side.black,
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        opening.name,
-                        style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        openingPreview(opening),
-                        style: const TextStyle(fontSize: 13, color: AppColors.goldSoft),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        opening.idea,
-                        style: const TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.3),
-                      ),
+                      Expanded(child: Text(opening.name, style: AppText.display(18))),
+                      if (learned) const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 20),
                     ],
                   ),
-                ),
-                const SizedBox(width: 10),
-                Icon(
-                  learned ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
-                  color: learned ? AppColors.success : AppColors.textMuted,
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    openingPreview(opening),
+                    style: AppText.numbers(12.5, color: AppColors.goldSoft, weight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    opening.idea,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body.copyWith(fontSize: 12.5, height: 1.35),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

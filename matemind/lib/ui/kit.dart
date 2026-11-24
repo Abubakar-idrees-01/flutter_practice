@@ -789,3 +789,54 @@ class DockButton extends StatelessWidget {
     );
   }
 }
+
+/// A coloured status line above a board: what is happening and what to do.
+class StatusCard extends StatelessWidget {
+  const StatusCard({super.key, required this.icon, required this.color, required this.title, this.detail});
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [color.withValues(alpha: 0.16), AppColors.surface],
+          stops: const [0, 0.6],
+        ),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.18)),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppText.title.copyWith(fontSize: 16.5, color: color == AppColors.textMuted ? AppColors.text : color)),
+                if (detail case final detail?) ...[
+                  const SizedBox(height: 2),
+                  Text(detail, style: AppText.body.copyWith(fontSize: 13.5)),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

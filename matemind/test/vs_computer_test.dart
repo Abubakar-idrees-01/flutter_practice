@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:matemind/board/chess_board.dart';
 import 'package:matemind/main.dart';
 import 'package:matemind/screens/widgets/move_list.dart';
+import 'package:matemind/screens/widgets/player_bar.dart';
 
 Offset squareCentre(
   WidgetTester tester,
@@ -103,7 +104,7 @@ void main() {
     expect(find.text('Try again'), findsOneWidget);
 
     // Wait for Pip's reply so the screen is calm.
-    await waitForBot(tester, () => find.text('Thinking…').evaluate().isEmpty);
+    await waitForBot(tester, () => find.byType(ThinkingDots).evaluate().isEmpty);
     await tester.pump(
       const Duration(milliseconds: 500),
     ); // let the bubble open fully

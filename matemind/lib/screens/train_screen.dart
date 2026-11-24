@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../game/chess_game.dart';
 import '../openings/openings.dart';
 import '../settings/settings.dart';
 import '../theme/app_theme.dart';
+import '../ui/art.dart';
+import '../ui/kit.dart';
 import 'bot_select_screen.dart';
 import 'my_games_screen.dart';
 import 'openings_screen.dart';
@@ -16,120 +19,122 @@ class TrainScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = SettingsScope.of(context);
     void open(Widget screen) =>
-        Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => screen));
-    return Scaffold(
-      appBar: AppBar(title: const Text('Train')),
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: settings.history,
-          builder: (context, _) => ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-            children: [
-              _TrainCard(
-                icon: Icons.extension_rounded,
-                title: 'Puzzles',
-                subtitle:
-                    'Rating ${settings.puzzleRating} · find the winning moves',
-                onTap: () => open(const PuzzlesScreen()),
-              ),
-              _TrainCard(
-                icon: Icons.menu_book_rounded,
-                title: 'Openings',
-                subtitle:
-                    '${settings.learnedOpenings.length} of ${openings.length} learned · learn the main lines',
-                onTap: () => open(const OpeningsScreen()),
-              ),
-              _TrainCard(
-                icon: Icons.insights_rounded,
-                title: 'My games',
-                subtitle:
-                    '${settings.history.games.length} saved · review them with the coach',
-                onTap: () => open(const MyGamesScreen()),
-              ),
-              _TrainCard(
-                icon: Icons.school_rounded,
-                title: 'Play with the coach',
-                subtitle: 'A game against a bot with tips after every move',
-                onTap: () {
-                  settings.coachTips = true;
-                  open(const BotSelectScreen());
-                },
-              ),
-            ],
-          ),
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    return GameScaffold(
+      title: 'Train',
+      glow: AppColors.gold,
+      body: ListenableBuilder(
+        listenable: settings.history,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+          children: [
+            _TrainRow(
+              title: 'Puzzles',
+              line: 'Find the winning moves',
+              figure: '${settings.puzzleRating}',
+              figureLabel: 'rating',
+              color: AppColors.train,
+              piece: PieceKind.knight,
+              onTap: () => open(const PuzzlesScreen()),
+            ),
+            _TrainRow(
+              title: 'Openings',
+              line: 'Learn the main lines',
+              figure: '${settings.learnedOpenings.length}/${openings.length}',
+              figureLabel: 'learned',
+              color: AppColors.gold,
+              piece: PieceKind.bishop,
+              onTap: () => open(const OpeningsScreen()),
+            ),
+            _TrainRow(
+              title: 'My games',
+              line: 'Review them with the coach',
+              figure: '${settings.history.games.length}',
+              figureLabel: 'saved',
+              color: AppColors.pass,
+              piece: PieceKind.rook,
+              onTap: () => open(const MyGamesScreen()),
+            ),
+            _TrainRow(
+              title: 'Play with the coach',
+              line: 'A bot game with tips after every move',
+              color: AppColors.bots,
+              piece: PieceKind.queen,
+              onTap: () {
+                settings.coachTips = true;
+                open(const BotSelectScreen());
+              },
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _TrainCard extends StatelessWidget {
-  const _TrainCard({
-    required this.icon,
+class _TrainRow extends StatelessWidget {
+  const _TrainRow({
     required this.title,
-    required this.subtitle,
+    required this.line,
+    required this.color,
+    required this.piece,
     required this.onTap,
+    this.figure,
+    this.figureLabel,
   });
 
-  final IconData icon;
   final String title;
-  final String subtitle;
+  final String line;
+  final Color color;
+  final PieceKind piece;
   final VoidCallback onTap;
+  final String? figure;
+  final String? figureLabel;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.outline),
-            ),
-            child: Row(
+      child: Panel(
+        onTap: onTap,
+        padding: EdgeInsets.zero,
+        gradient: LinearGradient(
+          begin: Alignment.centerRight,
+          end: Alignment.centerLeft,
+          colors: [Color.lerp(color, AppColors.surface, 0.75)!, AppColors.surface],
+          stops: const [0, 0.6],
+        ),
+        child: SizedBox(
+          height: 112,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Stack(
               children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: AppColors.gold.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(icon, color: AppColors.gold, size: 28),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
+                Positioned(right: -8, bottom: -14, child: PieceArt(kind: piece, size: 116, glow: color)),
+                Positioned(left: 0, top: 0, bottom: 0, width: 3, child: ColoredBox(color: color)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 110, 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                      Text(title, style: AppText.display(21)),
+                      const SizedBox(height: 4),
+                      Text(line, maxLines: 2, style: AppText.body.copyWith(fontSize: 13)),
+                      const Spacer(),
+                      if (figure case final figure?)
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(text: figure, style: AppText.numbers(17, color: color)),
+                              TextSpan(
+                                text: '  ${figureLabel ?? ''}'.toUpperCase(),
+                                style: AppText.eyebrow.copyWith(fontSize: 10),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
                     ],
                   ),
-                ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.textMuted,
                 ),
               ],
             ),

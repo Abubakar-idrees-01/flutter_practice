@@ -8,6 +8,7 @@ import '../game/chess_game.dart';
 import '../openings/openings.dart';
 import '../settings/settings.dart';
 import '../theme/app_theme.dart';
+import '../ui/kit.dart';
 import 'widgets/move_list.dart';
 
 /// Play through an opening line: the app makes the other side's moves and
@@ -115,64 +116,70 @@ class _OpeningTrainerScreenState extends State<OpeningTrainerScreen> {
   @override
   Widget build(BuildContext context) {
     final total = _o.moves.length;
-    return Scaffold(
-      appBar: AppBar(title: Text(_o.name)),
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: _game,
-          builder: (context, _) => ListView(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-            children: [
-              Text(
-                _o.idea,
-                style: const TextStyle(fontSize: 14.5, color: AppColors.textMuted, height: 1.35),
-              ),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: _game.moves.length / total,
-                  minHeight: 6,
-                  color: AppColors.gold,
-                  backgroundColor: AppColors.surfaceHigh,
-                ),
-              ),
-              const SizedBox(height: 10),
-              ChessBoard(
-                game: _game,
-                flipped: _me == Side.black,
-                playableSide: _me,
-                interactive: _status == _Status.yourMove,
-                onMoved: _onMoved,
-                hint: _arrow,
-              ),
-              const SizedBox(height: 10),
-              MoveList(moves: _game.moves),
-              const SizedBox(height: 12),
-              _StatusCard(status: _status, wrongTries: _wrongTries, side: _me, name: _o.name),
-              if (_status == _Status.done) ...[
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _restart,
-                        icon: const Icon(Icons.replay_rounded),
-                        label: const Text('Practice again'),
-                      ),
+    return GameScaffold(
+      title: _o.name,
+      subtitle: 'Opening for ${_me.label}',
+      glow: AppColors.gold,
+      body: ListenableBuilder(
+        listenable: _game,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(_o.idea, style: AppText.body.copyWith(fontSize: 14)),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: _game.moves.length / total,
+                      minHeight: 8,
+                      color: AppColors.gold,
+                      backgroundColor: const Color(0xFF0E121B),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Done'),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
+                const SizedBox(width: 10),
+                Text('${_game.moves.length}/$total', style: AppText.numbers(13, color: AppColors.textMuted)),
               ],
+            ),
+            const SizedBox(height: 12),
+            ChessBoard(
+              game: _game,
+              flipped: _me == Side.black,
+              playableSide: _me,
+              interactive: _status == _Status.yourMove,
+              onMoved: _onMoved,
+              hint: _arrow,
+            ),
+            const SizedBox(height: 12),
+            MoveList(moves: _game.moves),
+            const SizedBox(height: 12),
+            _StatusCard(status: _status, wrongTries: _wrongTries, side: _me, name: _o.name),
+            if (_status == _Status.done) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: GameButton(
+                      label: 'Again',
+                      icon: Icons.replay_rounded,
+                      style: GameButtonStyle.secondary,
+                      onPressed: _restart,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: GameButton(label: 'Done', onPressed: () => Navigator.of(context).pop()),
+                  ),
+                ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -218,20 +225,6 @@ class _StatusCard extends StatelessWidget {
           'Line complete! You know the main line of the $name.',
         ),
     };
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(width: 12),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 15, height: 1.3))),
-        ],
-      ),
-    );
+    return StatusCard(icon: icon, color: color == AppColors.text ? AppColors.gold : color, title: text);
   }
 }

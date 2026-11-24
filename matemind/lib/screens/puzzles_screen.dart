@@ -9,6 +9,7 @@ import '../game/chess_game.dart';
 import '../puzzles/puzzles.dart';
 import '../settings/settings.dart';
 import '../theme/app_theme.dart';
+import '../ui/kit.dart';
 
 /// Rated puzzles: find the winning moves. The opponent's move that sets up
 /// each puzzle is played first, then it is your turn.
@@ -183,73 +184,71 @@ class _PuzzlesScreenState extends State<PuzzlesScreen> {
   Widget build(BuildContext context) {
     final game = _game;
     final puzzle = _puzzle;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Puzzles'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Center(
-              child: _Chip(
-                icon: Icons.trending_up_rounded,
-                text: '${_settings.puzzleRating}',
-              ),
+    return GameScaffold(
+      title: 'Puzzles',
+      subtitle: puzzle == null || !_rated ? null : 'Puzzle rated ${puzzle.rating}',
+      glow: AppColors.train,
+      body: game == null || puzzle == null
+          ? const Center(child: CircularProgressIndicator(color: AppColors.train))
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+              children: [
+                _stats(),
+                const SizedBox(height: 12),
+                _statusCard(puzzle),
+                const SizedBox(height: 12),
+                ChessBoard(
+                  game: game,
+                  flipped: _solver == Side.black,
+                  playableSide: _solver,
+                  interactive: _state == _State.yourMove,
+                  onMoved: _onMoved,
+                  hint: _arrow,
+                ),
+                if (_state == _State.solved && puzzle.themes.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [for (final t in puzzle.themes) Tag(themeLabel(t), color: AppColors.train)],
+                  ),
+                ],
+                const SizedBox(height: 16),
+                _buttons(),
+              ],
             ),
+    );
+  }
+
+  /// Rating, streak and best streak in one strip.
+  Widget _stats() {
+    Widget stat(IconData icon, String value, String label, Color color) => Expanded(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(value, style: AppText.numbers(18)),
+              Text(label.toUpperCase(), style: AppText.eyebrow.copyWith(fontSize: 9.5)),
+            ],
           ),
         ],
       ),
-      body: SafeArea(
-        child: game == null || puzzle == null
-            ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-                children: [
-                  _statusCard(puzzle),
-                  const SizedBox(height: 10),
-                  ChessBoard(
-                    game: game,
-                    flipped: _solver == Side.black,
-                    playableSide: _solver,
-                    interactive: _state == _State.yourMove,
-                    onMoved: _onMoved,
-                    hint: _arrow,
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _Chip(
-                        icon: Icons.local_fire_department_rounded,
-                        text: 'Streak ${_settings.puzzleStreak}',
-                      ),
-                      _Chip(icon: Icons.emoji_events_outlined, text: 'Best ${_settings.bestStreak}'),
-                      if (_rated) _Chip(icon: Icons.extension_rounded, text: 'Puzzle ${puzzle.rating}'),
-                    ],
-                  ),
-                  if (_state == _State.solved && puzzle.themes.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final t in puzzle.themes)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceHigh,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(themeLabel(t),
-                                style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
-                          ),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: 14),
-                  _buttons(),
-                ],
-              ),
+    );
+    return Panel(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      radius: 16,
+      child: Row(
+        children: [
+          stat(Icons.trending_up_rounded, '${_settings.puzzleRating}', 'Rating', AppColors.train),
+          Container(width: 1, height: 28, color: AppColors.outline),
+          stat(Icons.local_fire_department_rounded, '${_settings.puzzleStreak}', 'Streak', AppColors.gold),
+          Container(width: 1, height: 28, color: AppColors.outline),
+          stat(Icons.emoji_events_rounded, '${_settings.bestStreak}', 'Best', AppColors.textMuted),
+        ],
       ),
     );
   }
@@ -266,7 +265,7 @@ class _PuzzlesScreenState extends State<PuzzlesScreen> {
         ),
       _State.yourMove => (
           Icons.touch_app_rounded,
-          AppColors.gold,
+          AppColors.train,
           'Your move as ${_solver.label}',
           puzzle.solverMoves > 1
               ? 'Find the best move. The puzzle is ${puzzle.solverMoves} moves long.'
@@ -288,30 +287,7 @@ class _PuzzlesScreenState extends State<PuzzlesScreen> {
           _clean ? 'Great calculation.' : 'Next time, try without help.',
         ),
     };
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 28),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: color)),
-                const SizedBox(height: 2),
-                Text(detail, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+    return StatusCard(icon: icon, color: color, title: title, detail: detail);
   }
 
   Widget _buttons() {
@@ -321,34 +297,39 @@ class _PuzzlesScreenState extends State<PuzzlesScreen> {
       children: [
         if (_state == _State.yourMove)
           Expanded(
-            child: OutlinedButton.icon(
+            child: GameButton(
+              label: 'Hint',
+              icon: Icons.lightbulb_outline_rounded,
+              style: GameButtonStyle.secondary,
               onPressed: _arrow == null ? _hint : null,
-              icon: const Icon(Icons.lightbulb_outline_rounded),
-              label: const Text('Hint'),
             ),
           ),
         if (failed) ...[
           Expanded(
-            child: OutlinedButton.icon(
+            child: GameButton(
+              label: 'Retry',
+              icon: Icons.replay_rounded,
+              style: GameButtonStyle.secondary,
               onPressed: _retry,
-              icon: const Icon(Icons.replay_rounded),
-              label: const Text('Try again'),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: OutlinedButton.icon(
+            child: GameButton(
+              label: 'Solution',
+              style: GameButtonStyle.secondary,
               onPressed: _showSolution,
-              icon: const Icon(Icons.visibility_rounded),
-              label: const Text('Solution'),
             ),
           ),
         ],
         if (done || _state == _State.yourMove || failed) const SizedBox(width: 10),
         Expanded(
-          child: FilledButton(
+          child: GameButton(
+            label: done ? 'Next puzzle' : 'Skip',
+            icon: done ? Icons.arrow_forward_rounded : null,
+            color: done ? AppColors.train : null,
+            style: done ? GameButtonStyle.primary : GameButtonStyle.secondary,
             onPressed: done || failed || _state == _State.yourMove ? _skipOrNext : null,
-            child: Text(done ? 'Next puzzle' : 'Skip'),
           ),
         ),
       ],
@@ -358,32 +339,5 @@ class _PuzzlesScreenState extends State<PuzzlesScreen> {
   void _skipOrNext() {
     if (_state != _State.solved) _finishRating(solved: false);
     _nextPuzzle();
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.outline),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: AppColors.gold),
-          const SizedBox(width: 5),
-          Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-        ],
-      ),
-    );
   }
 }
