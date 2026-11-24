@@ -18,9 +18,17 @@ as they land on `main`.
 - [ ] Try it on a real phone (needs the user's device)
 
 ## Phase 2 — Play vs computer
-- [ ] Own Dart engine (alpha-beta search, runs in a background isolate)
-- [ ] 5 levels: Beginner, Easy, Medium, Hard, Master — named bots
-- [ ] Hints, undo vs computer
+- [x] Own Dart engine (`lib/engine/`): 0x88 board, perft-tested move
+      generation, alpha-beta + transposition table + null move + LMR +
+      quiescence; runs in a background isolate. ~8–9 plies in 1.5 s.
+- [x] 5 bots (`lib/game/bots.dart`): Pip ~400, Rosa ~800, Atlas ~1200,
+      Viktor ~1600, Nova ~2000. Weaker bots pick among near-best moves
+      (exponential weighting) plus occasional blunders; Nova varies openings.
+- [x] Bot select screen (opponent + White/Random/Black)
+- [x] Shared `GameScreen` for Pass & Play and vs bot: thinking badge,
+      hint arrow, undo takes back both moves, bot accepts/declines draws
+- [ ] Small opening book so bots play real openings (nice-to-have)
+- [ ] Try vs-bot speed on a real phone (Nova's 2 s budget)
 
 ## Phase 3 — Design polish
 - [ ] Piece slide animations, sounds, haptics
