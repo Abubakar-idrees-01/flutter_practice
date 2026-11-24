@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../game/chess_clock.dart';
+import '../game/game_history.dart';
 
 /// Colours for the board squares.
 enum BoardTheme {
@@ -77,7 +78,9 @@ enum PieceStyle {
 class AppSettings extends ChangeNotifier {
   /// [prefs] is where settings are saved; without it they only last until
   /// the app closes (used by tests).
-  AppSettings({SharedPreferences? prefs}) : _prefs = prefs {
+  AppSettings({SharedPreferences? prefs})
+      : _prefs = prefs,
+        history = GameHistory(prefs: prefs) {
     final p = prefs;
     if (p == null) return;
     _boardTheme = _byName(
@@ -106,6 +109,9 @@ class AppSettings extends ChangeNotifier {
       AppSettings(prefs: await SharedPreferences.getInstance());
 
   final SharedPreferences? _prefs;
+
+  /// Finished games, for review.
+  final GameHistory history;
 
   BoardTheme _boardTheme = BoardTheme.walnut;
   PieceStyle _pieceStyle = PieceStyle.classic;

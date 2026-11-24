@@ -9,7 +9,7 @@ import '../engine/search.dart';
 
 /// How good a move was, from the engine's point of view.
 enum MoveQuality {
-  best('Best move', '!', Color(0xFF5FC98A), Icons.star_rounded),
+  best('Best move', '', Color(0xFF5FC98A), Icons.star_rounded),
   excellent('Excellent', '', Color(0xFF7FC7A4), Icons.thumb_up_alt_rounded),
   good('Good', '', Color(0xFF9FB8CC), Icons.check_circle_rounded),
   inaccuracy('Inaccuracy', '?!', Color(0xFFE8C14A), Icons.help_rounded),

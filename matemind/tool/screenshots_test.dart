@@ -15,6 +15,8 @@ import 'package:matemind/board/chess_board.dart';
 import 'package:matemind/game/chess_game.dart';
 import 'package:matemind/game/chess_clock.dart';
 import 'package:matemind/main.dart';
+import 'package:matemind/screens/review_screen.dart';
+import 'package:matemind/game/game_history.dart';
 import 'package:matemind/settings/settings.dart';
 import 'package:matemind/theme/app_theme.dart';
 
@@ -134,6 +136,40 @@ void main() {
     await tester.tap(find.text('Nice move!'));
     await tester.pump(const Duration(milliseconds: 400));
     await shot(tester, 'reactions');
+  });
+
+  testWidgets('review', (tester) async {
+    tester.view.physicalSize = const Size(412, 1500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final record = GameRecord(
+      id: 'shot',
+      playedAt: DateTime(2026, 11, 24),
+      startFen: ChessGame().startFen,
+      moves: const ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'g8f6', 'f3g5', 'd7d5', 'e4d5',
+        'f6d5', 'g5f7', 'e8f7', 'd1f3', 'f7e6', 'b1c3', 'c6b4', 'f3e4', 'c7c6', 'a2a3', 'b4a6',
+        'd2d4', 'a6c7', 'c4d5', 'c6d5', 'e4e5', 'e6d7', 'c3d5'],
+      white: 'You',
+      black: 'Rosa',
+      winner: Side.white,
+      reason: EndReason.resignation,
+      you: Side.white,
+    );
+    await tester.pumpWidget(RepaintBoundary(
+      key: _rootKey,
+      child: SettingsScope(
+        settings: AppSettings(),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAppTheme(),
+          home: ReviewScreen(record: record),
+        ),
+      ),
+    ));
+    for (var i = 0; i < 6 && find.text('accuracy').evaluate().isEmpty; i++) {
+      await waitUntil(tester, () => find.text('accuracy').evaluate().isNotEmpty);
+    }
+    await shot(tester, 'review');
   });
 
   testWidgets('pass and play setup', (tester) async {

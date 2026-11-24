@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matemind/board/chess_board.dart';
 import 'package:matemind/main.dart';
+import 'package:matemind/screens/widgets/move_list.dart';
 
 Offset squareCentre(
   WidgetTester tester,
@@ -20,8 +21,8 @@ Offset squareCentre(
 
 /// Lets the bot's background thinking (real time) and its short "human"
 /// pause (test time) both finish.
-Future<void> waitForBot(WidgetTester tester, Finder moveCount) async {
-  for (var i = 0; i < 40 && moveCount.evaluate().isEmpty; i++) {
+Future<void> waitForBot(WidgetTester tester, bool Function() done) async {
+  for (var k = 0; k < 40 && !done(); k++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
@@ -54,13 +55,13 @@ void main() {
     await tester.tapAt(squareCentre(tester, 'e4'));
     await tester.pump();
 
-    // Move list shows "1." then e4 and the bot's reply.
-    final secondMove = find.byWidgetPredicate(
-      (w) =>
-          w is ListView && (w.childrenDelegate.estimatedChildCount ?? 0) >= 2,
+    // The move list shows e4 and the bot's reply (each move is tappable).
+    final moveItems = find.descendant(
+      of: find.byType(MoveList),
+      matching: find.byType(GestureDetector),
     );
-    await waitForBot(tester, secondMove);
-    expect(secondMove, findsOneWidget);
+    await waitForBot(tester, () => moveItems.evaluate().length >= 2);
+    expect(moveItems, findsNWidgets(2));
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
@@ -76,7 +77,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     final firstMove = find.text('1.');
-    await waitForBot(tester, firstMove);
+    await waitForBot(tester, () => firstMove.evaluate().isNotEmpty);
     expect(firstMove, findsOneWidget);
   });
 
@@ -97,16 +98,12 @@ void main() {
     final verdict = find.textContaining(
       RegExp('Inaccuracy|Mistake|Good|Excellent|Best'),
     );
-    await waitForBot(tester, find.text('Try again'));
+    await waitForBot(tester, () => find.text('Try again').evaluate().isNotEmpty);
     expect(verdict, findsWidgets);
     expect(find.text('Try again'), findsOneWidget);
 
-    await waitForBot(
-      tester,
-      find.text('Thinking…').evaluate().isEmpty
-          ? find.byType(Scaffold)
-          : find.text('_'),
-    );
+    // Wait for Pip's reply so the screen is calm.
+    await waitForBot(tester, () => find.text('Thinking…').evaluate().isEmpty);
     await tester.pump(
       const Duration(milliseconds: 500),
     ); // let the bubble open fully

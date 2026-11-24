@@ -19,6 +19,7 @@ class ChessBoard extends StatefulWidget {
     this.onMoved,
     this.hint,
     this.animate = true,
+    this.interactive = true,
   });
 
   final ChessGame game;
@@ -38,6 +39,9 @@ class ChessBoard extends StatefulWidget {
 
   /// Slide pieces to their new squares instead of jumping.
   final bool animate;
+
+  /// False for a board you only look at (game review).
+  final bool interactive;
 
   @override
   State<ChessBoard> createState() => _ChessBoardState();
@@ -233,70 +237,73 @@ class _ChessBoardState extends State<ChessBoard>
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
-      child: GestureDetector(
-        onTapUp: _onTapUp,
-        onPanStart: _onPanStart,
-        onPanUpdate: _onPanUpdate,
-        onPanEnd: _onPanEnd,
-        onPanCancel: _onPanEnd,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _BoardPainter(
-                  theme: _settings.boardTheme,
-                  showCoordinates: _settings.showCoordinates,
-                  flipped: widget.flipped,
-                  lastMove: _game.lastMove,
-                  selected: selected,
-                  targets: targets,
-                  occupied: {
-                    for (final t in targets)
-                      if (_game.pieceAt(t) != null) t,
-                  },
-                  checkSquare: _game.checkedKingSquare,
-                  hover: targets.contains(hover) ? hover : null,
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: AnimatedBuilder(
-                  animation: _slide,
-                  builder: (context, _) => _buildPieces(size),
-                ),
-              ),
-            ),
-            if (_dragFrom != null && _dragPosition != null)
-              if (_game.pieceAt(_dragFrom!) case final piece?)
-                Positioned(
-                  // Lift the piece a little above the finger so it stays visible.
-                  left: _dragPosition!.dx - size * 0.6,
-                  top: _dragPosition!.dy - size * 0.95,
-                  width: size * 1.2,
-                  height: size * 1.2,
-                  child: IgnorePointer(
-                    child: pieceView(
-                      piece.kind,
-                      piece.side,
-                      size * 1.2,
-                      _settings.pieceStyle,
-                    ),
+      child: IgnorePointer(
+        ignoring: !widget.interactive,
+        child: GestureDetector(
+          onTapUp: _onTapUp,
+          onPanStart: _onPanStart,
+          onPanUpdate: _onPanUpdate,
+          onPanEnd: _onPanEnd,
+          onPanCancel: _onPanEnd,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _BoardPainter(
+                    theme: _settings.boardTheme,
+                    showCoordinates: _settings.showCoordinates,
+                    flipped: widget.flipped,
+                    lastMove: _game.lastMove,
+                    selected: selected,
+                    targets: targets,
+                    occupied: {
+                      for (final t in targets)
+                        if (_game.pieceAt(t) != null) t,
+                    },
+                    checkSquare: _game.checkedKingSquare,
+                    hover: targets.contains(hover) ? hover : null,
                   ),
                 ),
-            if (widget.hint case (final from, final to))
+              ),
               Positioned.fill(
                 child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: _ArrowPainter(
-                      from: _topLeftOf(from) + Offset(size / 2, size / 2),
-                      to: _topLeftOf(to) + Offset(size / 2, size / 2),
-                      squareSize: size,
-                    ),
+                  child: AnimatedBuilder(
+                    animation: _slide,
+                    builder: (context, _) => _buildPieces(size),
                   ),
                 ),
               ),
-          ],
+              if (_dragFrom != null && _dragPosition != null)
+                if (_game.pieceAt(_dragFrom!) case final piece?)
+                  Positioned(
+                    // Lift the piece a little above the finger so it stays visible.
+                    left: _dragPosition!.dx - size * 0.6,
+                    top: _dragPosition!.dy - size * 0.95,
+                    width: size * 1.2,
+                    height: size * 1.2,
+                    child: IgnorePointer(
+                      child: pieceView(
+                        piece.kind,
+                        piece.side,
+                        size * 1.2,
+                        _settings.pieceStyle,
+                      ),
+                    ),
+                  ),
+              if (widget.hint case (final from, final to))
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _ArrowPainter(
+                        from: _topLeftOf(from) + Offset(size / 2, size / 2),
+                        to: _topLeftOf(to) + Offset(size / 2, size / 2),
+                        squareSize: size,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -11,8 +11,10 @@ import '../game/bot_talk.dart';
 import '../game/bots.dart';
 import '../game/chess_clock.dart';
 import '../game/chess_game.dart';
+import '../game/game_history.dart';
 import '../settings/settings.dart';
 import '../theme/app_theme.dart';
+import 'review_screen.dart';
 import 'settings_screen.dart';
 import 'widgets/coach_bubble.dart';
 import 'widgets/move_list.dart';
@@ -55,6 +57,7 @@ class _GameScreenState extends State<GameScreen> {
   final Map<Side, Timer> _sayTimers = {};
 
   // The bot's mood: its score after its last move, and what it already said.
+  String _gameId = DateTime.now().millisecondsSinceEpoch.toString();
   int? _botPrevScore;
   Timer? _laterTimer;
   final Set<BotMoment> _botSaidOnce = {};
@@ -125,6 +128,7 @@ class _GameScreenState extends State<GameScreen> {
     } else if (!_resultShown) {
       _resultShown = true;
       _botFinalWords(outcome);
+      _saveGame(outcome);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _showResult(outcome);
       });
@@ -491,10 +495,19 @@ class _GameScreenState extends State<GameScreen> {
         ),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
-          OutlinedButton(
+          TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('View board'),
           ),
+          if (_game.moves.length >= 2)
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _openReview();
+              },
+              icon: const Icon(Icons.insights_rounded, size: 18),
+              label: const Text('Review'),
+            ),
           FilledButton(
             onPressed: () {
               Navigator.of(context).pop();
@@ -615,7 +628,35 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
+  GameRecord? _lastRecord;
+
+  void _saveGame(GameOutcome outcome) {
+    if (_game.moves.isEmpty) return;
+    final bot = _bot;
+    final record = GameRecord(
+      id: _gameId,
+      playedAt: DateTime.now(),
+      startFen: _game.startFen,
+      moves: _game.uciMoves,
+      white: bot == null ? 'White' : (widget.humanSide == Side.white ? 'You' : bot.name),
+      black: bot == null ? 'Black' : (widget.humanSide == Side.black ? 'You' : bot.name),
+      winner: outcome.winner,
+      reason: outcome.reason,
+      you: bot == null ? null : widget.humanSide,
+      timeControl: widget.timeControl?.label,
+    );
+    _lastRecord = record;
+    _settings.history.add(record);
+  }
+
+  void _openReview() {
+    final record = _lastRecord;
+    if (record == null) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReviewScreen(record: record)));
+  }
+
   void _resetBotMood() {
+    _gameId = DateTime.now().millisecondsSinceEpoch.toString();
     _laterTimer?.cancel();
     _botPrevScore = null;
     _botSaidOnce.clear();
@@ -732,11 +773,18 @@ class _GameScreenState extends State<GameScreen> {
                           label: 'Undo',
                           onTap: _canUndo ? _undo : null,
                         ),
-                        _ActionButton(
-                          icon: Icons.lightbulb_outline_rounded,
-                          label: _hintLoading ? 'Thinking' : 'Hint',
-                          onTap: _canHint ? _showHint : null,
-                        ),
+                        if (_game.isOver && _lastRecord != null && _game.moves.length >= 2)
+                          _ActionButton(
+                            icon: Icons.insights_rounded,
+                            label: 'Review',
+                            onTap: _openReview,
+                          )
+                        else
+                          _ActionButton(
+                            icon: Icons.lightbulb_outline_rounded,
+                            label: _hintLoading ? 'Thinking' : 'Hint',
+                            onTap: _canHint ? _showHint : null,
+                          ),
                         _ActionButton(
                           icon: Icons.handshake_outlined,
                           label: 'Draw',
