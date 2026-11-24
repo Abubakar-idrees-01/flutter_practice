@@ -3,7 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:matemind/board/chess_board.dart';
 import 'package:matemind/main.dart';
 
-Offset squareCentre(WidgetTester tester, String square, {bool flipped = false}) {
+Offset squareCentre(
+  WidgetTester tester,
+  String square, {
+  bool flipped = false,
+}) {
   final board = find.byType(ChessBoard);
   final topLeft = tester.getTopLeft(board);
   final sq = tester.getSize(board).width / 8;
@@ -18,7 +22,9 @@ Offset squareCentre(WidgetTester tester, String square, {bool flipped = false}) 
 /// pause (test time) both finish.
 Future<void> waitForBot(WidgetTester tester, Finder moveCount) async {
   for (var i = 0; i < 40 && moveCount.evaluate().isEmpty; i++) {
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 300));
   }
 }
@@ -33,7 +39,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the bot answers your move, and undo takes both back', (tester) async {
+  testWidgets('the bot answers your move, and undo takes both back', (
+    tester,
+  ) async {
     await openBots(tester);
     await tester.tap(find.text('Pip'));
     await tester.pump();
@@ -48,7 +56,8 @@ void main() {
 
     // Move list shows "1." then e4 and the bot's reply.
     final secondMove = find.byWidgetPredicate(
-      (w) => w is ListView && (w.childrenDelegate.estimatedChildCount ?? 0) >= 2,
+      (w) =>
+          w is ListView && (w.childrenDelegate.estimatedChildCount ?? 0) >= 2,
     );
     await waitForBot(tester, secondMove);
     expect(secondMove, findsOneWidget);
@@ -69,5 +78,40 @@ void main() {
     final firstMove = find.text('1.');
     await waitForBot(tester, firstMove);
     expect(firstMove, findsOneWidget);
+  });
+
+  testWidgets('the coach comments on your move and lets you try again', (
+    tester,
+  ) async {
+    await openBots(tester);
+    await tester.tap(find.text('Pip'));
+    await tester.pump();
+    await tester.tap(find.text('Play Pip'));
+    await tester.pumpAndSettle();
+
+    // 1.f3 is a poor first move.
+    await tester.tapAt(squareCentre(tester, 'f2'));
+    await tester.pump();
+    await tester.tapAt(squareCentre(tester, 'f3'));
+    await tester.pump();
+    final verdict = find.textContaining(
+      RegExp('Inaccuracy|Mistake|Good|Excellent|Best'),
+    );
+    await waitForBot(tester, find.text('Try again'));
+    expect(verdict, findsWidgets);
+    expect(find.text('Try again'), findsOneWidget);
+
+    await waitForBot(
+      tester,
+      find.text('Thinking…').evaluate().isEmpty
+          ? find.byType(Scaffold)
+          : find.text('_'),
+    );
+    await tester.pump(
+      const Duration(milliseconds: 500),
+    ); // let the bubble open fully
+    await tester.tap(find.text('Show me'));
+    await tester.pumpAndSettle();
+    expect(find.text('Make the first move'), findsOneWidget);
   });
 }

@@ -105,6 +105,20 @@ void main() {
     await shot(tester, 'vs_bot_clock');
   });
 
+  testWidgets('coach', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Play vs Computer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pip'));
+    await tester.pump();
+    await tester.tap(find.text('Play Pip'));
+    await tester.pumpAndSettle();
+    await moveOnBoard(tester, 'f2f3');
+    await waitUntil(tester, () => find.text('Try again').evaluate().isNotEmpty);
+    await waitUntil(tester, () => find.text('Thinking…').evaluate().isEmpty);
+    await shot(tester, 'coach_bubble');
+  });
+
   testWidgets('pass and play setup', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Pass & Play'));

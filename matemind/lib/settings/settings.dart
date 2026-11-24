@@ -97,6 +97,7 @@ class AppSettings extends ChangeNotifier {
     _showCoordinates = p.getBool('showCoordinates') ?? _showCoordinates;
     _autoQueen = p.getBool('autoQueen') ?? _autoQueen;
     _autoFlip = p.getBool('autoFlip') ?? _autoFlip;
+    _coachTips = p.getBool('coachTips') ?? _coachTips;
     _botClock = TimeControl.fromId(p.getString('botClock'));
     _passPlayClock = TimeControl.fromId(p.getString('passPlayClock'));
   }
@@ -115,6 +116,7 @@ class AppSettings extends ChangeNotifier {
   bool _showCoordinates = true;
   bool _autoQueen = false;
   bool _autoFlip = false;
+  bool _coachTips = true;
   TimeControl? _botClock;
   TimeControl? _passPlayClock;
 
@@ -150,6 +152,10 @@ class AppSettings extends ChangeNotifier {
   /// In Pass & Play, turn the board round so the player to move is at the bottom.
   bool get autoFlip => _autoFlip;
   set autoFlip(bool v) => _set(() => _autoFlip = v, 'autoFlip', v);
+
+  /// The coach comments on your moves in offline games.
+  bool get coachTips => _coachTips;
+  set coachTips(bool v) => _set(() => _coachTips = v, 'coachTips', v);
 
   /// The clock last chosen for games against the computer (null = none).
   TimeControl? get botClock => _botClock;

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../board/chess_board.dart';
+import '../coach/coach.dart';
 import '../engine/engine.dart';
 import '../feedback/game_feedback.dart';
 import '../game/bots.dart';
@@ -11,6 +12,7 @@ import '../game/chess_game.dart';
 import '../settings/settings.dart';
 import '../theme/app_theme.dart';
 import 'settings_screen.dart';
+import 'widgets/coach_bubble.dart';
 import 'widgets/move_list.dart';
 import 'widgets/player_bar.dart';
 
@@ -43,6 +45,12 @@ class _GameScreenState extends State<GameScreen> {
       ? null
       : ChessClock(widget.timeControl!, onFlag: _onFlag, onLowTime: _onLowTime);
   late final AppLifecycleListener _lifecycle;
+  late AppSettings _settings;
+
+  // Coach state: the comment on the move at [_coachPly].
+  CoachNote? _coachNote;
+  int? _coachPly;
+  int _coachToken = 0;
 
   // Bot state. [_generation] changes on undo / new game so a reply that was
   // still being calculated for an old position is thrown away.
@@ -74,7 +82,8 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _feedback = GameFeedback(SettingsScope.of(context));
+    _settings = SettingsScope.of(context);
+    _feedback = GameFeedback(_settings);
   }
 
   @override
@@ -92,6 +101,7 @@ class _GameScreenState extends State<GameScreen> {
     final previousCount = _moveCount;
     _playFeedback(outcome);
     _syncClock(previousCount);
+    _maybeCoach(previousCount);
     if (outcome == null) {
       _resultShown = false; // an undo can bring a finished game back
     } else if (!_resultShown) {
@@ -116,6 +126,65 @@ class _GameScreenState extends State<GameScreen> {
       _feedback.ended(outcome, me: me); // resignation, draw or time
     }
     _moveCount = count;
+  }
+
+  /// Asks the coach about the move just played (your moves against a bot,
+  /// every move in Pass & Play). An undo removes comments on lost moves.
+  void _maybeCoach(int previousCount) {
+    final count = _game.moves.length;
+    if (count <= previousCount) {
+      if (_coachPly != null && _coachPly! >= count) {
+        _coachToken++;
+        _coachNote = null;
+        _coachPly = null;
+      }
+      return;
+    }
+    if (!_settings.coachTips) return;
+    final ply = count - 1;
+    final move = _game.moves[ply];
+    if (_vsBot && move.side != widget.humanSide) return;
+
+    final token = ++_coachToken;
+    _coachPly = ply;
+    _coachNote = null;
+    coachMoveInBackground(CoachRequest(
+      startFen: _game.startFen,
+      movesBefore: _game.uciMoves.sublist(0, ply),
+      played: move.uci,
+    )).then((note) {
+      if (!mounted || token != _coachToken) return;
+      final moves = _game.moves;
+      if (moves.length <= ply || moves[ply].uci != move.uci) return;
+      setState(() => _coachNote = note);
+    });
+  }
+
+  /// Goes back to just before the move the coach commented on, optionally
+  /// drawing the better move as an arrow.
+  void _retryCoachedMove({required bool showBest}) {
+    final ply = _coachPly;
+    final note = _coachNote;
+    if (ply == null || note == null) return;
+    _cancelThinking();
+    while (_game.moves.length > ply && _game.canUndo) {
+      _game.undo();
+    }
+    final best = note.best;
+    setState(() {
+      if (showBest && best != null) _hint = (best.substring(0, 2), best.substring(2, 4));
+    });
+  }
+
+  void _toggleCoach() {
+    _settings.coachTips = !_settings.coachTips;
+    if (!_settings.coachTips) {
+      _coachToken++;
+      _coachNote = null;
+      _coachPly = null;
+    }
+    _toast(_settings.coachTips ? 'Coach tips on' : 'Coach tips off');
+    setState(() {});
   }
 
   /// Keeps the clock in step with the game: it starts after White's first
@@ -411,6 +480,22 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
+  Widget _coachView() {
+    final ply = _coachPly;
+    if (!_settings.coachTips || ply == null || ply >= _game.moves.length) {
+      return const SizedBox.shrink();
+    }
+    final move = _game.moves[ply];
+    final canRetry = _game.canUndo; // not after a resignation or agreed draw
+    return CoachBubble(
+      note: _coachNote,
+      busyWith: move.san,
+      who: _vsBot ? null : move.side.label,
+      onTryAgain: canRetry ? () => _retryCoachedMove(showBest: false) : null,
+      onShowBest: canRetry ? () => _retryCoachedMove(showBest: true) : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bot = _bot;
@@ -432,6 +517,14 @@ class _GameScreenState extends State<GameScreen> {
         appBar: AppBar(
           title: Text(bot == null ? 'Pass & Play' : 'vs ${bot.name}'),
           actions: [
+            IconButton(
+              tooltip: 'Coach tips',
+              icon: Icon(
+                Icons.school_rounded,
+                color: _settings.coachTips ? AppColors.gold : AppColors.textMuted,
+              ),
+              onPressed: _toggleCoach,
+            ),
             IconButton(
               tooltip: 'Settings',
               icon: const Icon(Icons.tune_rounded),
@@ -484,7 +577,12 @@ class _GameScreenState extends State<GameScreen> {
                     _playerBar(top.opponent),
                     const SizedBox(height: 12),
                     MoveList(moves: _game.moves),
-                    const Spacer(),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: _coachView(),
+                      ),
+                    ),
                     _Actions(
                       buttons: [
                         _ActionButton(

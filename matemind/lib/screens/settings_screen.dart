@@ -59,6 +59,13 @@ class SettingsScreen extends StatelessWidget {
             _Card(
               children: [
                 _Toggle(
+                  icon: Icons.school_rounded,
+                  title: 'Coach tips',
+                  subtitle: 'Feedback on your moves in games on this phone',
+                  value: s.coachTips,
+                  onChanged: (v) => s.coachTips = v,
+                ),
+                _Toggle(
                   icon: Icons.blur_circular_rounded,
                   title: 'Show legal moves',
                   subtitle: 'Dots on the squares a piece can go to',
