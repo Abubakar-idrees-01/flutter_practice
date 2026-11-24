@@ -87,4 +87,64 @@ void main() {
     await tester.pumpAndSettle();
     expect(game.pieceAt('b8')?.kind, PieceKind.rook);
   });
+
+  group('slide animation diff', () {
+    Map<String, BoardPiece> snap(ChessGame g) => {
+          for (final r in '12345678'.split(''))
+            for (final f in ChessGame.files.split('')) '$f$r': ?g.pieceAt('$f$r'),
+        };
+
+    test('castling slides both king and rook', () {
+      final g = ChessGame(fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');
+      final before = snap(g);
+      g.move('e1', 'g1');
+      final (slides, fades) = diffBoards(before, snap(g));
+      expect(slides, {'g1': 'e1', 'f1': 'h1'});
+      expect(fades, isEmpty);
+    });
+
+    test('a capture slides the attacker and fades the victim', () {
+      final g = ChessGame(fen: '4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1');
+      final before = snap(g);
+      g.move('e4', 'd5');
+      final (slides, fades) = diffBoards(before, snap(g));
+      expect(slides, {'d5': 'e4'});
+      expect(fades.keys, ['d5']);
+      expect(fades['d5']!.side, Side.black);
+    });
+
+    test('en passant fades the pawn beside, and undo slides back', () {
+      final g = ChessGame(fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1');
+      final before = snap(g);
+      g.move('e5', 'd6');
+      final (slides, fades) = diffBoards(before, snap(g));
+      expect(slides, {'d6': 'e5'});
+      expect(fades.keys, ['d5']);
+
+      final after = snap(g);
+      g.undo();
+      final (back, _) = diffBoards(after, snap(g));
+      expect(back, {'e5': 'd6'});
+    });
+
+    test('promotion slides the pawn up as the new piece', () {
+      final g = ChessGame(fen: '4k3/1P6/8/8/8/8/8/4K3 w - - 0 1');
+      final before = snap(g);
+      g.move('b7', 'b8', promotion: PieceKind.knight);
+      final (slides, _) = diffBoards(before, snap(g));
+      expect(slides, {'b8': 'b7'});
+    });
+
+    test('a new game does not animate', () {
+      final g = ChessGame();
+      for (final m in ['e2e4', 'e7e5', 'g1f3', 'b8c6']) {
+        g.playUci(m);
+      }
+      final before = snap(g);
+      g.newGame();
+      final (slides, fades) = diffBoards(before, snap(g));
+      expect(slides, isEmpty);
+      expect(fades, isEmpty);
+    });
+  });
 }

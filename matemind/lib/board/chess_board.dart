@@ -18,6 +18,7 @@ class ChessBoard extends StatefulWidget {
     this.playableSide,
     this.onMoved,
     this.hint,
+    this.animate = true,
   });
 
   final ChessGame game;
@@ -35,17 +36,84 @@ class ChessBoard extends StatefulWidget {
   /// A suggested move to draw as an arrow, e.g. ("g1", "f3").
   final (String, String)? hint;
 
+  /// Slide pieces to their new squares instead of jumping.
+  final bool animate;
+
   @override
   State<ChessBoard> createState() => _ChessBoardState();
 }
 
-class _ChessBoardState extends State<ChessBoard> {
+class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateMixin {
   String? _selected;
   String? _dragFrom;
   Offset? _dragPosition;
   double _squareSize = 0;
 
+  // Slide animation. After every change of the position we compare the old
+  // and new boards: pieces that moved slide from their old square, and
+  // captured pieces fade out. This covers castling, en passant, promotion
+  // and undo without special cases.
+  late final AnimationController _slide = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+    value: 1,
+  );
+  late Map<String, BoardPiece> _snapshot = _takeSnapshot();
+  Map<String, String> _slideFrom = const {}; // destination -> origin
+  Map<String, BoardPiece> _fading = const {};
+  String? _droppedOn; // a dragged piece is already where it belongs
+
   ChessGame get _game => widget.game;
+
+  @override
+  void initState() {
+    super.initState();
+    _game.addListener(_onGameChanged);
+  }
+
+  @override
+  void didUpdateWidget(ChessBoard old) {
+    super.didUpdateWidget(old);
+    if (old.game != widget.game) {
+      old.game.removeListener(_onGameChanged);
+      widget.game.addListener(_onGameChanged);
+      _snapshot = _takeSnapshot();
+      _slide.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _game.removeListener(_onGameChanged);
+    _slide.dispose();
+    super.dispose();
+  }
+
+  Map<String, BoardPiece> _takeSnapshot() => {
+        for (final square in _allSquares) square: ?_game.pieceAt(square),
+      };
+
+  void _onGameChanged() {
+    final next = _takeSnapshot();
+    final (slides, fades) = diffBoards(_snapshot, next);
+    _snapshot = next;
+    final dropped = _droppedOn;
+    _droppedOn = null;
+    if (dropped != null) {
+      slides.remove(dropped);
+      fades.remove(dropped);
+    }
+    if (!widget.animate || (slides.isEmpty && fades.isEmpty)) {
+      _slideFrom = const {};
+      _fading = const {};
+      _slide.value = 1;
+      return;
+    }
+    _slideFrom = slides;
+    _fading = fades;
+    _slide.forward(from: 0);
+  }
+
 
   bool _canMove(String square) {
     final piece = _game.pieceAt(square);
@@ -119,6 +187,7 @@ class _ChessBoardState extends State<ChessBoard> {
       _dragPosition = null;
     });
     if (from != null && target != null && _game.legalTargets(from).contains(target)) {
+      if (!_game.isPromotion(from, target)) _droppedOn = target;
       _tryMove(from, target);
     }
   }
@@ -173,16 +242,14 @@ class _ChessBoardState extends State<ChessBoard> {
                 ),
               ),
             ),
-            for (final square in _allSquares)
-              if (square != _dragFrom)
-                if (_game.pieceAt(square) case final piece?)
-                  Positioned(
-                    left: _topLeftOf(square).dx,
-                    top: _topLeftOf(square).dy,
-                    width: size,
-                    height: size,
-                    child: IgnorePointer(child: pieceView(piece.kind, piece.side, size)),
-                  ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _slide,
+                  builder: (context, _) => _buildPieces(size),
+                ),
+              ),
+            ),
             if (_dragFrom != null && _dragPosition != null)
               if (_game.pieceAt(_dragFrom!) case final piece?)
                 Positioned(
@@ -209,6 +276,48 @@ class _ChessBoardState extends State<ChessBoard> {
         ),
       ),
     );
+  }
+
+  Widget _buildPieces(double size) {
+    final animating = _slide.isAnimating;
+    final t = Curves.easeOutCubic.transform(_slide.value);
+    final still = <Widget>[];
+    final moving = <Widget>[];
+
+    if (animating) {
+      _fading.forEach((square, piece) {
+        final at = _topLeftOf(square);
+        still.add(Positioned(
+          left: at.dx,
+          top: at.dy,
+          width: size,
+          height: size,
+          child: Opacity(
+            opacity: 1 - t,
+            child: pieceView(piece.kind, piece.side, size),
+          ),
+        ));
+      });
+    }
+
+    for (final square in _allSquares) {
+      if (square == _dragFrom) continue;
+      final piece = _game.pieceAt(square);
+      if (piece == null) continue;
+      final origin = animating ? _slideFrom[square] : null;
+      final at = origin == null
+          ? _topLeftOf(square)
+          : Offset.lerp(_topLeftOf(origin), _topLeftOf(square), t)!;
+      (origin == null ? still : moving).add(Positioned(
+        left: at.dx,
+        top: at.dy,
+        width: size,
+        height: size,
+        child: pieceView(piece.kind, piece.side, size),
+      ));
+    }
+    // Moving pieces are drawn last so they pass over the others.
+    return Stack(children: [...still, ...moving]);
   }
 
   static final _allSquares = [
@@ -377,4 +486,54 @@ class _ArrowPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ArrowPainter old) =>
       old.from != from || old.to != to || old.squareSize != squareSize;
+}
+
+/// Compares two boards and works out which pieces slid where
+/// (destination -> origin) and which were captured.
+@visibleForTesting
+(Map<String, String>, Map<String, BoardPiece>) diffBoards(
+  Map<String, BoardPiece> before,
+  Map<String, BoardPiece> after,
+) {
+  bool same(BoardPiece? a, BoardPiece? b) =>
+      a?.kind == b?.kind && a?.side == b?.side;
+  final removed = <String, BoardPiece>{};
+  final added = <String, BoardPiece>{};
+  for (final square in _ChessBoardState._allSquares) {
+    final a = before[square];
+    final b = after[square];
+    if (same(a, b)) continue;
+    if (a != null) removed[square] = a;
+    if (b != null) added[square] = b;
+  }
+  // A new game or a big jump: just show the new position.
+  if (removed.length + added.length > 6) return ({}, {});
+
+  final slides = <String, String>{};
+  final unused = Map.of(removed);
+  String? take(bool Function(BoardPiece) test) {
+    for (final entry in unused.entries) {
+      if (test(entry.value)) {
+        unused.remove(entry.key);
+        return entry.key;
+      }
+    }
+    return null;
+  }
+
+  // Exact piece matches first, then a same-colour piece (promotion).
+  final leftover = <String, BoardPiece>{};
+  added.forEach((square, piece) {
+    final origin = take((p) => same(p, piece));
+    if (origin != null) {
+      slides[square] = origin;
+    } else {
+      leftover[square] = piece;
+    }
+  });
+  leftover.forEach((square, piece) {
+    final origin = take((p) => p.side == piece.side);
+    if (origin != null) slides[square] = origin;
+  });
+  return (slides, unused);
 }
