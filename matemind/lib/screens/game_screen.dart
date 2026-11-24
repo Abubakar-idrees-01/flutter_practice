@@ -81,8 +81,9 @@ class _GameScreenState extends State<GameScreen> {
         bot == null ||
         _thinking ||
         _game.isOver ||
-        _game.turn != _botSide)
+        _game.turn != _botSide) {
       return;
+    }
     final generation = ++_generation;
     setState(() => _thinking = true);
 

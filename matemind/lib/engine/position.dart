@@ -140,8 +140,9 @@ class Position {
   int _computeHash() {
     var h = 0;
     for (var sq = 0; sq < 128; sq++) {
-      if ((sq & 0x88) == 0 && board[sq] != 0)
+      if ((sq & 0x88) == 0 && board[sq] != 0) {
         h ^= _pieceKeys[board[sq] * 128 + sq];
+      }
     }
     if (side == black) h ^= _sideKey;
     h ^= _castleKeys[castling];
@@ -223,8 +224,9 @@ class Position {
             moves.add(encodeMove(from, to, flags: flagCapture));
           }
         }
-        if (type == king && !capturesOnly)
+        if (type == king && !capturesOnly) {
           _castlingMoves(moves, from, us, them);
+        }
       } else {
         final steps = type == bishop
             ? bishopSteps
@@ -238,8 +240,9 @@ class Position {
             if (target == 0) {
               if (!capturesOnly) moves.add(encodeMove(from, to));
             } else {
-              if (colourOf(target) == them)
+              if (colourOf(target) == them) {
                 moves.add(encodeMove(from, to, flags: flagCapture));
+              }
               break;
             }
             to += d;
@@ -297,8 +300,9 @@ class Position {
   void _castlingMoves(List<int> moves, int from, int us, int them) {
     final kingSide = us == white ? castleWK : castleBK;
     final queenSide = us == white ? castleWQ : castleBQ;
-    if ((castling & (kingSide | queenSide)) == 0 || isAttacked(from, them))
+    if ((castling & (kingSide | queenSide)) == 0 || isAttacked(from, them)) {
       return;
+    }
     if ((castling & kingSide) != 0 &&
         board[from + 1] == 0 &&
         board[from + 2] == 0 &&

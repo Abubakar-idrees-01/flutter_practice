@@ -69,8 +69,9 @@ class Searcher {
     _nodes = 0;
 
     final legal = pos.legalMoves();
-    if (legal.isEmpty)
+    if (legal.isEmpty) {
       return SearchResult(0, pos.inCheck ? -mateScore : 0, 0, 0);
+    }
 
     var best = legal.first, bestScore = 0, completed = 0;
     for (var depth = 1; depth <= maxDepth; depth++) {
