@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:matemind/board/board_art.dart';
 import 'package:matemind/board/chess_board.dart';
 import 'package:matemind/game/chess_game.dart';
 import 'package:matemind/game/chess_clock.dart';
@@ -36,7 +37,19 @@ final _fonts = () {
 final _outDir = Platform.environment['SHOT_DIR'] ?? 'build/screenshots';
 
 Future<void> _loadFonts() async {
-  final roboto = FontLoader(appFont);
+  // The app's own fonts, straight from assets/fonts.
+  for (final (family, files) in [
+    (appFont, ['Manrope-Medium', 'Manrope-SemiBold', 'Manrope-Bold', 'Manrope-ExtraBold']),
+    (displayFont, ['Fraunces-SemiBold', 'Fraunces-ExtraBold', 'Fraunces-Black']),
+  ]) {
+    final loader = FontLoader(family);
+    for (final name in files) {
+      loader.addFont(File('assets/fonts/$name.ttf').readAsBytes().then(ByteData.sublistView));
+    }
+    await loader.load();
+  }
+  // Roboto as the fallback for anything else.
+  final roboto = FontLoader('Roboto');
   for (final name in ['Roboto-Regular', 'Roboto-Medium', 'Roboto-Bold', 'Roboto-Black']) {
     roboto.addFont(File('$_fonts/$name.ttf').readAsBytes().then(ByteData.sublistView));
   }
@@ -102,7 +115,10 @@ FakeOnlineApi onlineWorld() {
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(() async {
+    await _loadFonts();
+    await BoardArt.load(_DiskBundle());
+  });
 
   testWidgets('online sign up', (tester) async {
     await pumpApp(tester, online: FakeOnlineApi());
@@ -286,10 +302,12 @@ void main() {
     }
     await tester.tapAt(squareCentre(tester, 'h5'));
     await tester.pump();
-    await shot(tester, 'pass_and_play_selected');
+    await shot(tester, 'pass_and_play_selected', settle: false);
     await tester.tapAt(squareCentre(tester, 'f7'));
-    await tester.pumpAndSettle();
-    await shot(tester, 'pass_and_play_mate');
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await shot(tester, 'pass_and_play_mate', settle: false);
   });
 
   testWidgets('vs computer', (tester) async {
@@ -334,4 +352,10 @@ Future<void> moveOnBoard(WidgetTester tester, String move) async {
   await tester.pump();
   await tester.tapAt(squareCentre(tester, move.substring(2, 4)));
   await tester.pump(const Duration(milliseconds: 300));
+}
+
+/// Reads assets straight from the project folder (for the board textures).
+class _DiskBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async => ByteData.sublistView(await File(key).readAsBytes());
 }

@@ -20,7 +20,9 @@ import 'settings_screen.dart';
 import 'widgets/coach_bubble.dart';
 import 'widgets/move_list.dart';
 import 'widgets/player_bar.dart';
+import 'widgets/result_dialog.dart';
 import 'widgets/speech_bubble.dart';
+import '../ui/kit.dart';
 
 /// A game on this phone: Pass & Play (no [bot]) or against a computer bot.
 class GameScreen extends StatefulWidget {
@@ -241,7 +243,10 @@ class _GameScreenState extends State<GameScreen> {
 
   void _resumeClock() {
     final clock = _clock;
-    if (clock == null || _game.isOver || _game.moves.isEmpty || clock.isFlagged) {
+    if (clock == null ||
+        _game.isOver ||
+        _game.moves.isEmpty ||
+        clock.isFlagged) {
       return;
     }
     clock.start(_game.turn);
@@ -372,26 +377,14 @@ class _GameScreenState extends State<GameScreen> {
 
   bool get _inProgress => _game.moves.isNotEmpty && !_game.isOver;
 
-  Future<bool> _confirm(String title, String message, String action) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(action),
-          ),
-        ],
-      ),
-    );
-    return ok ?? false;
-  }
+  Future<bool> _confirm(String title, String message, String action) =>
+      confirmDialog(
+        context,
+        title: title,
+        message: message,
+        action: action,
+        danger: action == 'Resign' || action == 'Leave',
+      );
 
   void _toast(String message) {
     ScaffoldMessenger.of(context)
@@ -474,78 +467,31 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _showResult(GameOutcome outcome) {
-    final won = _vsBot && outcome.winner == widget.humanSide;
+    final bot = _bot;
+    final mood = outcome.isDraw
+        ? ResultMood.draw
+        : !_vsBot
+        ? ResultMood.win
+        : outcome.winner == widget.humanSide
+        ? ResultMood.win
+        : ResultMood.loss;
     return showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        icon: Icon(
-          outcome.isDraw
-              ? Icons.handshake_rounded
-              : (_vsBot && !won)
-              ? Icons.sentiment_neutral_rounded
-              : Icons.emoji_events_rounded,
-          color: AppColors.gold,
-          size: 48,
-        ),
-        title: Text(_resultTitle(outcome), textAlign: TextAlign.center),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              outcome.reason.label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
-            ),
-            if (_bot case final bot? when _botLastWords != null) ...[
-              const SizedBox(height: 16),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  BotAvatar(bot: bot, size: 32),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: Text(
-                      '“$_botLastWords”',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontStyle: FontStyle.italic,
-                        color: AppColors.text,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ],
-        ),
-        actionsAlignment: MainAxisAlignment.center,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('View board'),
-          ),
-          if (_game.moves.length >= 2)
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.of(context).pop();
-                _openReview();
-              },
-              icon: const Icon(Icons.insights_rounded, size: 18),
-              label: const Text('Review'),
-            ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              _cancelThinking();
-              _lastBotReply = null;
-              _resetBotMood();
-              _clock?.reset();
-              _game.newGame();
-              _botSaysLater(BotMoment.greet, const Duration(milliseconds: 600));
-            },
-            child: const Text('Rematch'),
-          ),
-        ],
+      builder: (context) => ResultDialog(
+        title: _resultTitle(outcome),
+        reason: outcome.reason.label,
+        mood: mood,
+        quote: bot == null ? null : _botLastWords,
+        portrait: bot == null ? null : BotAvatar(bot: bot, size: 40),
+        onReview: _game.moves.length >= 2 ? _openReview : null,
+        onRematch: () {
+          _cancelThinking();
+          _lastBotReply = null;
+          _resetBotMood();
+          _clock?.reset();
+          _game.newGame();
+          _botSaysLater(BotMoment.greet, const Duration(milliseconds: 600));
+        },
       ),
     );
   }
@@ -556,8 +502,9 @@ class _GameScreenState extends State<GameScreen> {
       return PlayerBar(
         game: _game,
         side: side,
-        name: '${bot.name} · ${bot.level}',
-        avatar: BotAvatar(bot: bot),
+        name: bot.name,
+        subtitle: '~${bot.rating}',
+        avatar: (ring) => BotAvatar(bot: bot, size: 44, ring: ring),
         thinking: _thinking,
         clock: _clock,
         message: _said[side],
@@ -709,7 +656,9 @@ class _GameScreenState extends State<GameScreen> {
 
   /// The opening being played, while the game is still in the book.
   String? _openingName() {
-    if (_game.startFen != ChessGame.standardStart || _game.moves.isEmpty) return null;
+    if (_game.startFen != ChessGame.standardStart || _game.moves.isEmpty) {
+      return null;
+    }
     return OpeningBook.name(_game.uciMoves)?.name;
   }
 
@@ -732,6 +681,10 @@ class _GameScreenState extends State<GameScreen> {
   @override
   Widget build(BuildContext context) {
     final bot = _bot;
+    final subtitle = [
+      if (bot != null) bot.level else 'Two players, one phone',
+      if (widget.timeControl case final t?) t.label,
+    ].join(' · ');
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -747,190 +700,155 @@ class _GameScreenState extends State<GameScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(bot == null ? 'Pass & Play' : 'vs ${bot.name}'),
-          actions: [
-            IconButton(
-              tooltip: 'Coach tips',
-              icon: Icon(
-                Icons.school_rounded,
-                color: _settings.coachTips
-                    ? AppColors.gold
-                    : AppColors.textMuted,
-              ),
-              onPressed: _toggleCoach,
-            ),
-            IconButton(
-              tooltip: 'Settings',
-              icon: const Icon(Icons.tune_rounded),
-              onPressed: _openSettings,
-            ),
-            IconButton(
-              tooltip: 'Flip board',
-              icon: const Icon(Icons.swap_vert_rounded),
-              onPressed: () => setState(() => _flipped = !_flipped),
-            ),
-          ],
-        ),
-        body: SafeArea(
-          child: ListenableBuilder(
-            listenable: _game,
-            builder: (context, _) {
-              // In Pass & Play the board can turn so the player to move is at
-              // the bottom; the flip button still swaps it the other way.
-              final autoFlip =
-                  !_vsBot &&
-                  SettingsScope.of(context).autoFlip &&
-                  _game.turn == Side.black;
-              final flipped = _flipped != autoFlip;
-              final top = flipped ? Side.white : Side.black;
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Column(
-                  children: [
-                    _playerBar(top, top: true),
-                    const SizedBox(height: 10),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black54,
-                            blurRadius: 24,
-                            offset: Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: ChessBoard(
-                        game: _game,
-                        flipped: flipped,
-                        playableSide: _vsBot ? widget.humanSide : null,
-                        hint: _hint,
-                      ),
+        body: GameBackdrop(
+          glow: bot?.colors.last ?? AppColors.pass,
+          child: SafeArea(
+            child: Column(
+              children: [
+                GameHeader(
+                  title: bot == null ? 'Pass & Play' : 'vs ${bot.name}',
+                  subtitle: subtitle,
+                  actions: [
+                    GameIconButton(
+                      tooltip: 'Coach tips',
+                      icon: Icons.school_rounded,
+                      active: _settings.coachTips,
+                      size: 40,
+                      onPressed: _toggleCoach,
                     ),
-                    const SizedBox(height: 10),
-                    _playerBar(top.opponent, top: false),
-                    const SizedBox(height: 12),
-                    MoveList(moves: _game.moves),
-                    if (_openingName() case final name?)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.menu_book_rounded, size: 15, color: AppColors.textMuted),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: _coachView(),
-                      ),
+                    GameIconButton(
+                      tooltip: 'Flip board',
+                      icon: Icons.swap_vert_rounded,
+                      size: 40,
+                      onPressed: () => setState(() => _flipped = !_flipped),
                     ),
-                    _Actions(
-                      buttons: [
-                        _ActionButton(
-                          icon: Icons.undo_rounded,
-                          label: 'Undo',
-                          onTap: _canUndo ? _undo : null,
-                        ),
-                        if (_game.isOver &&
-                            _lastRecord != null &&
-                            _game.moves.length >= 2)
-                          _ActionButton(
-                            icon: Icons.insights_rounded,
-                            label: 'Review',
-                            onTap: _openReview,
-                          )
-                        else
-                          _ActionButton(
-                            icon: Icons.lightbulb_outline_rounded,
-                            label: _hintLoading ? 'Thinking' : 'Hint',
-                            onTap: _canHint ? _showHint : null,
-                          ),
-                        _ActionButton(
-                          icon: Icons.handshake_outlined,
-                          label: 'Draw',
-                          onTap: _game.isOver ? null : _offerDraw,
-                        ),
-                        _ActionButton(
-                          icon: Icons.flag_outlined,
-                          label: 'Resign',
-                          onTap: _game.isOver ? null : _resign,
-                        ),
-                        _ActionButton(
-                          icon: Icons.add_rounded,
-                          label: 'New',
-                          onTap: _newGame,
-                        ),
-                      ],
+                    GameIconButton(
+                      tooltip: 'Settings',
+                      icon: Icons.tune_rounded,
+                      size: 40,
+                      onPressed: _openSettings,
                     ),
-                    const SizedBox(height: 8),
                   ],
                 ),
-              );
-            },
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: _game,
+                    builder: (context, _) => _table(context),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-}
 
-class _Actions extends StatelessWidget {
-  const _Actions({required this.buttons});
-
-  final List<_ActionButton> buttons;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(children: [for (final b in buttons) Expanded(child: b)]);
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = onTap == null
-        ? AppColors.textMuted.withValues(alpha: 0.4)
-        : AppColors.text;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 26),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12.5, color: color),
+  Widget _table(BuildContext context) {
+    // In Pass & Play the board can turn so the player to move is at the
+    // bottom; the flip button still swaps it the other way.
+    final autoFlip =
+        !_vsBot &&
+        SettingsScope.of(context).autoFlip &&
+        _game.turn == Side.black;
+    final flipped = _flipped != autoFlip;
+    final top = flipped ? Side.white : Side.black;
+    final opening = _openingName();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: _playerBar(top, top: true),
+          ),
+          const SizedBox(height: 10),
+          ChessBoard(
+            game: _game,
+            flipped: flipped,
+            playableSide: _vsBot ? widget.humanSide : null,
+            hint: _hint,
+          ),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: _playerBar(top.opponent, top: false),
+          ),
+          const SizedBox(height: 12),
+          MoveList(moves: _game.moves),
+          if (opening != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8, left: 4),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.menu_book_rounded,
+                    size: 14,
+                    color: AppColors.gold,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      opening,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.body.copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(top: 10, bottom: 10),
+              child: _coachView(),
+            ),
+          ),
+          GameDock(
+            children: [
+              DockButton(
+                icon: Icons.undo_rounded,
+                label: 'Undo',
+                onTap: _canUndo ? _undo : null,
+              ),
+              if (_game.isOver &&
+                  _lastRecord != null &&
+                  _game.moves.length >= 2)
+                DockButton(
+                  icon: Icons.insights_rounded,
+                  label: 'Review',
+                  active: true,
+                  onTap: _openReview,
+                )
+              else
+                DockButton(
+                  icon: Icons.lightbulb_outline_rounded,
+                  label: _hintLoading ? 'Thinking' : 'Hint',
+                  active: _hint != null,
+                  onTap: _canHint ? _showHint : null,
+                ),
+              DockButton(
+                icon: Icons.handshake_outlined,
+                label: 'Draw',
+                onTap: _game.isOver ? null : _offerDraw,
+              ),
+              DockButton(
+                icon: Icons.flag_outlined,
+                label: 'Resign',
+                onTap: _game.isOver ? null : _resign,
+              ),
+              DockButton(
+                icon: Icons.add_rounded,
+                label: 'New',
+                onTap: _newGame,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+        ],
       ),
     );
   }

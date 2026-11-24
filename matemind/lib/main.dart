@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'board/board_art.dart';
 import 'feedback/sounds.dart';
 import 'online/online_api.dart';
 import 'online/push_service.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final settings = await AppSettings.load();
   Sounds.init(); // loads in the background; silent until ready
+  await BoardArt.load();
 
   // Online play. Starting needs no network: it only loads a saved login.
   OnlineApi? online;

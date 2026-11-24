@@ -67,16 +67,18 @@ class _MoveListState extends State<MoveList> {
   Widget build(BuildContext context) {
     final moves = widget.moves;
     return Container(
-      height: 44,
+      height: 40,
+      width: double.infinity,
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        color: const Color(0xFF0E121B),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.outline),
       ),
       child: moves.isEmpty
-          ? const Center(
+          ? Center(
               child: Text(
                 'Make the first move',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 14),
+                style: AppText.body.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600),
               ),
             )
           : SingleChildScrollView(
@@ -91,7 +93,7 @@ class _MoveListState extends State<MoveList> {
                         padding: const EdgeInsets.only(left: 8, right: 2),
                         child: Text(
                           '${i ~/ 2 + 1}.',
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+                          style: AppText.numbers(13, color: AppColors.textFaint, weight: FontWeight.w700),
                         ),
                       ),
                     _move(i),
@@ -113,7 +115,7 @@ class _MoveListState extends State<MoveList> {
         margin: const EdgeInsets.symmetric(horizontal: 2),
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
         decoration: BoxDecoration(
-          color: highlighted ? AppColors.gold.withValues(alpha: 0.18) : null,
+          color: highlighted ? AppColors.surfaceTop : null,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text.rich(
@@ -125,9 +127,10 @@ class _MoveListState extends State<MoveList> {
             ],
           ),
           style: TextStyle(
-            fontSize: 15,
-            fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
-            color: highlighted ? AppColors.goldSoft : AppColors.text,
+            fontFamily: appFont,
+            fontSize: 14.5,
+            fontWeight: highlighted ? FontWeight.w800 : FontWeight.w600,
+            color: highlighted ? AppColors.goldSoft : AppColors.text.withValues(alpha: 0.85),
           ),
         ),
       ),

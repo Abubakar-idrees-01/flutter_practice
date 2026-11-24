@@ -5,16 +5,20 @@ import '../../game/chess_clock.dart';
 import '../../game/chess_game.dart';
 import '../../settings/settings.dart';
 import '../../theme/app_theme.dart';
+import '../../ui/art.dart';
+import '../../ui/kit.dart';
 import 'clock_pill.dart';
 import 'speech_bubble.dart';
 
-/// Name, turn indicator and captured pieces for one side.
+/// One side of the table: portrait, name, captured pieces and clock.
+/// Whose turn it is shows as a brass ring round the portrait and a lit clock.
 class PlayerBar extends StatelessWidget {
   const PlayerBar({
     super.key,
     required this.game,
     required this.side,
     required this.name,
+    this.subtitle,
     this.avatar,
     this.thinking = false,
     this.clock,
@@ -27,10 +31,14 @@ class PlayerBar extends StatelessWidget {
   final Side side;
   final String name;
 
-  /// Replaces the default king picture (e.g. a bot's avatar).
-  final Widget? avatar;
+  /// Small line after the name: a level or a rating.
+  final String? subtitle;
 
-  /// Shows "Thinking…" while a bot works out its move.
+  /// Replaces the default portrait (e.g. a bot's). Built with the ring
+  /// colour so it can show whose turn it is.
+  final Widget Function(Color? ring)? avatar;
+
+  /// Shows animated dots while a bot works out its move.
   final bool thinking;
 
   /// The game clock, if this game is timed.
@@ -49,177 +57,166 @@ class PlayerBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final toMove = !game.isOver && game.turn == side;
     final inCheck = toMove && game.inCheck;
-    final captured = game.capturedBy(side);
-    final lead = game.materialLead(side);
     final settings = SettingsScope.of(context);
+    final ring = inCheck
+        ? AppColors.danger
+        : toMove
+        ? AppColors.gold
+        : null;
 
     return SpeechAnchor(
       message: message,
       below: bubbleBelow,
-      child: _bar(toMove, inCheck, captured, lead, settings),
+      child: SizedBox(
+        height: 52,
+        child: Row(
+          children: [
+            avatar?.call(ring) ?? SidePortrait(side: side, ring: ring),
+            const SizedBox(width: 12),
+            Expanded(child: _nameAndCaptures(toMove, inCheck, settings)),
+            if (onReact != null)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: GameIconButton(
+                  icon: Icons.add_reaction_outlined,
+                  tooltip: 'React',
+                  size: 38,
+                  onPressed: onReact,
+                ),
+              ),
+            if (clock case final clock?) ClockPill(clock: clock, side: side),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _bar(bool toMove, bool inCheck, List<PieceKind> captured, int lead, AppSettings settings) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: toMove ? AppColors.surfaceHigh : AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: inCheck
-              ? AppColors.danger
-              : toMove
-              ? AppColors.gold.withValues(alpha: 0.7)
-              : AppColors.outline,
-          width: toMove ? 1.5 : 1,
-        ),
-      ),
-      child: Row(
-        children: [
-          avatar ??
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: side == Side.white
-                      ? settings.boardTheme.light
-                      : const Color(0xFF3A3F47),
-                  borderRadius: BorderRadius.circular(12),
+  Widget _nameAndCaptures(bool toMove, bool inCheck, AppSettings settings) {
+    final captured = game.capturedBy(side);
+    final lead = game.materialLead(side);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.title.copyWith(
+                  color: toMove || game.isOver
+                      ? AppColors.text
+                      : AppColors.text.withValues(alpha: 0.72),
                 ),
-                child: pieceView(PieceKind.king, side, 40, settings.pieceStyle),
               ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+            if (subtitle case final subtitle?) ...[
+              const SizedBox(width: 6),
+              Text(
+                subtitle,
+                style: AppText.numbers(
+                  13,
+                  color: AppColors.textMuted,
+                  weight: FontWeight.w600,
+                ),
+              ),
+            ],
+            if (thinking) ...[
+              const SizedBox(width: 8),
+              const ThinkingDots(),
+            ] else if (inCheck) ...[
+              const SizedBox(width: 8),
+              const Tag('Check', color: AppColors.danger, filled: true),
+            ],
+          ],
+        ),
+        if (captured.isNotEmpty) ...[
+          const SizedBox(height: 3),
+          SizedBox(
+            height: 18,
+            child: Row(
               children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.text,
+                for (final kind in captured)
+                  Align(
+                    widthFactor: 0.6, // overlap like a small stack
+                    child: pieceView(
+                      kind,
+                      side.opponent,
+                      18,
+                      settings.pieceStyle,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                SizedBox(
-                  height: 18,
-                  child: Row(
-                    children: [
-                      for (final kind in captured)
-                        Align(
-                          widthFactor: 0.62, // overlap like a small stack
-                          child: pieceView(
-                            kind,
-                            side.opponent,
-                            18,
-                            settings.pieceStyle,
-                          ),
-                        ),
-                      if (lead > 0) ...[
-                        const SizedBox(width: 6),
-                        Text(
-                          '+$lead',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ],
+                if (lead > 0) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    '+$lead',
+                    style: AppText.numbers(12.5, color: AppColors.textMuted),
                   ),
-                ),
+                ],
               ],
             ),
           ),
-          if (thinking)
-            const _ThinkingBadge()
-          else if (inCheck)
-            const _Badge(text: 'Check!', color: AppColors.danger)
-          else if (toMove && clock == null)
-            const _Badge(text: 'To move', color: AppColors.gold),
-          if (clock case final clock?) ...[
-            const SizedBox(width: 8),
-            ClockPill(clock: clock, side: side),
-          ],
-          if (onReact != null)
-            IconButton(
-              tooltip: 'React',
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              onPressed: onReact,
-              icon: const Icon(Icons.add_reaction_outlined, color: AppColors.textMuted, size: 22),
-            ),
         ],
-      ),
+      ],
     );
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge({required this.text, required this.color});
+/// Three dots that rise in turn: "thinking".
+class ThinkingDots extends StatefulWidget {
+  const ThinkingDots({super.key, this.color = AppColors.gold});
 
-  final String text;
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
-          color: color,
-        ),
-      ),
-    );
-  }
+  State<ThinkingDots> createState() => _ThinkingDotsState();
 }
 
-class _ThinkingBadge extends StatelessWidget {
-  const _ThinkingBadge();
+class _ThinkingDotsState extends State<ThinkingDots>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: AppColors.gold.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 12,
-            height: 12,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.gold,
-            ),
-          ),
-          SizedBox(width: 6),
-          Text(
-            'Thinking…',
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.gold,
-            ),
-          ),
-        ],
+    return Semantics(
+      label: 'Thinking',
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < 3; i++)
+              Builder(
+                builder: (context) {
+                  final t = ((_c.value - i * 0.18) % 1.0);
+                  final lift = t < 0.5
+                      ? (t < 0.25 ? t / 0.25 : (0.5 - t) / 0.25)
+                      : 0.0;
+                  return Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                    width: 6,
+                    height: 6,
+                    transform: Matrix4.translationValues(0, -3 * lift, 0),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: widget.color.withValues(alpha: 0.45 + 0.55 * lift),
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:matemind/ui/kit.dart';
 import 'package:matemind/board/chess_board.dart';
 import 'package:matemind/game/chess_clock.dart';
 import 'package:matemind/game/chess_game.dart';
@@ -80,12 +81,12 @@ void main() {
       find.widgetWithText(TextField, 'Password'),
       'secret1',
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+    await tester.tap(find.widgetWithText(GameButton, 'Create account'));
     await tester.pumpAndSettle();
     expect(find.textContaining('is taken'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextField, 'Username'), 'anna');
-    await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+    await tester.tap(find.widgetWithText(GameButton, 'Create account'));
     await tester.pumpAndSettle();
     expect(find.text('anna'), findsOneWidget);
     expect(find.text('1200'), findsOneWidget);
@@ -110,7 +111,7 @@ void main() {
     settings.onlineClock = const TimeControl(10);
     await openOnline(tester);
     expect(find.text('bobby'), findsOneWidget);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Challenge'));
+    await tester.tap(find.widgetWithText(GameButton, 'Challenge'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('White'));
     await tester.tap(find.text('Send challenge'));
@@ -131,7 +132,7 @@ void main() {
   ) async {
     final id = api.addGame(white: 'me', black: 'bob');
     await openOnline(tester);
-    expect(find.text('Your move'), findsOneWidget);
+    expect(find.text('YOUR MOVE'), findsOneWidget);
     await tester.tap(find.text('vs bobby'));
     await tester.pumpAndSettle();
 
@@ -153,7 +154,7 @@ void main() {
     api.updateGame(id, (g) => g.copyWith(drawOfferBy: 'bob'));
     await tester.pumpAndSettle();
     expect(find.text('bobby offers a draw'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Accept'));
+    await tester.tap(find.widgetWithText(GameButton, 'Accept'));
     await tester.pumpAndSettle();
     expect(api.calls, contains('answerDraw true'));
     expect(find.text('Draw'), findsWidgets);
@@ -226,12 +227,12 @@ void main() {
     await tester.tap(find.text('Resign'));
     await tester.pumpAndSettle();
     expect(find.text('Resign?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Resign'));
+    await tester.tap(find.widgetWithText(GameButton, 'Resign'));
     await tester.pumpAndSettle();
     expect(find.text('bobby wins'), findsOneWidget);
     expect(find.text('Rating 1242  (-8)'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Rematch'));
+    await tester.tap(find.widgetWithText(GameButton, 'Rematch'));
     await settle(tester);
     expect(api.calls, contains('challenge bob black null'));
     expect(find.text('Waiting for bobby…'), findsOneWidget);
@@ -244,7 +245,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Abort'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Abort'));
+    await tester.tap(find.widgetWithText(GameButton, 'Abort'));
     await tester.pumpAndSettle();
     expect(api.games[id]!.status, OnlineStatus.aborted);
     expect(find.text('Game called off'), findsOneWidget);
@@ -262,7 +263,7 @@ void main() {
     );
     await openOnline(tester);
     expect(find.text('Challenges you · 3 | 2 · you play Black'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Play'));
+    await tester.tap(find.widgetWithText(GameButton, 'Play'));
     await tester.pumpAndSettle();
     expect(api.calls, contains('answerChallenge true'));
     expect(find.text('vs bobby'), findsOneWidget); // the game screen title

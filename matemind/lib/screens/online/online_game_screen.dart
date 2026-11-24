@@ -11,6 +11,9 @@ import '../../online/online_game_controller.dart';
 import '../../online/online_models.dart';
 import '../../settings/settings.dart';
 import '../../theme/app_theme.dart';
+import '../../ui/art.dart';
+import '../../ui/kit.dart';
+import '../widgets/result_dialog.dart';
 import '../review_screen.dart';
 import '../widgets/move_list.dart';
 import '../widgets/player_bar.dart';
@@ -198,26 +201,13 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
     }
   }
 
-  Future<bool> _confirm(String title, String message, String action) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(action),
-          ),
-        ],
-      ),
-    );
-    return ok ?? false;
-  }
+  Future<bool> _confirm(String title, String message, String action) => confirmDialog(
+    context,
+    title: title,
+    message: message,
+    action: action,
+    danger: action == 'Resign' || action == 'Leave' || action == 'Abort',
+  );
 
   Future<void> _resignOrAbort() async {
     if (_c.canAbort) {
@@ -259,73 +249,45 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
     final change = g.ratingChangeFor(me);
     final rating = _c.players[me]?.rating;
     final String title;
-    final IconData icon;
+    final ResultMood mood;
     if (g.status == OnlineStatus.aborted) {
       title = 'Game called off';
-      icon = Icons.do_not_disturb_on_outlined;
+      mood = ResultMood.neutral;
     } else if (outcome == null || outcome.isDraw) {
       title = 'Draw';
-      icon = Icons.handshake_rounded;
+      mood = ResultMood.draw;
     } else if (outcome.winner == _c.mySide) {
       title = 'You win!';
-      icon = Icons.emoji_events_rounded;
+      mood = ResultMood.win;
     } else {
       title = '${_c.nameOf(_c.opponentId)} wins';
-      icon = Icons.sentiment_neutral_rounded;
+      mood = ResultMood.loss;
     }
     if (outcome != null) _feedback.ended(outcome, me: _c.mySide);
 
     return showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        icon: Icon(icon, color: AppColors.gold, size: 48),
-        title: Text(title, textAlign: TextAlign.center),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              outcome?.reason.label ?? 'No rating change.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
-            ),
-            if (change != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                rating == null
-                    ? 'Rating ${change >= 0 ? '+' : ''}$change'
-                    : 'Rating ${rating + change}  (${change >= 0 ? '+' : ''}$change)',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: change >= 0 ? AppColors.success : AppColors.danger,
+      builder: (context) => ResultDialog(
+        title: title,
+        reason: outcome?.reason.label ?? 'No rating change.',
+        mood: mood,
+        extra: change == null
+            ? null
+            : Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: (change >= 0 ? AppColors.success : AppColors.danger).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  rating == null
+                      ? 'Rating ${change >= 0 ? '+' : ''}$change'
+                      : 'Rating ${rating + change}  (${change >= 0 ? '+' : ''}$change)',
+                  style: AppText.numbers(16, color: change >= 0 ? AppColors.success : AppColors.danger),
                 ),
               ),
-            ],
-          ],
-        ),
-        actionsAlignment: MainAxisAlignment.center,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('View board'),
-          ),
-          if (_record != null && g.moves.length >= 2)
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.of(context).pop();
-                _openReview();
-              },
-              icon: const Icon(Icons.insights_rounded, size: 18),
-              label: const Text('Review'),
-            ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              _rematch();
-            },
-            child: const Text('Rematch'),
-          ),
-        ],
+        onReview: _record != null && g.moves.length >= 2 ? _openReview : null,
+        onRematch: _rematch,
       ),
     );
   }
@@ -351,17 +313,28 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(g == null ? 'Online game' : 'vs $opponent'),
-          actions: [
-            IconButton(
-              tooltip: 'Flip board',
-              icon: const Icon(Icons.swap_vert_rounded),
-              onPressed: () => setState(() => _flipped = !_flipped),
+        body: GameBackdrop(
+          glow: AppColors.online,
+          child: SafeArea(
+            child: Column(
+              children: [
+                GameHeader(
+                  title: g == null ? 'Online game' : 'vs $opponent',
+                  subtitle: g == null ? null : '${g.clockLabel} · online',
+                  actions: [
+                    GameIconButton(
+                      tooltip: 'Flip board',
+                      icon: Icons.swap_vert_rounded,
+                      size: 40,
+                      onPressed: () => setState(() => _flipped = !_flipped),
+                    ),
+                  ],
+                ),
+                Expanded(child: _body()),
+              ],
             ),
-          ],
+          ),
         ),
-        body: SafeArea(child: _body()),
       ),
     );
   }
@@ -394,10 +367,10 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
     final opponent = _c.nameOf(_c.opponentId);
     final theirRating = _c.players[_c.opponentId]?.rating;
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
         Opacity(
-          opacity: 0.55,
+          opacity: 0.5,
           child: ChessBoard(
             game: _c.board,
             flipped: _c.mySide == Side.black,
@@ -405,51 +378,53 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
             animate: false,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
+        Center(child: UserPortrait(name: opponent, size: 64, ring: AppColors.online)),
+        const SizedBox(height: 14),
         Text(
           mine ? 'Waiting for $opponent…' : '$opponent challenges you!',
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: AppColors.text,
-          ),
+          style: AppText.display(26),
         ),
         const SizedBox(height: 6),
         Text(
           '${g.clockLabel} · you play ${_c.mySide.label}'
           '${theirRating == null ? '' : ' · their rating $theirRating'}',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 15, color: AppColors.textMuted),
+          style: AppText.body.copyWith(fontSize: 14.5),
         ),
         const SizedBox(height: 22),
         if (mine) ...[
-          const Center(child: CircularProgressIndicator()),
-          const SizedBox(height: 18),
-          const Text(
+          const Center(child: ThinkingDots(color: AppColors.online)),
+          const SizedBox(height: 16),
+          Text(
             'They got a notification. The game starts as soon as they accept.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: AppColors.textMuted),
+            style: AppText.body,
           ),
-          const SizedBox(height: 12),
-          TextButton(
+          const SizedBox(height: 16),
+          GameButton(
+            label: 'Cancel challenge',
+            style: GameButtonStyle.secondary,
+            height: 48,
             onPressed: _c.cancelChallenge,
-            child: const Text('Cancel challenge'),
           ),
         ] else
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: GameButton(
+                  label: 'Decline',
+                  style: GameButtonStyle.secondary,
                   onPressed: () => _c.answerChallenge(accept: false),
-                  child: const Text('Decline'),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(
+                child: GameButton(
+                  label: 'Accept',
+                  color: AppColors.online,
                   onPressed: () => _c.answerChallenge(accept: true),
-                  child: const Text('Accept'),
                 ),
               ),
             ],
@@ -469,42 +444,36 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
         children: [
           if (_c.reconnecting)
             const _Banner(icon: Icons.wifi_off_rounded, text: 'Reconnecting…'),
-          _bar(top, top: true),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: _bar(top, top: true)),
           const SizedBox(height: 10),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black54,
-                  blurRadius: 24,
-                  offset: Offset(0, 8),
-                ),
-              ],
-            ),
-            child: ChessBoard(
-              game: _c.board,
-              flipped: flipped,
-              playableSide: mySide,
-              interactive: _c.myTurn,
-              onMoved: _c.sendMove,
-            ),
+          ChessBoard(
+            game: _c.board,
+            flipped: flipped,
+            playableSide: mySide,
+            interactive: _c.myTurn,
+            onMoved: _c.sendMove,
           ),
           const SizedBox(height: 10),
-          _bar(top.opponent, top: false),
-          const SizedBox(height: 10),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: _bar(top.opponent, top: false)),
+          const SizedBox(height: 12),
           if (_c.drawOffered)
             _Banner(
               icon: Icons.handshake_outlined,
               text: '${_c.nameOf(_c.opponentId)} offers a draw',
               actions: [
-                TextButton(
+                GameButton(
+                  label: 'Decline',
+                  style: GameButtonStyle.secondary,
+                  height: 36,
+                  expand: false,
                   onPressed: () => _c.answerDraw(accept: false),
-                  child: const Text('Decline'),
                 ),
-                FilledButton(
+                const SizedBox(width: 6),
+                GameButton(
+                  label: 'Accept',
+                  height: 36,
+                  expand: false,
                   onPressed: () => _c.answerDraw(accept: true),
-                  child: const Text('Accept'),
                 ),
               ],
             ),
@@ -517,51 +486,34 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
                 mySide == Side.white
                     ? 'You play White: make the first move.'
                     : '${_c.nameOf(_c.opponentId)} plays White and moves first.',
-                style: const TextStyle(color: AppColors.textMuted),
+                style: AppText.body.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
-          Row(
+          GameDock(
             children: [
               if (over) ...[
-                Expanded(
-                  child: _ActionButton(
-                    icon: Icons.insights_rounded,
-                    label: 'Review',
-                    onTap: _record != null && g.moves.length >= 2
-                        ? _openReview
-                        : null,
-                  ),
+                DockButton(
+                  icon: Icons.insights_rounded,
+                  label: 'Review',
+                  active: true,
+                  onTap: _record != null && g.moves.length >= 2 ? _openReview : null,
                 ),
-                Expanded(
-                  child: _ActionButton(
-                    icon: Icons.replay_rounded,
-                    label: 'Rematch',
-                    onTap: _rematch,
-                  ),
-                ),
+                DockButton(icon: Icons.replay_rounded, label: 'Rematch', onTap: _rematch),
               ] else ...[
-                Expanded(
-                  child: _ActionButton(
-                    icon: Icons.handshake_outlined,
-                    label: _c.drawOfferedByMe ? 'Offered' : 'Draw',
-                    onTap: _c.drawOfferedByMe || _c.canAbort
-                        ? null
-                        : _offerDraw,
-                  ),
+                DockButton(
+                  icon: Icons.handshake_outlined,
+                  label: _c.drawOfferedByMe ? 'Offered' : 'Draw',
+                  onTap: _c.drawOfferedByMe || _c.canAbort ? null : _offerDraw,
                 ),
-                Expanded(
-                  child: _ActionButton(
-                    icon: _c.canAbort
-                        ? Icons.close_rounded
-                        : Icons.flag_outlined,
-                    label: _c.canAbort ? 'Abort' : 'Resign',
-                    onTap: _resignOrAbort,
-                  ),
+                DockButton(
+                  icon: _c.canAbort ? Icons.close_rounded : Icons.flag_outlined,
+                  label: _c.canAbort ? 'Abort' : 'Resign',
+                  onTap: _resignOrAbort,
                 ),
               ],
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
         ],
       ),
     );
@@ -576,45 +528,13 @@ class _OnlineGameScreenState extends State<OnlineGameScreen> {
     return PlayerBar(
       game: _c.board,
       side: side,
-      name: rating == null ? name : '$name · $rating',
+      name: name,
+      subtitle: rating?.toString(),
+      avatar: (ring) => UserPortrait(name: _c.nameOf(id), ring: ring),
       clock: _c.clock,
       message: _said[side],
       bubbleBelow: top,
       onReact: mine && g.status != OnlineStatus.aborted ? _react : null,
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = onTap == null
-        ? AppColors.textMuted.withValues(alpha: 0.4)
-        : AppColors.text;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 26),
-            const SizedBox(height: 4),
-            Text(label, style: TextStyle(fontSize: 12.5, color: color)),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -636,9 +556,10 @@ class _Banner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
       decoration: BoxDecoration(
-        color: AppColors.gold.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
+        color: AppColors.surfaceHigh,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.45)),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 4))],
       ),
       child: Row(
         children: [
@@ -647,13 +568,7 @@ class _Banner extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                text,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.text,
-                ),
-              ),
+              child: Text(text, style: AppText.title.copyWith(fontSize: 14)),
             ),
           ),
           ...actions,
@@ -677,13 +592,9 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: AppColors.textMuted),
+            Icon(icon, size: 56, color: AppColors.textFaint),
             const SizedBox(height: 14),
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, color: AppColors.text),
-            ),
+            Text(text, textAlign: TextAlign.center, style: AppText.display(20)),
           ],
         ),
       ),

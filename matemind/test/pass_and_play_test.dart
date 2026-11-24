@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:matemind/ui/kit.dart';
 import 'package:matemind/board/chess_board.dart';
 import 'package:matemind/main.dart';
 import 'package:matemind/settings/settings.dart';
@@ -26,7 +27,7 @@ void main() {
     await tester.tap(find.text('Resign'));
     await tester.pumpAndSettle();
     expect(find.text('White resigns?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Resign'));
+    await tester.tap(find.widgetWithText(GameButton, 'Resign'));
     await tester.pumpAndSettle();
 
     expect(find.text('Black wins'), findsOneWidget);
@@ -41,7 +42,7 @@ void main() {
     await openPassAndPlay(tester);
     await tester.tap(find.text('Draw'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Draw'));
+    await tester.tap(find.widgetWithText(GameButton, 'Draw'));
     await tester.pumpAndSettle();
     expect(find.text('Draw agreed'), findsOneWidget);
   });

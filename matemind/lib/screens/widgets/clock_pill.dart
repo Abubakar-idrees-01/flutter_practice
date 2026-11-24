@@ -4,7 +4,8 @@ import '../../game/chess_clock.dart';
 import '../../game/chess_game.dart';
 import '../../theme/app_theme.dart';
 
-/// One side's time, e.g. "4:59". Lit up while running, red when low.
+/// One side's time, e.g. "4:59": an ivory block while it runs, sunk into the
+/// table while it waits, red when time is short.
 class ClockPill extends StatelessWidget {
   const ClockPill({super.key, required this.clock, required this.side});
 
@@ -23,40 +24,28 @@ class ClockPill extends StatelessWidget {
         final Color bg;
         if (low) {
           fg = running ? Colors.white : AppColors.danger;
-          bg = running ? AppColors.danger : AppColors.danger.withValues(alpha: 0.14);
+          bg = running ? AppColors.danger : AppColors.danger.withValues(alpha: 0.12);
         } else if (running) {
           fg = AppColors.ink;
           bg = AppColors.text;
         } else {
           fg = AppColors.textMuted;
-          bg = AppColors.ink;
+          bg = const Color(0xFF0E121B);
         }
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          constraints: const BoxConstraints(minWidth: 84),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          width: 92,
+          height: 44,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: running ? Colors.transparent : AppColors.outline),
+            boxShadow: running
+                ? [BoxShadow(color: bg.withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 4))]
+                : null,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.timer_outlined, size: 16, color: fg),
-              const SizedBox(width: 6),
-              Text(
-                formatClock(left),
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: fg,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
+          child: Text(formatClock(left), style: AppText.numbers(21, color: fg)),
         );
       },
     );

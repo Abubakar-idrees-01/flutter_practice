@@ -1,8 +1,11 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import '../game/chess_game.dart';
 import '../settings/settings.dart';
 import '../theme/app_theme.dart';
+import 'board_art.dart';
 import 'piece_view.dart';
 import 'promotion_picker.dart';
 
@@ -211,16 +214,32 @@ class _ChessBoardState extends State<ChessBoard>
 
   @override
   Widget build(BuildContext context) {
+    // A dark lacquered frame with a thin bright bevel, lifted off the table.
     return AspectRatio(
       aspectRatio: 1,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          _squareSize = constraints.maxWidth / 8;
-          return ListenableBuilder(
-            listenable: _game,
-            builder: (context, _) => _buildBoard(),
-          );
-        },
+      child: Container(
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF2E3548), Color(0xFF0D1018)],
+          ),
+          boxShadow: const [
+            BoxShadow(color: Color(0x99000000), blurRadius: 28, offset: Offset(0, 14)),
+            BoxShadow(color: Color(0x40000000), blurRadius: 4, offset: Offset(0, 2)),
+          ],
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            _squareSize = constraints.maxWidth / 8;
+            return ListenableBuilder(
+              listenable: _game,
+              builder: (context, _) => _buildBoard(),
+            );
+          },
+        ),
       ),
     );
   }
@@ -236,7 +255,7 @@ class _ChessBoardState extends State<ChessBoard>
     final size = _squareSize;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(9),
       child: IgnorePointer(
         ignoring: !widget.interactive,
         child: GestureDetector(
@@ -251,6 +270,7 @@ class _ChessBoardState extends State<ChessBoard>
                 child: CustomPaint(
                   painter: _BoardPainter(
                     theme: _settings.boardTheme,
+                    textures: BoardArt.textures(_settings.boardTheme.texture),
                     showCoordinates: _settings.showCoordinates,
                     flipped: widget.flipped,
                     lastMove: _game.lastMove,
@@ -282,11 +302,11 @@ class _ChessBoardState extends State<ChessBoard>
                     width: size * 1.2,
                     height: size * 1.2,
                     child: IgnorePointer(
-                      child: pieceView(
-                        piece.kind,
-                        piece.side,
-                        size * 1.2,
-                        _settings.pieceStyle,
+                      child: _ShadowedPiece(
+                        piece: piece,
+                        size: size * 1.2,
+                        style: _settings.pieceStyle,
+                        lifted: true,
                       ),
                     ),
                   ),
@@ -326,12 +346,7 @@ class _ChessBoardState extends State<ChessBoard>
             height: size,
             child: Opacity(
               opacity: 1 - t,
-              child: pieceView(
-                piece.kind,
-                piece.side,
-                size,
-                _settings.pieceStyle,
-              ),
+              child: _ShadowedPiece(piece: piece, size: size, style: _settings.pieceStyle),
             ),
           ),
         );
@@ -352,7 +367,7 @@ class _ChessBoardState extends State<ChessBoard>
           top: at.dy,
           width: size,
           height: size,
-          child: pieceView(piece.kind, piece.side, size, _settings.pieceStyle),
+          child: _ShadowedPiece(piece: piece, size: size, style: _settings.pieceStyle),
         ),
       );
     }
@@ -366,9 +381,49 @@ class _ChessBoardState extends State<ChessBoard>
   ];
 }
 
+/// A piece with a soft contact shadow, so it stands on the board.
+class _ShadowedPiece extends StatelessWidget {
+  const _ShadowedPiece({required this.piece, required this.size, required this.style, this.lifted = false});
+
+  final BoardPiece piece;
+  final double size;
+  final PieceStyle style;
+
+  /// Being dragged: the shadow falls further and softer.
+  final bool lifted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: size * 0.22,
+          right: size * 0.22,
+          bottom: lifted ? -size * 0.12 : size * 0.07,
+          height: size * 0.1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.all(Radius.elliptical(size * 0.3, size * 0.05)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: lifted ? 0.35 : 0.42),
+                  blurRadius: size * (lifted ? 0.14 : 0.06),
+                ),
+              ],
+            ),
+          ),
+        ),
+        pieceView(piece.kind, piece.side, size, style),
+      ],
+    );
+  }
+}
+
 class _BoardPainter extends CustomPainter {
   _BoardPainter({
     required this.theme,
+    required this.textures,
     required this.showCoordinates,
     required this.flipped,
     required this.lastMove,
@@ -380,6 +435,7 @@ class _BoardPainter extends CustomPainter {
   });
 
   final BoardTheme theme;
+  final (ui.Image, ui.Image)? textures;
   final bool showCoordinates;
   final bool flipped;
   final PlayedMove? lastMove;
@@ -389,9 +445,9 @@ class _BoardPainter extends CustomPainter {
   final String? checkSquare;
   final String? hover;
 
-  static const _lastMoveTint = Color(0x73F4D35E);
-  static const _selectedTint = Color(0x99F4D35E);
-  static const _hint = Color(0x38000000);
+  static const _lastMoveTint = Color(0x66FFD45C);
+  static const _selectedTint = Color(0x8CFFD45C);
+  static const _hint = Color(0x33000000);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -413,6 +469,21 @@ class _BoardPainter extends CustomPainter {
           rect,
           Paint()..color = light ? theme.light : theme.dark,
         );
+        if (textures case (final lightImage, final darkImage)) {
+          // Each square shows its own cut of the material, turned so the
+          // grain runs along the board.
+          final image = light ? lightImage : darkImage;
+          final cut = image.width / 4.5;
+          final seed = row * 8 + col;
+          final sx = ((seed * 97 + 31) % 61) / 61 * (image.width - cut);
+          final sy = ((seed * 53 + 17) % 67) / 67 * (image.height - cut);
+          canvas.drawImageRect(
+            image,
+            Rect.fromLTWH(sx, sy, cut, cut),
+            rect,
+            Paint()..filterQuality = FilterQuality.medium,
+          );
+        }
 
         if (!showCoordinates) continue;
         final labelColor = light ? theme.dark : theme.light;
@@ -437,6 +508,18 @@ class _BoardPainter extends CustomPainter {
         }
       }
     }
+
+    // A soft falloff towards the frame, as if lit from above.
+    final all = Offset.zero & size;
+    canvas.drawRect(
+      all,
+      Paint()
+        ..shader = RadialGradient(
+          radius: 0.75,
+          colors: [Colors.black.withValues(alpha: 0), Colors.black.withValues(alpha: 0.16)],
+          stops: const [0.6, 1],
+        ).createShader(all),
+    );
 
     // Highlights.
     final last = lastMove;
@@ -491,8 +574,8 @@ class _BoardPainter extends CustomPainter {
         style: TextStyle(
           fontFamily: appFont,
           color: color,
-          fontSize: sq * 0.2,
-          fontWeight: FontWeight.w700,
+          fontSize: sq * 0.19,
+          fontWeight: FontWeight.w800,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -515,7 +598,7 @@ class _ArrowPainter extends CustomPainter {
   final Offset to;
   final double squareSize;
 
-  static const _color = Color(0xD94CB07A);
+  static const _color = Color(0xD94FD18B);
 
   @override
   void paint(Canvas canvas, Size size) {

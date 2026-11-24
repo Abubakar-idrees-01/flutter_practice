@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../engine/engine.dart';
+import '../ui/art.dart';
+import 'chess_game.dart';
 
 /// A computer opponent with a name, a look and a playing strength.
 @immutable
@@ -11,6 +13,7 @@ class Bot {
     required this.rating,
     required this.tagline,
     required this.colors,
+    required this.piece,
     required this.strength,
     this.bookPlies = 0,
   });
@@ -26,6 +29,9 @@ class Bot {
 
   /// Gradient for the avatar.
   final List<Color> colors;
+
+  /// The chess piece drawn in the bot's portrait.
+  final PieceKind piece;
   final EngineStrength strength;
 
   /// For this many half-moves the bot plays known opening moves when it can.
@@ -39,6 +45,7 @@ const bots = [
     rating: 400,
     tagline: 'Just learned how the pieces move.',
     colors: [Color(0xFF8FD3A8), Color(0xFF3E9C6B)],
+    piece: PieceKind.pawn,
     strength: EngineStrength(
       maxDepth: 1,
       timeMs: 0,
@@ -53,6 +60,7 @@ const bots = [
     tagline: 'Plays for fun and sometimes misses things.',
     colors: [Color(0xFFF7A8B8), Color(0xFFC2577A)],
     bookPlies: 4,
+    piece: PieceKind.knight,
     strength: EngineStrength(
       maxDepth: 2,
       timeMs: 0,
@@ -67,6 +75,7 @@ const bots = [
     tagline: 'A solid club player. Punishes big mistakes.',
     colors: [Color(0xFF8EC5FF), Color(0xFF3F6FD1)],
     bookPlies: 8,
+    piece: PieceKind.rook,
     strength: EngineStrength(
       maxDepth: 3,
       timeMs: 0,
@@ -81,6 +90,7 @@ const bots = [
     tagline: 'Sharp and tactical. Few free gifts.',
     colors: [Color(0xFFC6A2FF), Color(0xFF6E45C9)],
     bookPlies: 12,
+    piece: PieceKind.bishop,
     strength: EngineStrength(maxDepth: 4, timeMs: 0, marginCp: 20),
   ),
   Bot(
@@ -90,40 +100,20 @@ const bots = [
     tagline: 'Calculates deep. Bring your best.',
     colors: [Color(0xFFF3D493), Color(0xFFC98A1E)],
     bookPlies: 16,
+    piece: PieceKind.queen,
     strength: EngineStrength(maxDepth: 64, timeMs: 2000, varietyPlies: 6),
   ),
 ];
 
-/// Round avatar with the bot's initial on its gradient.
+/// The bot's portrait: its piece as a bust on its own colours.
 class BotAvatar extends StatelessWidget {
-  const BotAvatar({super.key, required this.bot, this.size = 40});
+  const BotAvatar({super.key, required this.bot, this.size = 40, this.ring});
 
   final Bot bot;
   final double size;
+  final Color? ring;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * 0.3),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: bot.colors,
-        ),
-      ),
-      child: Text(
-        bot.name[0],
-        style: TextStyle(
-          fontSize: size * 0.5,
-          fontWeight: FontWeight.w800,
-          color: Colors.white,
-          shadows: const [Shadow(color: Colors.black26, blurRadius: 4)],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      Portrait(piece: bot.piece, colors: bot.colors, size: size, ring: ring);
 }

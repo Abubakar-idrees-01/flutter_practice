@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../game/chess_game.dart';
 import '../settings/settings.dart';
 import '../theme/app_theme.dart';
+import '../ui/art.dart';
+import '../ui/kit.dart';
 import 'game_screen.dart';
 import 'widgets/time_control_picker.dart';
 
@@ -9,39 +12,44 @@ import 'widgets/time_control_picker.dart';
 Future<void> showPassAndPlaySetup(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: AppColors.surfaceHigh,
-    showDragHandle: true,
     builder: (sheetContext) {
       final settings = SettingsScope.of(sheetContext);
       return SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: ListenableBuilder(
             listenable: settings,
             builder: (context, _) => Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Pass & Play',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.text,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Pass & Play', style: AppText.display(26)),
+                          const SizedBox(height: 4),
+                          Text('Two players share this phone.', style: AppText.body),
+                        ],
+                      ),
+                    ),
+                    const SidePortrait(side: Side.white, size: 40),
+                    const SizedBox(width: 6),
+                    const SidePortrait(side: Side.black, size: 40),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Two players share this phone. Choose a clock:',
-                  style: TextStyle(fontSize: 14, color: AppColors.textMuted),
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 22),
+                const Eyebrow('Clock'),
                 TimeControlPicker(
                   value: settings.passPlayClock,
                   onChanged: (t) => settings.passPlayClock = t,
                 ),
-                const SizedBox(height: 20),
-                FilledButton(
+                const SizedBox(height: 22),
+                GameButton(
+                  label: 'Start game',
+                  icon: Icons.play_arrow_rounded,
                   onPressed: () {
                     final clock = settings.passPlayClock;
                     final navigator = Navigator.of(context);
@@ -50,7 +58,6 @@ Future<void> showPassAndPlaySetup(BuildContext context) {
                       MaterialPageRoute<void>(builder: (_) => GameScreen(timeControl: clock)),
                     );
                   },
-                  child: const Text('Start game'),
                 ),
               ],
             ),

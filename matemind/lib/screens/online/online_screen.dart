@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../../online/online_api.dart';
 import '../../online/online_models.dart';
+import '../../game/chess_game.dart';
 import '../../theme/app_theme.dart';
+import '../../ui/art.dart';
+import '../../ui/kit.dart';
 import 'lobby_view.dart';
 
 /// "Play Online": the sign-in form, or the lobby once signed in.
@@ -43,22 +46,21 @@ class _OnlineScreenState extends State<OnlineScreen> {
   Widget build(BuildContext context) {
     final api = _api;
     if (api == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Play Online')),
-        body: const Center(child: Text('Online play is not available.')),
+      return GameScaffold(
+        title: 'Play Online',
+        glow: AppColors.online,
+        body: Center(child: Text('Online play is not available.', style: AppText.body)),
       );
     }
     if (_userId == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Play Online')),
-        body: SafeArea(
-          child: AuthForm(
-            api: api,
-            onSignedIn: () {
-              OnlineScope.pushOf(context)?.register();
-              setState(() => _userId = api.userId);
-            },
-          ),
+      return GameScaffold(
+        glow: AppColors.online,
+        body: AuthForm(
+          api: api,
+          onSignedIn: () {
+            OnlineScope.pushOf(context)?.register();
+            setState(() => _userId = api.userId);
+          },
         ),
       );
     }
@@ -160,49 +162,45 @@ class _AuthFormState extends State<AuthForm> {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       children: [
-        Center(
-          child: Container(
-            width: 76,
-            height: 76,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.gold.withValues(alpha: 0.14),
-            ),
-            child: const Icon(
-              Icons.public_rounded,
-              size: 40,
-              color: AppColors.gold,
-            ),
+        // Two kings facing each other across the world.
+        SizedBox(
+          height: 150,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: 150,
+                height: 150,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.online.withValues(alpha: 0.25), width: 1.5),
+                  gradient: RadialGradient(
+                    colors: [AppColors.online.withValues(alpha: 0.18), AppColors.online.withValues(alpha: 0)],
+                  ),
+                ),
+              ),
+              const Positioned(left: 70, child: PieceArt(kind: PieceKind.king, size: 104, glow: AppColors.online)),
+              const Positioned(right: 70, child: PieceArt(kind: PieceKind.king, size: 104, side: Side.black)),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        const Text(
-          'Play friends anywhere',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            color: AppColors.text,
-          ),
-        ),
-        const SizedBox(height: 6),
-        const Text(
+        const SizedBox(height: 10),
+        Text('Play friends anywhere', textAlign: TextAlign.center, style: AppText.display(28)),
+        const SizedBox(height: 8),
+        Text(
           'Add friends by username, challenge them, and play live with clocks, reactions and ratings.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14.5, color: AppColors.textMuted),
+          style: AppText.body.copyWith(fontSize: 14.5),
         ),
-        const SizedBox(height: 22),
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: true, label: Text('Create account')),
-            ButtonSegment(value: false, label: Text('Sign in')),
-          ],
-          selected: {_creating},
-          onSelectionChanged: (s) => setState(() {
-            _creating = s.first;
+        const SizedBox(height: 24),
+        PillSelector<bool>(
+          options: const [true, false],
+          value: _creating,
+          label: (v) => v ? 'Create account' : 'Sign in',
+          onChanged: (v) => setState(() {
+            _creating = v;
             _error = null;
           }),
         ),
@@ -244,9 +242,7 @@ class _AuthFormState extends State<AuthForm> {
             suffixIcon: IconButton(
               tooltip: _hidePassword ? 'Show password' : 'Hide password',
               icon: Icon(
-                _hidePassword
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
+                _hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
               ),
               onPressed: () => setState(() => _hidePassword = !_hidePassword),
             ),
@@ -254,24 +250,47 @@ class _AuthFormState extends State<AuthForm> {
         ),
         if (_error case final error?) ...[
           const SizedBox(height: 14),
-          Text(error, style: const TextStyle(color: AppColors.danger)),
+          _Notice(text: error, color: AppColors.danger, icon: Icons.error_outline_rounded),
         ],
         if (_info case final info?) ...[
           const SizedBox(height: 14),
-          Text(info, style: const TextStyle(color: AppColors.success)),
+          _Notice(text: info, color: AppColors.success, icon: Icons.mark_email_read_outlined),
         ],
-        const SizedBox(height: 20),
-        FilledButton(
+        const SizedBox(height: 22),
+        GameButton(
+          label: _busy ? 'Please wait…' : (_creating ? 'Create account' : 'Sign in'),
+          color: AppColors.online,
           onPressed: _busy ? null : _submit,
-          child: _busy
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2.4),
-                )
-              : Text(_creating ? 'Create account' : 'Sign in'),
         ),
       ],
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice({required this.text, required this.color, required this.icon});
+
+  final String text;
+  final Color color;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: AppText.body.copyWith(color: color, fontWeight: FontWeight.w700))),
+        ],
+      ),
     );
   }
 }

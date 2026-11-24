@@ -4,20 +4,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../game/chess_clock.dart';
 import '../game/game_history.dart';
 
-/// Colours for the board squares.
+/// Colours for the board squares. Textured boards draw wood or marble over
+/// these colours once the textures have loaded.
 enum BoardTheme {
-  walnut('Walnut', Color(0xFFEBD7B7), Color(0xFFB08562)),
+  walnut('Walnut', Color(0xFFE6CFA6), Color(0xFF9C6B45), texture: 'wood'),
   tournament('Tournament', Color(0xFFEEEED2), Color(0xFF769656)),
+  marble('Marble', Color(0xFFEDEEF0), Color(0xFF3A7D6E), texture: 'marble'),
   ocean('Ocean', Color(0xFFDEE3E6), Color(0xFF8CA2AD)),
   slate('Slate', Color(0xFFCDD2D9), Color(0xFF66768A)),
   rose('Rose', Color(0xFFF3DEDC), Color(0xFFB5737C)),
   midnight('Midnight', Color(0xFFA3ADC2), Color(0xFF46557A));
 
-  const BoardTheme(this.label, this.light, this.dark);
+  const BoardTheme(this.label, this.light, this.dark, {this.texture});
 
   final String label;
   final Color light;
   final Color dark;
+
+  /// Name of the square textures (see BoardArt), or null for flat colours.
+  final String? texture;
 }
 
 /// Colours for the pieces.
@@ -108,6 +113,7 @@ class AppSettings extends ChangeNotifier {
     _bestStreak = p.getInt('bestStreak') ?? 0;
     _seenPuzzles.addAll(p.getStringList('seenPuzzles') ?? const []);
     _botClock = TimeControl.fromId(p.getString('botClock'));
+    _lastBot = p.getString('lastBot') ?? _lastBot;
     _passPlayClock = TimeControl.fromId(p.getString('passPlayClock'));
     _onlineClock = TimeControl.fromId(p.getString('onlineClock') ?? '5+0');
   }
@@ -121,7 +127,7 @@ class AppSettings extends ChangeNotifier {
   final GameHistory history;
 
   BoardTheme _boardTheme = BoardTheme.walnut;
-  PieceStyle _pieceStyle = PieceStyle.classic;
+  PieceStyle _pieceStyle = PieceStyle.ivory;
   bool _sounds = true;
   bool _haptics = true;
   bool _animations = true;
@@ -137,6 +143,7 @@ class AppSettings extends ChangeNotifier {
   int _bestStreak = 0;
   final List<String> _seenPuzzles = [];
   TimeControl? _botClock;
+  String _lastBot = 'Atlas';
   TimeControl? _passPlayClock;
   TimeControl? _onlineClock = const TimeControl(5);
 
@@ -219,12 +226,16 @@ class AppSettings extends ChangeNotifier {
   set botClock(TimeControl? v) =>
       _set(() => _botClock = v, 'botClock', v?.id ?? 'none');
 
-  /// The clock last chosen for Pass & Play (null = none).
+  /// The name of the bot played last (shown first on the home screen).
+  String get lastBot => _lastBot;
+  set lastBot(String v) => _set(() => _lastBot = v, 'lastBot', v);
+
   /// The clock last chosen for an online challenge.
   TimeControl? get onlineClock => _onlineClock;
   set onlineClock(TimeControl? v) =>
       _set(() => _onlineClock = v, 'onlineClock', v?.id ?? 'none');
 
+  /// The clock last chosen for Pass & Play (null = none).
   TimeControl? get passPlayClock => _passPlayClock;
   set passPlayClock(TimeControl? v) =>
       _set(() => _passPlayClock = v, 'passPlayClock', v?.id ?? 'none');

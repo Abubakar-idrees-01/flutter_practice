@@ -4,6 +4,8 @@ import '../../online/online_api.dart';
 import '../../online/online_models.dart';
 import '../../settings/settings.dart';
 import '../../theme/app_theme.dart';
+import '../../ui/art.dart';
+import '../../ui/kit.dart';
 import '../widgets/time_control_picker.dart';
 
 /// Choose a colour and clock, then challenge [friend]. Returns the new
@@ -16,8 +18,6 @@ Future<String?> showChallengeSheet(
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surfaceHigh,
-    showDragHandle: true,
     builder: (_) => _ChallengeSheet(api: api, friend: friend),
   );
 }
@@ -72,65 +72,62 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Challenge ${widget.friend.username}',
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.text,
-                ),
+              Row(
+                children: [
+                  UserPortrait(name: widget.friend.username, size: 52),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Challenge ${widget.friend.username}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.display(24),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Rating ${widget.friend.rating}. They get a notification to accept.',
+                          style: AppText.body.copyWith(fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Rating ${widget.friend.rating}. They get a notification to accept.',
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textMuted,
-                ),
+              const SizedBox(height: 22),
+              const Eyebrow('You play'),
+              PillSelector<String>(
+                options: const ['white', 'random', 'black'],
+                value: _color,
+                label: (c) => '${c[0].toUpperCase()}${c.substring(1)}',
+                onChanged: (c) => setState(() => _color = c),
               ),
               const SizedBox(height: 18),
-              const Text(
-                'You play',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 14),
-              ),
-              const SizedBox(height: 8),
-              SegmentedButton<String>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: 'white', label: Text('White')),
-                  ButtonSegment(value: 'random', label: Text('Random')),
-                  ButtonSegment(value: 'black', label: Text('Black')),
-                ],
-                selected: {_color},
-                onSelectionChanged: (s) => setState(() => _color = s.first),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Clock',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 14),
-              ),
-              const SizedBox(height: 8),
+              const Eyebrow('Clock'),
               TimeControlPicker(
                 value: settings.onlineClock,
                 onChanged: (t) => settings.onlineClock = t,
               ),
               if (settings.onlineClock == null)
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
                   child: Text(
                     'No clock: take your time. You get a notification when it is your move.',
-                    style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                    style: AppText.body.copyWith(fontSize: 13),
                   ),
                 ),
               if (_error case final error?) ...[
                 const SizedBox(height: 12),
-                Text(error, style: const TextStyle(color: AppColors.danger)),
+                Text(error, style: AppText.body.copyWith(color: AppColors.danger, fontWeight: FontWeight.w700)),
               ],
-              const SizedBox(height: 20),
-              FilledButton.icon(
+              const SizedBox(height: 22),
+              GameButton(
+                label: _busy ? 'Sending…' : 'Send challenge',
+                icon: Icons.bolt_rounded,
+                color: AppColors.online,
                 onPressed: _busy ? null : _send,
-                icon: const Icon(Icons.send_rounded, size: 18),
-                label: const Text('Send challenge'),
               ),
             ],
           ),
