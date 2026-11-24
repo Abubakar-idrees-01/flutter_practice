@@ -6,6 +6,7 @@ import '../../game/chess_game.dart';
 import '../../settings/settings.dart';
 import '../../theme/app_theme.dart';
 import 'clock_pill.dart';
+import 'speech_bubble.dart';
 
 /// Name, turn indicator and captured pieces for one side.
 class PlayerBar extends StatelessWidget {
@@ -17,6 +18,9 @@ class PlayerBar extends StatelessWidget {
     this.avatar,
     this.thinking = false,
     this.clock,
+    this.message,
+    this.bubbleBelow = true,
+    this.onReact,
   });
 
   final ChessGame game;
@@ -32,6 +36,15 @@ class PlayerBar extends StatelessWidget {
   /// The game clock, if this game is timed.
   final ChessClock? clock;
 
+  /// Something this player just said (speech bubble), or null.
+  final String? message;
+
+  /// The bubble hangs below the bar (top player) or above it (bottom player).
+  final bool bubbleBelow;
+
+  /// Shows a reaction button that calls this.
+  final VoidCallback? onReact;
+
   @override
   Widget build(BuildContext context) {
     final toMove = !game.isOver && game.turn == side;
@@ -40,6 +53,14 @@ class PlayerBar extends StatelessWidget {
     final lead = game.materialLead(side);
     final settings = SettingsScope.of(context);
 
+    return SpeechAnchor(
+      message: message,
+      below: bubbleBelow,
+      child: _bar(toMove, inCheck, captured, lead, settings),
+    );
+  }
+
+  Widget _bar(bool toMove, bool inCheck, List<PieceKind> captured, int lead, AppSettings settings) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -126,6 +147,15 @@ class PlayerBar extends StatelessWidget {
             const SizedBox(width: 8),
             ClockPill(clock: clock, side: side),
           ],
+          if (onReact != null)
+            IconButton(
+              tooltip: 'React',
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+              onPressed: onReact,
+              icon: const Icon(Icons.add_reaction_outlined, color: AppColors.textMuted, size: 22),
+            ),
         ],
       ),
     );

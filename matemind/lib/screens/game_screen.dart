@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import '../board/chess_board.dart';
 import '../coach/coach.dart';
 import '../engine/engine.dart';
 import '../feedback/game_feedback.dart';
+import '../game/bot_talk.dart';
 import '../game/bots.dart';
 import '../game/chess_clock.dart';
 import '../game/chess_game.dart';
@@ -15,6 +17,7 @@ import 'settings_screen.dart';
 import 'widgets/coach_bubble.dart';
 import 'widgets/move_list.dart';
 import 'widgets/player_bar.dart';
+import 'widgets/speech_bubble.dart';
 
 /// A game on this phone: Pass & Play (no [bot]) or against a computer bot.
 class GameScreen extends StatefulWidget {
@@ -47,6 +50,16 @@ class _GameScreenState extends State<GameScreen> {
   late final AppLifecycleListener _lifecycle;
   late AppSettings _settings;
 
+  // Speech bubbles: what each side said, cleared after a few seconds.
+  final Map<Side, String> _said = {};
+  final Map<Side, Timer> _sayTimers = {};
+
+  // The bot's mood: its score after its last move, and what it already said.
+  int? _botPrevScore;
+  Timer? _laterTimer;
+  final Set<BotMoment> _botSaidOnce = {};
+  String? _botLastWords; // shown in the result dialog
+
   // Coach state: the comment on the move at [_coachPly].
   CoachNote? _coachNote;
   int? _coachPly;
@@ -76,6 +89,7 @@ class _GameScreenState extends State<GameScreen> {
       if (!mounted) return;
       _feedback.started();
       _maybeBotMove();
+      _botSaysLater(BotMoment.greet, const Duration(milliseconds: 600));
     });
   }
 
@@ -92,6 +106,10 @@ class _GameScreenState extends State<GameScreen> {
     _game.dispose();
     _lifecycle.dispose();
     _clock?.dispose();
+    for (final t in _sayTimers.values) {
+      t.cancel();
+    }
+    _laterTimer?.cancel();
     super.dispose();
   }
 
@@ -106,6 +124,7 @@ class _GameScreenState extends State<GameScreen> {
       _resultShown = false; // an undo can bring a finished game back
     } else if (!_resultShown) {
       _resultShown = true;
+      _botFinalWords(outcome);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _showResult(outcome);
       });
@@ -258,8 +277,11 @@ class _GameScreenState extends State<GameScreen> {
     if (!mounted || generation != _generation) return;
     setState(() => _thinking = false);
     if (reply != null) {
+      final spoke = _reactToYourMove(reply);
       _lastBotReply = reply;
       _game.playUci(reply.move);
+      if (!spoke) _reactToOwnMove(reply);
+      if (reply.depth > 0) _botPrevScore = reply.score;
     }
   }
 
@@ -270,6 +292,7 @@ class _GameScreenState extends State<GameScreen> {
   /// Cancels any bot thinking that belongs to the current position.
   void _cancelThinking() {
     _generation++;
+    _botPrevScore = null; // the position changed under the bot
     _thinking = false;
   }
 
@@ -392,9 +415,10 @@ class _GameScreenState extends State<GameScreen> {
         score <= -150 || (score.abs() <= 30 && _game.moves.length >= 60);
     if (accepts) {
       _cancelThinking();
+      _botLastWords = botLine(bot.name, BotMoment.acceptsDraw, _random);
       _game.agreeDraw();
     } else {
-      _toast('${bot.name} declines the draw.');
+      _botSays(BotMoment.declinesDraw);
     }
   }
 
@@ -409,6 +433,7 @@ class _GameScreenState extends State<GameScreen> {
     }
     _cancelThinking();
     _lastBotReply = null;
+    _resetBotMood();
     _clock?.reset();
     _game.newGame();
   }
@@ -434,10 +459,35 @@ class _GameScreenState extends State<GameScreen> {
           size: 48,
         ),
         title: Text(_resultTitle(outcome), textAlign: TextAlign.center),
-        content: Text(
-          outcome.reason.label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              outcome.reason.label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
+            ),
+            if (_bot case final bot? when _botLastWords != null) ...[
+              const SizedBox(height: 16),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BotAvatar(bot: bot, size: 32),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      '“$_botLastWords”',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontStyle: FontStyle.italic,
+                        color: AppColors.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
         ),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
@@ -450,8 +500,10 @@ class _GameScreenState extends State<GameScreen> {
               Navigator.of(context).pop();
               _cancelThinking();
               _lastBotReply = null;
+              _resetBotMood();
               _clock?.reset();
               _game.newGame();
+              _botSaysLater(BotMoment.greet, const Duration(milliseconds: 600));
             },
             child: const Text('Rematch'),
           ),
@@ -460,7 +512,7 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
-  Widget _playerBar(Side side) {
+  Widget _playerBar(Side side, {required bool top}) {
     final bot = _bot;
     if (bot != null && side == _botSide) {
       return PlayerBar(
@@ -470,6 +522,8 @@ class _GameScreenState extends State<GameScreen> {
         avatar: BotAvatar(bot: bot),
         thinking: _thinking,
         clock: _clock,
+        message: _said[side],
+        bubbleBelow: top,
       );
     }
     return PlayerBar(
@@ -477,7 +531,95 @@ class _GameScreenState extends State<GameScreen> {
       side: side,
       name: _vsBot ? 'You' : side.label,
       clock: _clock,
+      message: _said[side],
+      bubbleBelow: top,
+      onReact: () => _react(side),
     );
+  }
+
+  // ---- Talking ----
+
+  void _say(Side side, String text) {
+    _sayTimers[side]?.cancel();
+    setState(() => _said[side] = text);
+    _sayTimers[side] = Timer(const Duration(milliseconds: 3600), () {
+      if (mounted && _said[side] == text) setState(() => _said.remove(side));
+    });
+  }
+
+  /// The bot says something for [moment] (with probability [chance]).
+  /// Returns whether it spoke.
+  bool _botSays(BotMoment moment, {double chance = 1}) {
+    final bot = _bot;
+    if (bot == null || _random.nextDouble() > chance) return false;
+    final line = botLine(bot.name, moment, _random);
+    if (line == null) return false;
+    _say(_botSide, line);
+    return true;
+  }
+
+  void _botSaysLater(BotMoment moment, Duration delay, {double chance = 1}) {
+    if (!_vsBot) return;
+    _laterTimer?.cancel();
+    _laterTimer = Timer(delay, () {
+      if (mounted) _botSays(moment, chance: chance);
+    });
+  }
+
+  /// Compares the bot's view now with its view after its last move: a big
+  /// jump means you slipped, a big drop means you found something good.
+  bool _reactToYourMove(EngineReply reply) {
+    final prev = _botPrevScore;
+    if (prev == null || reply.depth == 0) return false;
+    final diff = reply.score - prev;
+    if (diff >= 250) return _botSays(BotMoment.youBlundered, chance: 0.85);
+    if (diff >= 110) return _botSays(BotMoment.youSlipped, chance: 0.35);
+    if (diff <= -120) return _botSays(BotMoment.youPlayedWell, chance: 0.6);
+    return false;
+  }
+
+  void _reactToOwnMove(EngineReply reply) {
+    if (_game.isOver) return;
+    final move = _game.lastMove;
+    if (reply.depth > 0 && reply.isMate && reply.score > 0 && _botSaidOnce.add(BotMoment.botSeesMate)) {
+      _botSays(BotMoment.botSeesMate);
+    } else if (reply.depth > 0 && reply.score >= 300 && _botSaidOnce.add(BotMoment.botWinning)) {
+      _botSays(BotMoment.botWinning, chance: 0.8);
+    } else if (reply.depth > 0 && reply.score <= -300 && _botSaidOnce.add(BotMoment.botLosing)) {
+      _botSays(BotMoment.botLosing, chance: 0.8);
+    } else if (move != null && move.captured != null && move.captured != PieceKind.pawn) {
+      _botSays(BotMoment.botCaptures, chance: 0.35);
+    } else if (_game.inCheck) {
+      _botSays(BotMoment.botChecks, chance: 0.3);
+    }
+  }
+
+  /// What the bot says when the game ends (shown in the result dialog).
+  void _botFinalWords(GameOutcome outcome) {
+    final bot = _bot;
+    if (bot == null || outcome.reason == EndReason.agreement) return;
+    final moment = outcome.isDraw
+        ? BotMoment.draw
+        : outcome.winner == _botSide
+            ? BotMoment.botWins
+            : BotMoment.botLoses;
+    _botLastWords = botLine(bot.name, moment, _random);
+  }
+
+  Future<void> _react(Side side) async {
+    final text = await showReactionPicker(context);
+    if (text == null || !mounted) return;
+    _say(side, text);
+    if (_vsBot) {
+      _botSaysLater(replyMomentFor(text), const Duration(milliseconds: 1300), chance: 0.75);
+    }
+  }
+
+  void _resetBotMood() {
+    _laterTimer?.cancel();
+    _botPrevScore = null;
+    _botSaidOnce.clear();
+    _botLastWords = null;
   }
 
   Widget _coachView() {
@@ -553,7 +695,7 @@ class _GameScreenState extends State<GameScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Column(
                   children: [
-                    _playerBar(top),
+                    _playerBar(top, top: true),
                     const SizedBox(height: 10),
                     DecoratedBox(
                       decoration: BoxDecoration(
@@ -574,7 +716,7 @@ class _GameScreenState extends State<GameScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    _playerBar(top.opponent),
+                    _playerBar(top.opponent, top: false),
                     const SizedBox(height: 12),
                     MoveList(moves: _game.moves),
                     Expanded(

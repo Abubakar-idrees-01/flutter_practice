@@ -114,4 +114,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Make the first move'), findsOneWidget);
   });
+
+  testWidgets('the bot greets you, and you can send a reaction', (tester) async {
+    await openBots(tester);
+    await tester.tap(find.text('Rosa'));
+    await tester.pump();
+    await tester.tap(find.text('Play Rosa'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 700));
+    // Rosa says one of her greetings.
+    expect(find.textContaining(RegExp("Let's have fun|Ready when you are")), findsOneWidget);
+
+    await tester.tap(find.byTooltip('React'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Good luck!'));
+    await tester.pumpAndSettle(); // the sheet closes
+    expect(find.text('Good luck!'), findsOneWidget); // in your speech bubble
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 500)); // fade-out
+    expect(find.text('Good luck!'), findsNothing); // bubbles fade away
+  });
 }

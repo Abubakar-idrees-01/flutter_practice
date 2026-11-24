@@ -119,6 +119,23 @@ void main() {
     await shot(tester, 'coach_bubble');
   });
 
+  testWidgets('reactions', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Play vs Computer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Viktor'));
+    await tester.pump();
+    await tester.tap(find.text('Play Viktor'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.tap(find.byTooltip('React'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'reaction_picker');
+    await tester.tap(find.text('Nice move!'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await shot(tester, 'reactions');
+  });
+
   testWidgets('pass and play setup', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Pass & Play'));
