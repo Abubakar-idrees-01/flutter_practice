@@ -144,7 +144,9 @@ class SettingsScreen extends StatelessWidget {
                     applicationLegalese:
                         'Chess rules: chess package by David Kopec (MIT).\n'
                         'Pieces: chess_vectors_flutter (MIT), based on the Wikimedia '
-                        'Commons chess pieces by Colin M.L. Burnett.',
+                        'Commons chess pieces by Colin M.L. Burnett.\n'
+                        'Puzzles: the Lichess puzzle database (lichess.org, CC0).\n'
+                        'Sounds and engine: made for MateMind.',
                   ),
                 ),
               ],

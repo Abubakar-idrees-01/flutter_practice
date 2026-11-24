@@ -707,6 +707,12 @@ class _GameScreenState extends State<GameScreen> {
     _botLastWords = null;
   }
 
+  /// The opening being played, while the game is still in the book.
+  String? _openingName() {
+    if (_game.startFen != ChessGame.standardStart || _game.moves.isEmpty) return null;
+    return OpeningBook.name(_game.uciMoves)?.name;
+  }
+
   Widget _coachView() {
     final ply = _coachPly;
     if (!_settings.coachTips || ply == null || ply >= _game.moves.length) {
@@ -806,6 +812,24 @@ class _GameScreenState extends State<GameScreen> {
                     _playerBar(top.opponent, top: false),
                     const SizedBox(height: 12),
                     MoveList(moves: _game.moves),
+                    if (_openingName() case final name?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.menu_book_rounded, size: 15, color: AppColors.textMuted),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     Expanded(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.only(top: 10),

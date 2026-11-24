@@ -27,7 +27,7 @@ as they land on `main`.
 - [x] Bot select screen (opponent + White/Random/Black)
 - [x] Shared `GameScreen` for Pass & Play and vs bot: thinking badge,
       hint arrow, undo takes back both moves, bot accepts/declines draws
-- [ ] Small opening book so bots play real openings (nice-to-have)
+- [x] Small opening book so bots play real openings (Phase 4 openings)
 - [ ] Try vs-bot speed on a real phone (Nova's 2 s budget)
 
 ## Phase 3 — Design polish
@@ -47,11 +47,29 @@ as they land on `main`.
 - [ ] Check sound timing and volume on a real phone
 
 ## Phase 4 — Train
-- [ ] Coach bubble after each move (Great / Good / Inaccuracy / Mistake /
-      Blunder + "X was better because ...") — off during online games
-- [ ] Bot reactions with personality
-- [ ] Game review with accuracy
-- [ ] Puzzles (Lichess puzzle DB, CC0) and openings trainer
+- [x] Coach (`lib/coach/`): judges every move — Book / Best / Excellent /
+      Good / Inaccuracy / Mistake / Blunder — and explains why in plain
+      words (allows mate, missed mate, hangs a piece, missed fork, wins
+      material, strong check). Before/after searches are depth-matched.
+- [x] Live coach bubble in games on this phone, with "Try again" and
+      "Show me"; toggle in the app bar and Settings. (Must stay OFF in online
+      games — Phase 5.)
+- [x] Reactions: emojis and quick phrases in speech bubbles for both
+      players; bots with personalities (greetings, reacting to your
+      blunders and good moves, their own captures/checks/mates, last words
+      in the result dialog, draw replies)
+- [x] Saved games (last 50) + Game review: accuracy per player (Lichess
+      formula), counts per verdict, score graph, step through moves, see
+      the better move on the board
+- [x] 3,300 rated puzzles from the Lichess database (CC0), 400–2600,
+      Elo puzzle rating, streaks, hint, retry, solution
+      (`tool/make_puzzles.py` rebuilds the set)
+- [x] 17 openings (7 for White, 10 for Black): trainer that plays the
+      other side, takes back wrong moves and shows an arrow after two
+      tries; learned openings saved. The same lines are the bots' opening
+      book and make the coach say "Book move".
+- [x] Train hub: Puzzles, Openings, My games, Play with the coach
+- [ ] Try the coach and review speed on a real phone
 
 ## Phase 5 — Online (Supabase project `yezwrgqoiohavcvxgtaw`)
 - [ ] Login, profiles, friends
@@ -67,3 +85,4 @@ as they land on `main`.
 - Chess rules: `chess` package by David Kopec (MIT)
 - Pieces: `chess_vectors_flutter` (MIT), based on Wikimedia Commons pieces
   by Colin M.L. Burnett — confirm licence wording before release
+- Puzzles: Lichess puzzle database (CC0) — credited in Settings → Credits
