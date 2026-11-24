@@ -261,8 +261,7 @@ void main() {
       control: const TimeControl(3, 2),
     );
     await openOnline(tester);
-    expect(find.text('bobby challenges you'), findsOneWidget);
-    expect(find.text('3 | 2 · you play Black'), findsOneWidget);
+    expect(find.text('Challenges you · 3 | 2 · you play Black'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Play'));
     await tester.pumpAndSettle();
     expect(api.calls, contains('answerChallenge true'));

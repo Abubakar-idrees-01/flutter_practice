@@ -325,8 +325,8 @@ class _LobbyViewState extends State<LobbyView> {
             _Tile(
               icon: Icons.mail_rounded,
               iconColor: AppColors.gold,
-              title: '${_name(g.createdBy)} challenges you',
-              subtitle: '${g.clockLabel} · you play ${g.sideOf(_me).label}',
+              title: _name(g.createdBy),
+              subtitle: 'Challenges you · ${g.clockLabel} · you play ${g.sideOf(_me).label}',
               onTap: () => _openGame(g.id),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -395,8 +395,8 @@ class _LobbyViewState extends State<LobbyView> {
           _Tile(
             icon: Icons.person_add_rounded,
             iconColor: AppColors.gold,
-            title: '${_name(id)} wants to be friends',
-            subtitle: 'Rating ${_profiles[id]?.rating ?? '…'}',
+            title: _name(id),
+            subtitle: 'Wants to be friends · ${_profiles[id]?.rating ?? '…'}',
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

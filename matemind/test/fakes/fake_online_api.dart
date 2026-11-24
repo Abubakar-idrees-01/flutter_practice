@@ -25,8 +25,8 @@ class FakeOnlineApi implements OnlineApi {
   /// What playMove answers next instead of checking the move (e.g. 'stale').
   String? nextMoveAnswer;
 
-  /// What claimTimeout answers.
-  int timeoutAnswer = 0;
+  /// What claimTimeout answers (0 ends the game on time, like the server).
+  int timeoutAnswer = -1;
 
   int _ids = 0;
   int _ticks = 0;

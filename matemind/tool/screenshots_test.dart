@@ -15,10 +15,14 @@ import 'package:matemind/board/chess_board.dart';
 import 'package:matemind/game/chess_game.dart';
 import 'package:matemind/game/chess_clock.dart';
 import 'package:matemind/main.dart';
+import 'package:matemind/online/online_api.dart';
+import 'package:matemind/online/online_models.dart';
 import 'package:matemind/screens/review_screen.dart';
 import 'package:matemind/game/game_history.dart';
 import 'package:matemind/settings/settings.dart';
 import 'package:matemind/theme/app_theme.dart';
+
+import '../test/fakes/fake_online_api.dart';
 
 /// Flutter's own copy of Roboto and Material Icons, found by walking up from
 /// the test runner (which lives inside the Flutter SDK).
@@ -43,8 +47,8 @@ Future<void> _loadFonts() async {
 }
 
 /// Saves what is on screen as [name].png.
-Future<void> shot(WidgetTester tester, String name) async {
-  await tester.pumpAndSettle();
+Future<void> shot(WidgetTester tester, String name, {bool settle = true}) async {
+  if (settle) await tester.pumpAndSettle();
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(_rootKey));
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 1);
@@ -56,15 +60,81 @@ Future<void> shot(WidgetTester tester, String name) async {
 
 final _rootKey = GlobalKey();
 
-Future<void> pumpApp(WidgetTester tester, {AppSettings? settings}) async {
+Future<void> pumpApp(WidgetTester tester, {AppSettings? settings, OnlineApi? online}) async {
   tester.view.physicalSize = const Size(412, 915); // a typical Android phone
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(RepaintBoundary(key: _rootKey, child: MateMindApp(settings: settings)));
+  await tester.pumpWidget(
+    RepaintBoundary(key: _rootKey, child: MateMindApp(settings: settings, online: online)),
+  );
+}
+
+/// An online world with a few friends, a challenge and games.
+FakeOnlineApi onlineWorld() {
+  final api = FakeOnlineApi(signedInAs: 'me')
+    ..addPlayer('me', 'anna_k', rating: 1284)
+    ..addPlayer('bob', 'bobby', rating: 1312)
+    ..addPlayer('cara', 'cara_plays', rating: 1150)
+    ..addPlayer('dev', 'devmate', rating: 1420);
+  api.friends.addAll(const [
+    Friendship(requester: 'me', addressee: 'bob', accepted: true),
+    Friendship(requester: 'cara', addressee: 'me', accepted: true),
+    Friendship(requester: 'dev', addressee: 'me', accepted: false),
+  ]);
+  api.players['me'] = const PlayerProfile(id: 'me', username: 'anna_k', rating: 1284, games: 14, wins: 8, losses: 4, draws: 2);
+  final done = api.addGame(white: 'me', black: 'cara');
+  for (final m in ['e2e4', 'e7e5', 'f1c4', 'b8c6', 'd1h5', 'g8f6', 'h5f7']) {
+    api.opponentMoves(done, m);
+  }
+  api.updateGame(done, (g) => g.copyWith(whiteRatingChange: 9, blackRatingChange: -9));
+  final live = api.addGame(white: 'me', black: 'bob', control: const TimeControl(5));
+  for (final m in ['d2d4', 'd7d5', 'c2c4', 'e7e6', 'b1c3', 'g8f6']) {
+    api.opponentMoves(live, m);
+  }
+  api.addGame(
+    white: 'cara',
+    black: 'me',
+    createdBy: 'cara',
+    status: OnlineStatus.invited,
+    control: const TimeControl(3, 2),
+  );
+  return api;
 }
 
 void main() {
   setUpAll(_loadFonts);
+
+  testWidgets('online sign up', (tester) async {
+    await pumpApp(tester, online: FakeOnlineApi());
+    await tester.tap(find.text('Play Online'));
+    await shot(tester, 'online_signup');
+  });
+
+  testWidgets('online lobby', (tester) async {
+    await pumpApp(tester, online: onlineWorld());
+    await tester.tap(find.text('Play Online'));
+    await shot(tester, 'online_lobby');
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await shot(tester, 'online_lobby_2');
+  });
+
+  testWidgets('online game', (tester) async {
+    final api = onlineWorld();
+    await pumpApp(tester, online: api);
+    await tester.tap(find.text('Play Online'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('vs bobby'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final id = api.games.values.firstWhere((g) => g.black == 'bob').id;
+    api.opponentReacts(id, 'Good luck!');
+    api.updateGame(id, (g) => g.copyWith(drawOfferBy: 'bob'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await shot(tester, 'online_game', settle: false);
+  });
 
   testWidgets('home', (tester) async {
     await pumpApp(tester);
