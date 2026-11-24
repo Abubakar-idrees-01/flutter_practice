@@ -203,8 +203,7 @@ class ChessGame extends ChangeNotifier {
         EndReason.resignation ||
         EndReason.agreement ||
         EndReason.timeout ||
-        EndReason.timeoutNoMaterial =>
-          false,
+        EndReason.timeoutNoMaterial => false,
         _ => true,
       };
 
@@ -237,12 +236,22 @@ class ChessGame extends ChangeNotifier {
     for (final rank in '12345678'.split('')) {
       for (final file in files.split('')) {
         final piece = pieceAt('$file$rank');
-        if (piece != null && piece.side == side && piece.kind != PieceKind.king) {
+        if (piece != null &&
+            piece.side == side &&
+            piece.kind != PieceKind.king) {
           return false;
         }
       }
     }
     return true;
+  }
+
+  /// Ends the game for a reason decided elsewhere (an online game's server:
+  /// resignation, time, agreed draw).
+  void endWith(GameOutcome outcome) {
+    if (isOver) return;
+    _outcome = outcome;
+    notifyListeners();
   }
 
   void agreeDraw() {

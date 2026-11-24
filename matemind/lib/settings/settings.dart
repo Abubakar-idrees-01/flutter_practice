@@ -79,8 +79,8 @@ class AppSettings extends ChangeNotifier {
   /// [prefs] is where settings are saved; without it they only last until
   /// the app closes (used by tests).
   AppSettings({SharedPreferences? prefs})
-      : _prefs = prefs,
-        history = GameHistory(prefs: prefs) {
+    : _prefs = prefs,
+      history = GameHistory(prefs: prefs) {
     final p = prefs;
     if (p == null) return;
     _boardTheme = _byName(
@@ -109,6 +109,7 @@ class AppSettings extends ChangeNotifier {
     _seenPuzzles.addAll(p.getStringList('seenPuzzles') ?? const []);
     _botClock = TimeControl.fromId(p.getString('botClock'));
     _passPlayClock = TimeControl.fromId(p.getString('passPlayClock'));
+    _onlineClock = TimeControl.fromId(p.getString('onlineClock') ?? '5+0');
   }
 
   static Future<AppSettings> load() async =>
@@ -137,6 +138,7 @@ class AppSettings extends ChangeNotifier {
   final List<String> _seenPuzzles = [];
   TimeControl? _botClock;
   TimeControl? _passPlayClock;
+  TimeControl? _onlineClock = const TimeControl(5);
 
   BoardTheme get boardTheme => _boardTheme;
   set boardTheme(BoardTheme v) =>
@@ -214,9 +216,15 @@ class AppSettings extends ChangeNotifier {
 
   /// The clock last chosen for games against the computer (null = none).
   TimeControl? get botClock => _botClock;
-  set botClock(TimeControl? v) => _set(() => _botClock = v, 'botClock', v?.id ?? 'none');
+  set botClock(TimeControl? v) =>
+      _set(() => _botClock = v, 'botClock', v?.id ?? 'none');
 
   /// The clock last chosen for Pass & Play (null = none).
+  /// The clock last chosen for an online challenge.
+  TimeControl? get onlineClock => _onlineClock;
+  set onlineClock(TimeControl? v) =>
+      _set(() => _onlineClock = v, 'onlineClock', v?.id ?? 'none');
+
   TimeControl? get passPlayClock => _passPlayClock;
   set passPlayClock(TimeControl? v) =>
       _set(() => _passPlayClock = v, 'passPlayClock', v?.id ?? 'none');

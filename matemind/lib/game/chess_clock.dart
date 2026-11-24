@@ -50,7 +50,9 @@ class TimeControl {
 
   @override
   bool operator ==(Object other) =>
-      other is TimeControl && other.minutes == minutes && other.increment == increment;
+      other is TimeControl &&
+      other.minutes == minutes &&
+      other.increment == increment;
 
   @override
   int get hashCode => Object.hash(minutes, increment);
@@ -62,9 +64,13 @@ class TimeControl {
 /// that must now move: the side that just moved gets its increment. When a
 /// side runs out, [onFlag] is called once.
 class ChessClock extends ChangeNotifier {
-  ChessClock(this.control, {Duration Function()? now, this.onFlag, this.onLowTime})
-      : _now = now ?? _systemNow(),
-        _left = {Side.white: control.initial, Side.black: control.initial};
+  ChessClock(
+    this.control, {
+    Duration Function()? now,
+    this.onFlag,
+    this.onLowTime,
+  }) : _now = now ?? _systemNow(),
+       _left = {Side.white: control.initial, Side.black: control.initial};
 
   final TimeControl control;
   final void Function(Side side)? onFlag;
@@ -112,7 +118,10 @@ class ChessClock extends ChangeNotifier {
     _bank();
     _running = side;
     _since = _now();
-    _ticker ??= Timer.periodic(const Duration(milliseconds: 100), (_) => tick());
+    _ticker ??= Timer.periodic(
+      const Duration(milliseconds: 100),
+      (_) => tick(),
+    );
     notifyListeners();
   }
 
@@ -122,10 +131,15 @@ class ChessClock extends ChangeNotifier {
     if (_flagged) return;
     final moved = _running;
     _bank();
-    if (moved != null && moved != next) _left[moved] = _left[moved]! + control.bonus;
+    if (moved != null && moved != next) {
+      _left[moved] = _left[moved]! + control.bonus;
+    }
     _running = next;
     _since = _now();
-    _ticker ??= Timer.periodic(const Duration(milliseconds: 100), (_) => tick());
+    _ticker ??= Timer.periodic(
+      const Duration(milliseconds: 100),
+      (_) => tick(),
+    );
     notifyListeners();
   }
 
@@ -145,6 +159,26 @@ class ChessClock extends ChangeNotifier {
     _left[Side.black] = control.initial;
     _warned.clear();
     _flagged = false;
+    notifyListeners();
+  }
+
+  /// Sets both clocks to what the server says (online games) and runs
+  /// [running]'s clock from now, or nothing.
+  void sync({required Duration white, required Duration black, Side? running}) {
+    _left[Side.white] = white.isNegative ? Duration.zero : white;
+    _left[Side.black] = black.isNegative ? Duration.zero : black;
+    _flagged = false;
+    _running = running;
+    _since = _now();
+    if (running == null) {
+      _ticker?.cancel();
+      _ticker = null;
+    } else {
+      _ticker ??= Timer.periodic(
+        const Duration(milliseconds: 100),
+        (_) => tick(),
+      );
+    }
     notifyListeners();
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'bot_select_screen.dart';
+import 'online/online_screen.dart';
 import 'pass_and_play_setup.dart';
 import 'settings_screen.dart';
 import 'train_screen.dart';
@@ -10,12 +11,6 @@ import 'train_screen.dart';
 /// The start screen: logo and the four ways to play.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
-
-  void _comingSoon(BuildContext context, String mode) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$mode is coming soon')));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,9 +67,10 @@ class HomeScreen extends StatelessWidget {
               _ModeCard(
                 icon: Icons.public_rounded,
                 title: 'Play Online',
-                subtitle: 'Invite a friend and play anywhere',
-                soon: true,
-                onTap: () => _comingSoon(context, 'Play Online'),
+                subtitle: 'Challenge friends, live with ratings',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const OnlineScreen()),
+                ),
               ),
             ],
           ),
@@ -146,14 +142,12 @@ class _ModeCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.soon = false,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final bool soon;
 
   @override
   Widget build(BuildContext context) {
@@ -177,14 +171,10 @@ class _ModeCard extends StatelessWidget {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: AppColors.gold.withValues(alpha: soon ? 0.08 : 0.16),
+                    color: AppColors.gold.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Icon(
-                    icon,
-                    color: soon ? AppColors.textMuted : AppColors.gold,
-                    size: 28,
-                  ),
+                  child: Icon(icon, color: AppColors.gold, size: 28),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -210,29 +200,10 @@ class _ModeCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (soon)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceHigh,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Soon',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  )
-                else
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.textMuted,
-                  ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textMuted,
+                ),
               ],
             ),
           ),
