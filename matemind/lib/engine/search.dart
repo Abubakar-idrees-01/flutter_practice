@@ -36,11 +36,11 @@ class SearchResult {
 
 class Searcher {
   Searcher(this.pos, {int tableBits = 18})
-      : _ttMask = (1 << tableBits) - 1,
-        _ttKey = List<int>.filled(1 << tableBits, 0),
-        _ttMove = List<int>.filled(1 << tableBits, 0),
-        _ttScore = List<int>.filled(1 << tableBits, 0),
-        _ttDepthFlag = List<int>.filled(1 << tableBits, 0);
+    : _ttMask = (1 << tableBits) - 1,
+      _ttKey = List<int>.filled(1 << tableBits, 0),
+      _ttMove = List<int>.filled(1 << tableBits, 0),
+      _ttScore = List<int>.filled(1 << tableBits, 0),
+      _ttDepthFlag = List<int>.filled(1 << tableBits, 0);
 
   final Position pos;
 
@@ -69,7 +69,8 @@ class Searcher {
     _nodes = 0;
 
     final legal = pos.legalMoves();
-    if (legal.isEmpty) return SearchResult(0, pos.inCheck ? -mateScore : 0, 0, 0);
+    if (legal.isEmpty)
+      return SearchResult(0, pos.inCheck ? -mateScore : 0, 0, 0);
 
     var best = legal.first, bestScore = 0, completed = 0;
     for (var depth = 1; depth <= maxDepth; depth++) {
@@ -103,7 +104,9 @@ class Searcher {
   }
 
   int _negamax(int depth, int alpha, int beta, int ply, bool allowNull) {
-    if ((++_nodes & 1023) == 0 && _canStop && _clock.elapsedMilliseconds >= _timeLimitMs) {
+    if ((++_nodes & 1023) == 0 &&
+        _canStop &&
+        _clock.elapsedMilliseconds >= _timeLimitMs) {
       _stopped = true;
     }
     if (_stopped) return 0;
@@ -127,7 +130,8 @@ class Searcher {
     var ttMove = 0;
     if (_ttKey[slot] == p.hash) {
       ttMove = _ttMove[slot];
-      final storedDepth = _ttDepthFlag[slot] >> 2, flag = _ttDepthFlag[slot] & 3;
+      final storedDepth = _ttDepthFlag[slot] >> 2,
+          flag = _ttDepthFlag[slot] & 3;
       if (ply > 0 && storedDepth >= depth) {
         final s = _scoreFromTable(_ttScore[slot], ply);
         if (flag == _exact ||
@@ -142,7 +146,11 @@ class Searcher {
 
     // Null move: if passing still leaves us winning, this line is too good
     // for the opponent to allow — cut it short.
-    if (allowNull && !pvNode && !inCheck && depth >= 3 && _hasPieces(p.side) &&
+    if (allowNull &&
+        !pvNode &&
+        !inCheck &&
+        depth >= 3 &&
+        _hasPieces(p.side) &&
         evaluate(p) >= beta) {
       p.makeNullMove();
       final s = -_negamax(depth - 3, -beta, -beta + 1, ply + 1, false);
@@ -175,7 +183,13 @@ class Searcher {
         if (depth >= 3 && legal > 3 && quiet && !inCheck && !p.inCheck) {
           reduction = legal > 8 ? 2 : 1;
         }
-        score = -_negamax(depth - 1 - reduction, -alpha - 1, -alpha, ply + 1, true);
+        score = -_negamax(
+          depth - 1 - reduction,
+          -alpha - 1,
+          -alpha,
+          ply + 1,
+          true,
+        );
         if (score > alpha && reduction > 0) {
           score = -_negamax(depth - 1, -alpha - 1, -alpha, ply + 1, true);
         }
@@ -212,8 +226,8 @@ class Searcher {
     final flag = best >= beta
         ? _lowerBound
         : best > originalAlpha
-            ? _exact
-            : _upperBound;
+        ? _exact
+        : _upperBound;
     _ttKey[slot] = p.hash;
     _ttMove[slot] = bestMove;
     _ttScore[slot] = _scoreToTable(best, ply);
@@ -223,7 +237,9 @@ class Searcher {
 
   /// Only captures, until the position is quiet.
   int _quiesce(int alpha, int beta, int ply) {
-    if ((++_nodes & 1023) == 0 && _canStop && _clock.elapsedMilliseconds >= _timeLimitMs) {
+    if ((++_nodes & 1023) == 0 &&
+        _canStop &&
+        _clock.elapsedMilliseconds >= _timeLimitMs) {
       _stopped = true;
     }
     if (_stopped) return 0;

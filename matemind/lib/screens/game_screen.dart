@@ -7,7 +7,9 @@ import '../board/chess_board.dart';
 import '../engine/engine.dart';
 import '../game/bots.dart';
 import '../game/chess_game.dart';
+import '../settings/settings.dart';
 import '../theme/app_theme.dart';
+import 'settings_screen.dart';
 import 'widgets/move_list.dart';
 import 'widgets/player_bar.dart';
 
@@ -75,17 +77,24 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _maybeBotMove() async {
     final bot = _bot;
-    if (!mounted || bot == null || _thinking || _game.isOver || _game.turn != _botSide) return;
+    if (!mounted ||
+        bot == null ||
+        _thinking ||
+        _game.isOver ||
+        _game.turn != _botSide)
+      return;
     final generation = ++_generation;
     setState(() => _thinking = true);
 
     final watch = Stopwatch()..start();
-    final reply = await thinkInBackground(EngineRequest(
-      startFen: _game.startFen,
-      moves: _game.uciMoves,
-      strength: bot.strength,
-      seed: _random.nextInt(1 << 30),
-    ));
+    final reply = await thinkInBackground(
+      EngineRequest(
+        startFen: _game.startFen,
+        moves: _game.uciMoves,
+        strength: bot.strength,
+        seed: _random.nextInt(1 << 30),
+      ),
+    );
     // A short pause feels like a person thinking, even for instant bots.
     final pause = 500 + _random.nextInt(400) - watch.elapsedMilliseconds;
     if (pause > 0) await Future<void>.delayed(Duration(milliseconds: pause));
@@ -123,18 +132,23 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   bool get _canHint =>
-      !_game.isOver && !_thinking && !_hintLoading && (!_vsBot || _game.turn == widget.humanSide);
+      !_game.isOver &&
+      !_thinking &&
+      !_hintLoading &&
+      (!_vsBot || _game.turn == widget.humanSide);
 
   Future<void> _showHint() async {
     if (!_canHint) return;
     setState(() => _hintLoading = true);
     final movesBefore = _game.moves.length;
-    final reply = await thinkInBackground(EngineRequest(
-      startFen: _game.startFen,
-      moves: _game.uciMoves,
-      strength: const EngineStrength(maxDepth: 64, timeMs: 1000),
-      seed: 0,
-    ));
+    final reply = await thinkInBackground(
+      EngineRequest(
+        startFen: _game.startFen,
+        moves: _game.uciMoves,
+        strength: const EngineStrength(maxDepth: 64, timeMs: 1000),
+        seed: 0,
+      ),
+    );
     if (!mounted) return;
     setState(() {
       _hintLoading = false;
@@ -178,9 +192,16 @@ class _GameScreenState extends State<GameScreen> {
     final bot = _bot;
     final side = bot == null ? _game.turn : widget.humanSide;
     final ok = bot == null
-        ? await _confirm('${side.label} resigns?', '${side.opponent.label} will win the game.',
-            'Resign')
-        : await _confirm('Resign this game?', '${bot.name} will win the game.', 'Resign');
+        ? await _confirm(
+            '${side.label} resigns?',
+            '${side.opponent.label} will win the game.',
+            'Resign',
+          )
+        : await _confirm(
+            'Resign this game?',
+            '${bot.name} will win the game.',
+            'Resign',
+          );
     if (ok) {
       _cancelThinking();
       _game.resign(side);
@@ -190,18 +211,26 @@ class _GameScreenState extends State<GameScreen> {
   Future<void> _offerDraw() async {
     final bot = _bot;
     if (bot == null) {
-      if (await _confirm('Agree to a draw?', 'Both players agree to end the game as a draw.',
-          'Draw')) {
+      if (await _confirm(
+        'Agree to a draw?',
+        'Both players agree to end the game as a draw.',
+        'Draw',
+      )) {
         _game.agreeDraw();
       }
       return;
     }
-    if (!await _confirm('Offer a draw?', 'Ask ${bot.name} to end the game as a draw.', 'Offer')) {
+    if (!await _confirm(
+      'Offer a draw?',
+      'Ask ${bot.name} to end the game as a draw.',
+      'Offer',
+    )) {
       return;
     }
     // The bot accepts when it is losing, or when a long game is dead level.
     final score = _lastBotReply?.score ?? 0;
-    final accepts = score <= -150 || (score.abs() <= 30 && _game.moves.length >= 60);
+    final accepts =
+        score <= -150 || (score.abs() <= 30 && _game.moves.length >= 60);
     if (accepts) {
       _cancelThinking();
       _game.agreeDraw();
@@ -212,7 +241,11 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _newGame() async {
     if (_inProgress &&
-        !await _confirm('Start a new game?', 'The current game will be lost.', 'New game')) {
+        !await _confirm(
+          'Start a new game?',
+          'The current game will be lost.',
+          'New game',
+        )) {
       return;
     }
     _cancelThinking();
@@ -235,8 +268,8 @@ class _GameScreenState extends State<GameScreen> {
           outcome.isDraw
               ? Icons.handshake_rounded
               : (_vsBot && !won)
-                  ? Icons.sentiment_neutral_rounded
-                  : Icons.emoji_events_rounded,
+              ? Icons.sentiment_neutral_rounded
+              : Icons.emoji_events_rounded,
           color: AppColors.gold,
           size: 48,
         ),
@@ -277,7 +310,11 @@ class _GameScreenState extends State<GameScreen> {
         thinking: _thinking,
       );
     }
-    return PlayerBar(game: _game, side: side, name: _vsBot ? 'You' : side.label);
+    return PlayerBar(
+      game: _game,
+      side: side,
+      name: _vsBot ? 'You' : side.label,
+    );
   }
 
   @override
@@ -289,7 +326,11 @@ class _GameScreenState extends State<GameScreen> {
         if (didPop) return;
         final navigator = Navigator.of(context);
         if (!_inProgress ||
-            await _confirm('Leave the game?', 'The current game will be lost.', 'Leave')) {
+            await _confirm(
+              'Leave the game?',
+              'The current game will be lost.',
+              'Leave',
+            )) {
           navigator.pop();
         }
       },
@@ -297,6 +338,13 @@ class _GameScreenState extends State<GameScreen> {
         appBar: AppBar(
           title: Text(bot == null ? 'Pass & Play' : 'vs ${bot.name}'),
           actions: [
+            IconButton(
+              tooltip: 'Settings',
+              icon: const Icon(Icons.tune_rounded),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+            ),
             IconButton(
               tooltip: 'Flip board',
               icon: const Icon(Icons.swap_vert_rounded),
@@ -308,7 +356,14 @@ class _GameScreenState extends State<GameScreen> {
           child: ListenableBuilder(
             listenable: _game,
             builder: (context, _) {
-              final top = _flipped ? Side.white : Side.black;
+              // In Pass & Play the board can turn so the player to move is at
+              // the bottom; the flip button still swaps it the other way.
+              final autoFlip =
+                  !_vsBot &&
+                  SettingsScope.of(context).autoFlip &&
+                  _game.turn == Side.black;
+              final flipped = _flipped != autoFlip;
+              final top = flipped ? Side.white : Side.black;
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Column(
@@ -319,12 +374,16 @@ class _GameScreenState extends State<GameScreen> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         boxShadow: const [
-                          BoxShadow(color: Colors.black54, blurRadius: 24, offset: Offset(0, 8)),
+                          BoxShadow(
+                            color: Colors.black54,
+                            blurRadius: 24,
+                            offset: Offset(0, 8),
+                          ),
                         ],
                       ),
                       child: ChessBoard(
                         game: _game,
-                        flipped: _flipped,
+                        flipped: flipped,
                         playableSide: _vsBot ? widget.humanSide : null,
                         hint: _hint,
                       ),
@@ -387,7 +446,11 @@ class _Actions extends StatelessWidget {
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton({required this.icon, required this.label, required this.onTap});
+  const _ActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
@@ -395,7 +458,9 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = onTap == null ? AppColors.textMuted.withValues(alpha: 0.4) : AppColors.text;
+    final color = onTap == null
+        ? AppColors.textMuted.withValues(alpha: 0.4)
+        : AppColors.text;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),

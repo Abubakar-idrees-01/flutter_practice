@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../board/piece_view.dart';
 import '../../game/chess_game.dart';
+import '../../settings/settings.dart';
 import '../../theme/app_theme.dart';
 
 /// Name, turn indicator and captured pieces for one side.
@@ -31,6 +32,7 @@ class PlayerBar extends StatelessWidget {
     final inCheck = toMove && game.inCheck;
     final captured = game.capturedBy(side);
     final lead = game.materialLead(side);
+    final settings = SettingsScope.of(context);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
@@ -42,8 +44,8 @@ class PlayerBar extends StatelessWidget {
           color: inCheck
               ? AppColors.danger
               : toMove
-                  ? AppColors.gold.withValues(alpha: 0.7)
-                  : AppColors.outline,
+              ? AppColors.gold.withValues(alpha: 0.7)
+              : AppColors.outline,
           width: toMove ? 1.5 : 1,
         ),
       ),
@@ -54,10 +56,12 @@ class PlayerBar extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: side == Side.white ? AppColors.boardLight : const Color(0xFF3A3F47),
+                  color: side == Side.white
+                      ? settings.boardTheme.light
+                      : const Color(0xFF3A3F47),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: pieceView(PieceKind.king, side, 40),
+                child: pieceView(PieceKind.king, side, 40, settings.pieceStyle),
               ),
           const SizedBox(width: 12),
           Expanded(
@@ -80,7 +84,12 @@ class PlayerBar extends StatelessWidget {
                       for (final kind in captured)
                         Align(
                           widthFactor: 0.62, // overlap like a small stack
-                          child: pieceView(kind, side.opponent, 18),
+                          child: pieceView(
+                            kind,
+                            side.opponent,
+                            18,
+                            settings.pieceStyle,
+                          ),
                         ),
                       if (lead > 0) ...[
                         const SizedBox(width: 6),
@@ -127,7 +136,11 @@ class _Badge extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color),
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
       ),
     );
   }
@@ -150,12 +163,19 @@ class _ThinkingBadge extends StatelessWidget {
           SizedBox(
             width: 12,
             height: 12,
-            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.gold,
+            ),
           ),
           SizedBox(width: 6),
           Text(
             'Thinking…',
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.gold),
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.gold,
+            ),
           ),
         ],
       ),

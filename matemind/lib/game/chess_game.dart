@@ -99,8 +99,8 @@ class ChessGame extends ChangeNotifier {
   /// Starts from the normal opening position, or from [fen] if given
   /// (used by tests now and by puzzles later).
   ChessGame({String? fen})
-      : startFen = fen ?? ch.Chess.DEFAULT_POSITION,
-        _chess = fen == null ? ch.Chess() : ch.Chess.fromFEN(fen);
+    : startFen = fen ?? ch.Chess.DEFAULT_POSITION,
+      _chess = fen == null ? ch.Chess() : ch.Chess.fromFEN(fen);
 
   /// The position the game started from.
   final String startFen;
@@ -164,16 +164,20 @@ class ChessGame extends ChangeNotifier {
 
     final san = _chess.move_to_san(chosen);
     _chess.move(chosen);
-    _moves.add(PlayedMove(
-      from: from,
-      to: to,
-      san: san,
-      side: _sideOf(chosen.color),
-      captured:
-          chosen.captured == null ? null : PieceKind.fromLetter(chosen.captured!.name),
-      promotion:
-          chosen.promotion == null ? null : PieceKind.fromLetter(chosen.promotion!.name),
-    ));
+    _moves.add(
+      PlayedMove(
+        from: from,
+        to: to,
+        san: san,
+        side: _sideOf(chosen.color),
+        captured: chosen.captured == null
+            ? null
+            : PieceKind.fromLetter(chosen.captured!.name),
+        promotion: chosen.promotion == null
+            ? null
+            : PieceKind.fromLetter(chosen.promotion!.name),
+      ),
+    );
     _outcome = _positionOutcome();
     notifyListeners();
     return true;
@@ -181,10 +185,10 @@ class ChessGame extends ChangeNotifier {
 
   /// Plays a move in engine form ("e2e4", "e7e8q").
   bool playUci(String uci) => move(
-        uci.substring(0, 2),
-        uci.substring(2, 4),
-        promotion: uci.length > 4 ? PieceKind.fromLetter(uci[4]) : null,
-      );
+    uci.substring(0, 2),
+    uci.substring(2, 4),
+    promotion: uci.length > 4 ? PieceKind.fromLetter(uci[4]) : null,
+  );
 
   /// Takes back the last half-move. Not allowed after a resignation or
   /// an agreed draw, because those are decisions, not positions.

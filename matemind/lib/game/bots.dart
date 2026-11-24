@@ -35,7 +35,12 @@ const bots = [
     rating: 400,
     tagline: 'Just learned how the pieces move.',
     colors: [Color(0xFF8FD3A8), Color(0xFF3E9C6B)],
-    strength: EngineStrength(maxDepth: 1, timeMs: 0, marginCp: 250, blunderChance: 0.25),
+    strength: EngineStrength(
+      maxDepth: 1,
+      timeMs: 0,
+      marginCp: 250,
+      blunderChance: 0.25,
+    ),
   ),
   Bot(
     name: 'Rosa',
@@ -43,7 +48,12 @@ const bots = [
     rating: 800,
     tagline: 'Plays for fun and sometimes misses things.',
     colors: [Color(0xFFF7A8B8), Color(0xFFC2577A)],
-    strength: EngineStrength(maxDepth: 2, timeMs: 0, marginCp: 120, blunderChance: 0.1),
+    strength: EngineStrength(
+      maxDepth: 2,
+      timeMs: 0,
+      marginCp: 120,
+      blunderChance: 0.1,
+    ),
   ),
   Bot(
     name: 'Atlas',
@@ -51,7 +61,12 @@ const bots = [
     rating: 1200,
     tagline: 'A solid club player. Punishes big mistakes.',
     colors: [Color(0xFF8EC5FF), Color(0xFF3F6FD1)],
-    strength: EngineStrength(maxDepth: 3, timeMs: 0, marginCp: 60, blunderChance: 0.04),
+    strength: EngineStrength(
+      maxDepth: 3,
+      timeMs: 0,
+      marginCp: 60,
+      blunderChance: 0.04,
+    ),
   ),
   Bot(
     name: 'Viktor',

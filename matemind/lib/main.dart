@@ -2,24 +2,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'screens/home_screen.dart';
+import 'settings/settings.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(const MateMindApp());
+  final settings = await AppSettings.load();
+  runApp(MateMindApp(settings: settings));
 }
 
-class MateMindApp extends StatelessWidget {
-  const MateMindApp({super.key});
+class MateMindApp extends StatefulWidget {
+  /// [settings] are the saved settings; tests leave it out to get defaults.
+  const MateMindApp({super.key, this.settings});
+
+  final AppSettings? settings;
+
+  @override
+  State<MateMindApp> createState() => _MateMindAppState();
+}
+
+class _MateMindAppState extends State<MateMindApp> {
+  late final AppSettings _settings = widget.settings ?? AppSettings();
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'MateMind',
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      home: const HomeScreen(),
+    return SettingsScope(
+      settings: _settings,
+      child: MaterialApp(
+        title: 'MateMind',
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(),
+        home: const HomeScreen(),
+      ),
     );
   }
 }

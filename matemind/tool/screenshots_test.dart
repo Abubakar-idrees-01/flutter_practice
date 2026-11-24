@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:matemind/board/chess_board.dart';
 import 'package:matemind/game/chess_game.dart';
 import 'package:matemind/main.dart';
+import 'package:matemind/settings/settings.dart';
 import 'package:matemind/theme/app_theme.dart';
 
 /// Flutter's own copy of Roboto and Material Icons, found by walking up from
@@ -52,11 +53,11 @@ Future<void> shot(WidgetTester tester, String name) async {
 
 final _rootKey = GlobalKey();
 
-Future<void> pumpApp(WidgetTester tester) async {
+Future<void> pumpApp(WidgetTester tester, {AppSettings? settings}) async {
   tester.view.physicalSize = const Size(412, 915); // a typical Android phone
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(RepaintBoundary(key: _rootKey, child: const MateMindApp()));
+  await tester.pumpWidget(RepaintBoundary(key: _rootKey, child: MateMindApp(settings: settings)));
 }
 
 void main() {
@@ -65,6 +66,26 @@ void main() {
   testWidgets('home', (tester) async {
     await pumpApp(tester);
     await shot(tester, 'home');
+  });
+
+  testWidgets('settings', (tester) async {
+    final settings = AppSettings();
+    await pumpApp(tester, settings: settings);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'settings');
+    settings
+      ..boardTheme = BoardTheme.midnight
+      ..pieceStyle = PieceStyle.gold;
+    await shot(tester, 'settings_midnight_gold');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pass & Play'));
+    await tester.pumpAndSettle();
+    for (final m in ['e2e4', 'e7e5', 'g1f3', 'b8c6']) {
+      await moveOnBoard(tester, m);
+    }
+    await shot(tester, 'pass_and_play_midnight_gold');
   });
 
   testWidgets('pass and play', (tester) async {

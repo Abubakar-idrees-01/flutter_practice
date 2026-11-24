@@ -69,21 +69,31 @@ class _MoveListState extends State<MoveList> {
                         padding: const EdgeInsets.only(left: 8, right: 2),
                         child: Text(
                           '${i ~/ 2 + 1}.',
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+                          style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 2),
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
-                        color: isLatest ? AppColors.gold.withValues(alpha: 0.18) : null,
+                        color: isLatest
+                            ? AppColors.gold.withValues(alpha: 0.18)
+                            : null,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         moves[i].san,
                         style: TextStyle(
                           fontSize: 15,
-                          fontWeight: isLatest ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isLatest
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isLatest ? AppColors.goldSoft : AppColors.text,
                         ),
                       ),

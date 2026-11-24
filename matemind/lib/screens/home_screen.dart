@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'bot_select_screen.dart';
 import 'game_screen.dart';
+import 'settings_screen.dart';
 
 /// The start screen: logo and the four ways to play.
 class HomeScreen extends StatelessWidget {
@@ -28,17 +29,30 @@ class HomeScreen extends StatelessWidget {
         ),
         child: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip: 'Settings',
+                  icon: const Icon(
+                    Icons.settings_rounded,
+                    color: AppColors.textMuted,
+                  ),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                  ),
+                ),
+              ),
               const _Logo(),
               const SizedBox(height: 36),
               _ModeCard(
                 icon: Icons.people_alt_rounded,
                 title: 'Pass & Play',
                 subtitle: 'Two players, one phone',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const GameScreen()),
-                ),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const GameScreen())),
               ),
               _ModeCard(
                 icon: Icons.smart_toy_rounded,
@@ -85,7 +99,10 @@ class _Logo extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: AppColors.surfaceHigh,
-            border: Border.all(color: AppColors.gold.withValues(alpha: 0.5), width: 2),
+            border: Border.all(
+              color: AppColors.gold.withValues(alpha: 0.5),
+              width: 2,
+            ),
             boxShadow: [
               BoxShadow(
                 color: AppColors.gold.withValues(alpha: 0.25),
@@ -112,7 +129,11 @@ class _Logo extends StatelessWidget {
         const SizedBox(height: 4),
         const Text(
           'Play. Learn. Master.',
-          style: TextStyle(fontSize: 15, color: AppColors.textMuted, letterSpacing: 1.2),
+          style: TextStyle(
+            fontSize: 15,
+            color: AppColors.textMuted,
+            letterSpacing: 1.2,
+          ),
         ),
       ],
     );
@@ -181,25 +202,37 @@ class _ModeCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         subtitle,
-                        style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted),
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          color: AppColors.textMuted,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 if (soon)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceHigh,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Text(
                       'Soon',
-                      style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                      ),
                     ),
                   )
                 else
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textMuted,
+                  ),
               ],
             ),
           ),

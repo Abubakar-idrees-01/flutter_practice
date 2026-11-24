@@ -28,7 +28,9 @@ class _BotSelectScreenState extends State<BotSelectScreen> {
       _ColourChoice.random => Random().nextBool() ? Side.white : Side.black,
     };
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => GameScreen(bot: _bot, humanSide: side)),
+      MaterialPageRoute(
+        builder: (_) => GameScreen(bot: _bot, humanSide: side),
+      ),
     );
   }
 
@@ -65,12 +67,22 @@ class _BotSelectScreenState extends State<BotSelectScreen> {
                   SegmentedButton<_ColourChoice>(
                     showSelectedIcon: false,
                     segments: const [
-                      ButtonSegment(value: _ColourChoice.white, label: Text('White')),
-                      ButtonSegment(value: _ColourChoice.random, label: Text('Random')),
-                      ButtonSegment(value: _ColourChoice.black, label: Text('Black')),
+                      ButtonSegment(
+                        value: _ColourChoice.white,
+                        label: Text('White'),
+                      ),
+                      ButtonSegment(
+                        value: _ColourChoice.random,
+                        label: Text('Random'),
+                      ),
+                      ButtonSegment(
+                        value: _ColourChoice.black,
+                        label: Text('Black'),
+                      ),
                     ],
                     selected: {_colour},
-                    onSelectionChanged: (s) => setState(() => _colour = s.first),
+                    onSelectionChanged: (s) =>
+                        setState(() => _colour = s.first),
                   ),
                   const SizedBox(height: 16),
                   FilledButton(
@@ -88,7 +100,11 @@ class _BotSelectScreenState extends State<BotSelectScreen> {
 }
 
 class _BotCard extends StatelessWidget {
-  const _BotCard({required this.bot, required this.selected, required this.onTap});
+  const _BotCard({
+    required this.bot,
+    required this.selected,
+    required this.onTap,
+  });
 
   final Bot bot;
   final bool selected;
@@ -150,12 +166,16 @@ class _BotCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         bot.tagline,
-                        style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted),
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          color: AppColors.textMuted,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                if (selected) const Icon(Icons.check_circle_rounded, color: AppColors.gold),
+                if (selected)
+                  const Icon(Icons.check_circle_rounded, color: AppColors.gold),
               ],
             ),
           ),

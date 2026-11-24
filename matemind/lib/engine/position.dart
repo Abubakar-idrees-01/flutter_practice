@@ -19,7 +19,10 @@ int typeOf(int piece) => piece & 7;
 int colourOf(int piece) => piece >> 3;
 
 // Move flags.
-const int flagCapture = 1, flagEnPassant = 2, flagCastle = 4, flagDoublePush = 8;
+const int flagCapture = 1,
+    flagEnPassant = 2,
+    flagCastle = 4,
+    flagDoublePush = 8;
 
 // A move is one int: from | to << 7 | promotion type << 14 | flags << 17.
 int encodeMove(int from, int to, {int promotion = 0, int flags = 0}) =>
@@ -56,7 +59,9 @@ final List<int> _castleKeep = () {
 // en-passant square. A position's hash is the XOR of the keys that apply.
 final _random = Random(20261124);
 int _key() =>
-    (_random.nextInt(1 << 30) << 34) ^ (_random.nextInt(1 << 30) << 17) ^ _random.nextInt(1 << 30);
+    (_random.nextInt(1 << 30) << 34) ^
+    (_random.nextInt(1 << 30) << 17) ^
+    _random.nextInt(1 << 30);
 final List<int> _pieceKeys = List.generate(16 * 128, (_) => _key());
 final int _sideKey = _key();
 final List<int> _castleKeys = List.generate(16, (_) => _key());
@@ -80,7 +85,8 @@ class Position {
     _load(fen);
   }
 
-  static const startFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  static const startFen =
+      'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
   final List<int> board = List<int>.filled(128, 0);
   int side = white;
@@ -118,11 +124,14 @@ class Position {
     }
     side = parts.length > 1 && parts[1] == 'b' ? black : white;
     final rights = parts.length > 2 ? parts[2] : '-';
-    castling = (rights.contains('K') ? castleWK : 0) |
+    castling =
+        (rights.contains('K') ? castleWK : 0) |
         (rights.contains('Q') ? castleWQ : 0) |
         (rights.contains('k') ? castleBK : 0) |
         (rights.contains('q') ? castleBQ : 0);
-    epSquare = parts.length > 3 && parts[3] != '-' ? squareFromName(parts[3]) : -1;
+    epSquare = parts.length > 3 && parts[3] != '-'
+        ? squareFromName(parts[3])
+        : -1;
     halfmoveClock = parts.length > 4 ? int.tryParse(parts[4]) ?? 0 : 0;
     hash = _computeHash();
     history.add(hash);
@@ -131,7 +140,8 @@ class Position {
   int _computeHash() {
     var h = 0;
     for (var sq = 0; sq < 128; sq++) {
-      if ((sq & 0x88) == 0 && board[sq] != 0) h ^= _pieceKeys[board[sq] * 128 + sq];
+      if ((sq & 0x88) == 0 && board[sq] != 0)
+        h ^= _pieceKeys[board[sq] * 128 + sq];
     }
     if (side == black) h ^= _sideKey;
     h ^= _castleKeys[castling];
@@ -213,13 +223,14 @@ class Position {
             moves.add(encodeMove(from, to, flags: flagCapture));
           }
         }
-        if (type == king && !capturesOnly) _castlingMoves(moves, from, us, them);
+        if (type == king && !capturesOnly)
+          _castlingMoves(moves, from, us, them);
       } else {
         final steps = type == bishop
             ? bishopSteps
             : type == rook
-                ? rookSteps
-                : kingSteps; // queen moves like a king, but slides
+            ? rookSteps
+            : kingSteps; // queen moves like a king, but slides
         for (final d in steps) {
           var to = from + d;
           while ((to & 0x88) == 0) {
@@ -227,7 +238,8 @@ class Position {
             if (target == 0) {
               if (!capturesOnly) moves.add(encodeMove(from, to));
             } else {
-              if (colourOf(target) == them) moves.add(encodeMove(from, to, flags: flagCapture));
+              if (colourOf(target) == them)
+                moves.add(encodeMove(from, to, flags: flagCapture));
               break;
             }
             to += d;
@@ -237,7 +249,13 @@ class Position {
     }
   }
 
-  void _pawnMoves(List<int> moves, int from, int us, int them, bool capturesOnly) {
+  void _pawnMoves(
+    List<int> moves,
+    int from,
+    int us,
+    int them,
+    bool capturesOnly,
+  ) {
     final forward = us == white ? -16 : 16;
     final startRow = us == white ? 6 : 1;
     final lastRow = us == white ? 0 : 7;
@@ -279,7 +297,8 @@ class Position {
   void _castlingMoves(List<int> moves, int from, int us, int them) {
     final kingSide = us == white ? castleWK : castleBK;
     final queenSide = us == white ? castleWQ : castleBQ;
-    if ((castling & (kingSide | queenSide)) == 0 || isAttacked(from, them)) return;
+    if ((castling & (kingSide | queenSide)) == 0 || isAttacked(from, them))
+      return;
     if ((castling & kingSide) != 0 &&
         board[from + 1] == 0 &&
         board[from + 2] == 0 &&
@@ -367,7 +386,9 @@ class Position {
     epSquare = (flags & flagDoublePush) != 0 ? (from + to) >> 1 : -1;
     if (epSquare >= 0) hash ^= _epKeys[epSquare];
 
-    halfmoveClock = (typeOf(piece) == pawn || captured != 0) ? 0 : halfmoveClock + 1;
+    halfmoveClock = (typeOf(piece) == pawn || captured != 0)
+        ? 0
+        : halfmoveClock + 1;
     side ^= 1;
     hash ^= _sideKey;
     history[history.length - 1] = hash;

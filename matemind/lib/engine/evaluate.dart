@@ -102,10 +102,22 @@ const _kingEndTable = [
 ];
 
 const _middleTables = [
-  <int>[], _pawnTable, _knightTable, _bishopTable, _rookTable, _queenTable, _kingTable,
+  <int>[],
+  _pawnTable,
+  _knightTable,
+  _bishopTable,
+  _rookTable,
+  _queenTable,
+  _kingTable,
 ];
 const _endTables = [
-  <int>[], _pawnEndTable, _knightTable, _bishopTable, _rookTable, _queenTable, _kingEndTable,
+  <int>[],
+  _pawnEndTable,
+  _knightTable,
+  _bishopTable,
+  _rookTable,
+  _queenTable,
+  _kingEndTable,
 ];
 
 // How much each piece counts towards "middlegame-ness" (24 = all pieces).
@@ -166,10 +178,13 @@ int evaluate(Position p) {
   final lead = materialW - materialB;
   if (phase <= 8 && lead.abs() >= 400) {
     final winner = lead > 0 ? white : black;
-    final loserKing = p.kingSquare[winner ^ 1], winnerKing = p.kingSquare[winner];
+    final loserKing = p.kingSquare[winner ^ 1],
+        winnerKing = p.kingSquare[winner];
     final file = loserKing & 7, row = loserKing >> 4;
-    final fromCentre = (file < 4 ? 3 - file : file - 4) + (row < 4 ? 3 - row : row - 4);
-    final kingsApart = ((loserKing & 7) - (winnerKing & 7)).abs() +
+    final fromCentre =
+        (file < 4 ? 3 - file : file - 4) + (row < 4 ? 3 - row : row - 4);
+    final kingsApart =
+        ((loserKing & 7) - (winnerKing & 7)).abs() +
         ((loserKing >> 4) - (winnerKing >> 4)).abs();
     final bonus = 10 * fromCentre + 4 * (14 - kingsApart);
     score += winner == white ? bonus : -bonus;

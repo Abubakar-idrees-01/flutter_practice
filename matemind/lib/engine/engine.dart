@@ -61,7 +61,11 @@ class EngineRequest {
 
 @immutable
 class EngineReply {
-  const EngineReply({required this.move, required this.score, required this.depth});
+  const EngineReply({
+    required this.move,
+    required this.score,
+    required this.depth,
+  });
 
   /// UCI move, e.g. "g1f3" or "e7e8q".
   final String move;
@@ -90,7 +94,8 @@ EngineReply? think(EngineRequest request) {
   final random = Random(request.seed);
   final searcher = Searcher(pos);
 
-  if (strength.blunderChance > 0 && random.nextDouble() < strength.blunderChance) {
+  if (strength.blunderChance > 0 &&
+      random.nextDouble() < strength.blunderChance) {
     final m = legal[random.nextInt(legal.length)];
     return EngineReply(move: moveToUci(m), score: 0, depth: 0);
   }
@@ -105,13 +110,16 @@ EngineReply? think(EngineRequest request) {
     // when the best move doesn't.
     final candidates = [
       for (final (m, s) in scored)
-        if (s >= best - margin && (isMateScore(s) == isMateScore(best) || s >= best))
+        if (s >= best - margin &&
+            (isMateScore(s) == isMateScore(best) || s >= best))
           (m, s),
     ];
     // Better moves are much more likely: every (margin / 4) centipawns
     // worse makes a move about 2.7× less likely to be chosen.
     final temperature = margin / 4;
-    final weights = [for (final (_, s) in candidates) exp(-(best - s) / temperature)];
+    final weights = [
+      for (final (_, s) in candidates) exp(-(best - s) / temperature),
+    ];
     var pick = random.nextDouble() * weights.reduce((a, b) => a + b);
     for (var i = 0; i < candidates.length; i++) {
       pick -= weights[i];
@@ -122,6 +130,13 @@ EngineReply? think(EngineRequest request) {
     }
   }
 
-  final result = searcher.search(maxDepth: strength.maxDepth, timeMs: strength.timeMs);
-  return EngineReply(move: moveToUci(result.move), score: result.score, depth: result.depth);
+  final result = searcher.search(
+    maxDepth: strength.maxDepth,
+    timeMs: strength.timeMs,
+  );
+  return EngineReply(
+    move: moveToUci(result.move),
+    score: result.score,
+    depth: result.depth,
+  );
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../game/chess_game.dart';
+import '../settings/settings.dart';
 import '../theme/app_theme.dart';
 import 'piece_view.dart';
 import 'promotion_picker.dart';
@@ -43,7 +44,8 @@ class ChessBoard extends StatefulWidget {
   State<ChessBoard> createState() => _ChessBoardState();
 }
 
-class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateMixin {
+class _ChessBoardState extends State<ChessBoard>
+    with SingleTickerProviderStateMixin {
   String? _selected;
   String? _dragFrom;
   Offset? _dragPosition;
@@ -64,11 +66,18 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
   String? _droppedOn; // a dragged piece is already where it belongs
 
   ChessGame get _game => widget.game;
+  late AppSettings _settings;
 
   @override
   void initState() {
     super.initState();
     _game.addListener(_onGameChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _settings = SettingsScope.of(context);
   }
 
   @override
@@ -90,8 +99,8 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
   }
 
   Map<String, BoardPiece> _takeSnapshot() => {
-        for (final square in _allSquares) square: ?_game.pieceAt(square),
-      };
+    for (final square in _allSquares) square: ?_game.pieceAt(square),
+  };
 
   void _onGameChanged() {
     final next = _takeSnapshot();
@@ -103,7 +112,9 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
       slides.remove(dropped);
       fades.remove(dropped);
     }
-    if (!widget.animate || (slides.isEmpty && fades.isEmpty)) {
+    if (!widget.animate ||
+        !_settings.animations ||
+        (slides.isEmpty && fades.isEmpty)) {
       _slideFrom = const {};
       _fading = const {};
       _slide.value = 1;
@@ -113,7 +124,6 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
     _fading = fades;
     _slide.forward(from: 0);
   }
-
 
   bool _canMove(String square) {
     final piece = _game.pieceAt(square);
@@ -139,13 +149,14 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
   }
 
   Future<void> _tryMove(String from, String to) async {
+    final settings = _settings;
     PieceKind? promotion;
-    if (_game.isPromotion(from, to)) {
+    if (_game.isPromotion(from, to) && !settings.autoQueen) {
       promotion = await showPromotionPicker(context, _game.turn);
       if (promotion == null || !mounted) return;
     }
     if (_game.move(from, to, promotion: promotion)) {
-      HapticFeedback.lightImpact();
+      if (settings.haptics) HapticFeedback.lightImpact();
       setState(() => _selected = null);
       widget.onMoved?.call();
     }
@@ -186,8 +197,12 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
       _dragFrom = null;
       _dragPosition = null;
     });
-    if (from != null && target != null && _game.legalTargets(from).contains(target)) {
-      if (!_game.isPromotion(from, target)) _droppedOn = target;
+    if (from != null &&
+        target != null &&
+        _game.legalTargets(from).contains(target)) {
+      if (!_game.isPromotion(from, target) || _settings.autoQueen) {
+        _droppedOn = target;
+      }
       _tryMove(from, target);
     }
   }
@@ -212,7 +227,9 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
     // Drop a selection the game no longer allows (e.g. after an undo).
     if (_selected != null && !_canMove(_selected!)) _selected = null;
     final selected = _selected;
-    final targets = selected == null ? const <String>{} : _game.legalTargets(selected);
+    final targets = selected == null || !_settings.showLegalMoves
+        ? const <String>{}
+        : _game.legalTargets(selected);
     final hover = _dragPosition == null ? null : _squareAt(_dragPosition!);
     final size = _squareSize;
 
@@ -229,6 +246,8 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
             Positioned.fill(
               child: CustomPaint(
                 painter: _BoardPainter(
+                  theme: _settings.boardTheme,
+                  showCoordinates: _settings.showCoordinates,
                   flipped: widget.flipped,
                   lastMove: _game.lastMove,
                   selected: selected,
@@ -258,7 +277,14 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
                   top: _dragPosition!.dy - size * 0.95,
                   width: size * 1.2,
                   height: size * 1.2,
-                  child: IgnorePointer(child: pieceView(piece.kind, piece.side, size * 1.2)),
+                  child: IgnorePointer(
+                    child: pieceView(
+                      piece.kind,
+                      piece.side,
+                      size * 1.2,
+                      _settings.pieceStyle,
+                    ),
+                  ),
                 ),
             if (widget.hint case (final from, final to))
               Positioned.fill(
@@ -287,16 +313,23 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
     if (animating) {
       _fading.forEach((square, piece) {
         final at = _topLeftOf(square);
-        still.add(Positioned(
-          left: at.dx,
-          top: at.dy,
-          width: size,
-          height: size,
-          child: Opacity(
-            opacity: 1 - t,
-            child: pieceView(piece.kind, piece.side, size),
+        still.add(
+          Positioned(
+            left: at.dx,
+            top: at.dy,
+            width: size,
+            height: size,
+            child: Opacity(
+              opacity: 1 - t,
+              child: pieceView(
+                piece.kind,
+                piece.side,
+                size,
+                _settings.pieceStyle,
+              ),
+            ),
           ),
-        ));
+        );
       });
     }
 
@@ -308,13 +341,15 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
       final at = origin == null
           ? _topLeftOf(square)
           : Offset.lerp(_topLeftOf(origin), _topLeftOf(square), t)!;
-      (origin == null ? still : moving).add(Positioned(
-        left: at.dx,
-        top: at.dy,
-        width: size,
-        height: size,
-        child: pieceView(piece.kind, piece.side, size),
-      ));
+      (origin == null ? still : moving).add(
+        Positioned(
+          left: at.dx,
+          top: at.dy,
+          width: size,
+          height: size,
+          child: pieceView(piece.kind, piece.side, size, _settings.pieceStyle),
+        ),
+      );
     }
     // Moving pieces are drawn last so they pass over the others.
     return Stack(children: [...still, ...moving]);
@@ -328,6 +363,8 @@ class _ChessBoardState extends State<ChessBoard> with SingleTickerProviderStateM
 
 class _BoardPainter extends CustomPainter {
   _BoardPainter({
+    required this.theme,
+    required this.showCoordinates,
     required this.flipped,
     required this.lastMove,
     required this.selected,
@@ -337,6 +374,8 @@ class _BoardPainter extends CustomPainter {
     required this.hover,
   });
 
+  final BoardTheme theme;
+  final bool showCoordinates;
   final bool flipped;
   final PlayedMove? lastMove;
   final String? selected;
@@ -365,19 +404,30 @@ class _BoardPainter extends CustomPainter {
       for (var col = 0; col < 8; col++) {
         final light = (row + col).isEven;
         final rect = Rect.fromLTWH(col * sq, row * sq, sq, sq);
-        canvas.drawRect(rect, Paint()..color = light ? AppColors.boardLight : AppColors.boardDark);
+        canvas.drawRect(
+          rect,
+          Paint()..color = light ? theme.light : theme.dark,
+        );
 
-        final labelColor = light ? AppColors.boardDark : AppColors.boardLight;
+        if (!showCoordinates) continue;
+        final labelColor = light ? theme.dark : theme.light;
         if (col == 0) {
           final rank = flipped ? row + 1 : 8 - row;
-          _label(canvas, '$rank', rect.topLeft + Offset(sq * 0.06, sq * 0.03), labelColor, sq);
+          _label(
+            canvas,
+            '$rank',
+            rect.topLeft + Offset(sq * 0.06, sq * 0.03),
+            labelColor,
+            sq,
+          );
         }
         if (row == 7) {
           final file = ChessGame.files[flipped ? 7 - col : col];
           final painter = _textPainter(file, labelColor, sq);
           painter.paint(
             canvas,
-            rect.bottomRight - Offset(painter.width + sq * 0.07, painter.height + sq * 0.02),
+            rect.bottomRight -
+                Offset(painter.width + sq * 0.07, painter.height + sq * 0.02),
           );
         }
       }
@@ -450,7 +500,11 @@ class _BoardPainter extends CustomPainter {
 
 /// A thick translucent arrow between two square centres.
 class _ArrowPainter extends CustomPainter {
-  _ArrowPainter({required this.from, required this.to, required this.squareSize});
+  _ArrowPainter({
+    required this.from,
+    required this.to,
+    required this.squareSize,
+  });
 
   final Offset from;
   final Offset to;
@@ -474,9 +528,15 @@ class _ArrowPainter extends CustomPainter {
     final path = Path()
       ..moveTo((start + normal * shaft).dx, (start + normal * shaft).dy)
       ..lineTo((headBase + normal * shaft).dx, (headBase + normal * shaft).dy)
-      ..lineTo((headBase + normal * headWidth).dx, (headBase + normal * headWidth).dy)
+      ..lineTo(
+        (headBase + normal * headWidth).dx,
+        (headBase + normal * headWidth).dy,
+      )
       ..lineTo(to.dx, to.dy)
-      ..lineTo((headBase - normal * headWidth).dx, (headBase - normal * headWidth).dy)
+      ..lineTo(
+        (headBase - normal * headWidth).dx,
+        (headBase - normal * headWidth).dy,
+      )
       ..lineTo((headBase - normal * shaft).dx, (headBase - normal * shaft).dy)
       ..lineTo((start - normal * shaft).dx, (start - normal * shaft).dy)
       ..close();

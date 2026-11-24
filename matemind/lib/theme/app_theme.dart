@@ -26,16 +26,17 @@ abstract final class AppColors {
 const appFont = 'Roboto';
 
 ThemeData buildAppTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.gold,
-    brightness: Brightness.dark,
-  ).copyWith(
-    primary: AppColors.gold,
-    onPrimary: AppColors.ink,
-    surface: AppColors.surface,
-    onSurface: AppColors.text,
-    error: AppColors.danger,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: AppColors.gold,
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: AppColors.gold,
+        onPrimary: AppColors.ink,
+        surface: AppColors.surface,
+        onSurface: AppColors.text,
+        error: AppColors.danger,
+      );
 
   return ThemeData(
     useMaterial3: true,
@@ -56,7 +57,11 @@ ThemeData buildAppTheme() {
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontFamily: appFont, fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(
+          fontFamily: appFont,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
