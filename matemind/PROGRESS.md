@@ -31,9 +31,20 @@ as they land on `main`.
 - [ ] Try vs-bot speed on a real phone (Nova's 2 s budget)
 
 ## Phase 3 — Design polish
-- [ ] Piece slide animations, sounds, haptics
-- [ ] Board and piece themes, settings screen
-- [ ] Chess clocks (1/3/5/10 min)
+- [x] Pieces slide to their squares, captured pieces fade (castling,
+      en passant, promotion and undo animate too)
+- [x] Own sound effects (`tool/make_sounds.py`, no licences needed): move,
+      capture, castle, check, promote, start, win, end, low time
+- [x] Vibration per move type (light / medium / heavy at game end)
+- [x] Settings screen, saved on the phone: 6 board themes, 4 piece colour
+      styles, legal-move dots, coordinates, always-queen, turn board in
+      Pass & Play, sounds, vibration, animations, credits and licences
+- [x] Chess clocks: no clock, 1, 3, 3|2, 5, 10, 15|10. Start after White's
+      first move, increments, low-time warning, time-out (draw if the winner
+      has only a king), pause when the app is hidden or Settings is open,
+      bots think faster when their clock is low
+- [x] Pass & Play setup sheet and clock choice on the bot screen
+- [ ] Check sound timing and volume on a real phone
 
 ## Phase 4 — Train
 - [ ] Coach bubble after each move (Great / Good / Inaccuracy / Mistake /
