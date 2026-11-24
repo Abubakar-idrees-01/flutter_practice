@@ -74,6 +74,7 @@ class PlayedMove {
     required this.san,
     required this.side,
     this.captured,
+    this.promotion,
   });
 
   final String from;
@@ -83,6 +84,10 @@ class PlayedMove {
   final String san;
   final Side side;
   final PieceKind? captured;
+  final PieceKind? promotion;
+
+  /// Long algebraic form for the engine, e.g. "e2e4" or "e7e8q".
+  String get uci => '$from$to${promotion?.letter ?? ''}';
 }
 
 /// A game of chess: the position, the move list and the result.
@@ -94,7 +99,11 @@ class ChessGame extends ChangeNotifier {
   /// Starts from the normal opening position, or from [fen] if given
   /// (used by tests now and by puzzles later).
   ChessGame({String? fen})
-      : _chess = fen == null ? ch.Chess() : ch.Chess.fromFEN(fen);
+      : startFen = fen ?? ch.Chess.DEFAULT_POSITION,
+        _chess = fen == null ? ch.Chess() : ch.Chess.fromFEN(fen);
+
+  /// The position the game started from.
+  final String startFen;
 
   ch.Chess _chess;
   final List<PlayedMove> _moves = [];
@@ -109,6 +118,9 @@ class ChessGame extends ChangeNotifier {
   bool get isOver => _outcome != null;
   bool get inCheck => !isOver && _chess.in_check;
   String get fen => _chess.fen;
+
+  /// Every move so far in engine form.
+  List<String> get uciMoves => [for (final m in _moves) m.uci];
 
   /// The square of the king that is in check, if any.
   String? get checkedKingSquare {
@@ -159,11 +171,20 @@ class ChessGame extends ChangeNotifier {
       side: _sideOf(chosen.color),
       captured:
           chosen.captured == null ? null : PieceKind.fromLetter(chosen.captured!.name),
+      promotion:
+          chosen.promotion == null ? null : PieceKind.fromLetter(chosen.promotion!.name),
     ));
     _outcome = _positionOutcome();
     notifyListeners();
     return true;
   }
+
+  /// Plays a move in engine form ("e2e4", "e7e8q").
+  bool playUci(String uci) => move(
+        uci.substring(0, 2),
+        uci.substring(2, 4),
+        promotion: uci.length > 4 ? PieceKind.fromLetter(uci[4]) : null,
+      );
 
   /// Takes back the last half-move. Not allowed after a resignation or
   /// an agreed draw, because those are decisions, not positions.
@@ -193,7 +214,7 @@ class ChessGame extends ChangeNotifier {
   }
 
   void newGame() {
-    _chess = ch.Chess();
+    _chess = ch.Chess.fromFEN(startFen);
     _moves.clear();
     _outcome = null;
     notifyListeners();

@@ -17,6 +17,7 @@ class EngineStrength {
     required this.timeMs,
     this.marginCp = 0,
     this.blunderChance = 0,
+    this.varietyPlies = 0,
   });
 
   /// How many moves ahead it may look.
@@ -32,6 +33,10 @@ class EngineStrength {
 
   /// Chance of a careless random move.
   final double blunderChance;
+
+  /// For the first this-many plies of a game, pick among near-equal good
+  /// moves so a strong bot doesn't play the same opening every time.
+  final int varietyPlies;
 
   /// Full strength, used for hints and (later) the coach.
   static const full = EngineStrength(maxDepth: 64, timeMs: 1500);
@@ -90,24 +95,29 @@ EngineReply? think(EngineRequest request) {
     return EngineReply(move: moveToUci(m), score: 0, depth: 0);
   }
 
-  if (strength.marginCp > 0) {
-    final scored = searcher.scoreAllMoves(strength.maxDepth);
+  final variety = request.moves.length < strength.varietyPlies;
+  final margin = variety ? 20 : strength.marginCp;
+  if (margin > 0) {
+    final depth = variety ? 4 : strength.maxDepth;
+    final scored = searcher.scoreAllMoves(depth);
     final best = scored.map((e) => e.$2).reduce(max);
     // Never pick a move that throws away a forced mate or walks into one
     // when the best move doesn't.
     final candidates = [
       for (final (m, s) in scored)
-        if (s >= best - strength.marginCp && (isMateScore(s) == isMateScore(best) || s >= best))
+        if (s >= best - margin && (isMateScore(s) == isMateScore(best) || s >= best))
           (m, s),
     ];
-    // Weight: the best move counts most, the edge of the margin least.
-    final weights = [for (final (_, s) in candidates) strength.marginCp - (best - s) + 10];
-    var pick = random.nextInt(weights.reduce((a, b) => a + b));
+    // Better moves are much more likely: every (margin / 4) centipawns
+    // worse makes a move about 2.7× less likely to be chosen.
+    final temperature = margin / 4;
+    final weights = [for (final (_, s) in candidates) exp(-(best - s) / temperature)];
+    var pick = random.nextDouble() * weights.reduce((a, b) => a + b);
     for (var i = 0; i < candidates.length; i++) {
       pick -= weights[i];
-      if (pick < 0) {
+      if (pick <= 0 || i == candidates.length - 1) {
         final (m, s) = candidates[i];
-        return EngineReply(move: moveToUci(m), score: s, depth: strength.maxDepth);
+        return EngineReply(move: moveToUci(m), score: s, depth: depth);
       }
     }
   }

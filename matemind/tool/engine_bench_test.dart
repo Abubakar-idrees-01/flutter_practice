@@ -1,3 +1,4 @@
+// ignore_for_file: avoid_print
 // Prints engine speed and depth on a few positions:
 //   flutter test tool/engine_bench_test.dart
 

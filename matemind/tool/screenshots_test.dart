@@ -82,6 +82,33 @@ void main() {
     await tester.pumpAndSettle();
     await shot(tester, 'pass_and_play_mate');
   });
+
+  testWidgets('vs computer', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Play vs Computer'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'bot_select');
+
+    await tester.tap(find.text('Play Atlas'));
+    await tester.pumpAndSettle();
+    for (final m in ['e2e4', 'g1f3', 'f1c4']) {
+      await moveOnBoard(tester, m);
+      await waitUntil(tester, () => find.text('Thinking…').evaluate().isEmpty);
+    }
+    await tester.tap(find.text('Hint'));
+    await tester.pump();
+    await waitUntil(tester, () => find.text('Hint').evaluate().isNotEmpty);
+    await shot(tester, 'vs_bot_hint');
+  });
+}
+
+/// Pumps until [done], letting real background work (the engine) run.
+Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 60; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 300));
+    if (done()) break;
+  }
 }
 
 Offset squareCentre(WidgetTester tester, String square) {
@@ -97,5 +124,5 @@ Future<void> moveOnBoard(WidgetTester tester, String move) async {
   await tester.tapAt(squareCentre(tester, move.substring(0, 2)));
   await tester.pump();
   await tester.tapAt(squareCentre(tester, move.substring(2, 4)));
-  await tester.pumpAndSettle();
+  await tester.pump(const Duration(milliseconds: 300));
 }

@@ -86,6 +86,15 @@ void main() {
     expect(game.outcome?.reason, EndReason.fiftyMoveRule);
   });
 
+  test('engine notation round-trips, including promotion', () {
+    final game = ChessGame(fen: '4k3/1P6/8/8/8/8/8/4K3 w - - 0 1');
+    expect(game.playUci('b7b8r'), isTrue);
+    expect(game.pieceAt('b8')?.kind, PieceKind.rook);
+    expect(game.uciMoves, ['b7b8r']);
+    game.newGame();
+    expect(game.fen, '4k3/1P6/8/8/8/8/8/4K3 w - - 0 1');
+  });
+
   test('undo, resign, draw and captured material', () {
     final game = ChessGame();
     play(game, ['e2e4', 'd7d5', 'e4d5']);

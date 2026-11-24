@@ -2,7 +2,8 @@ import 'package:chess_vectors_flutter/chess_vectors_flutter.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
-import 'pass_and_play_screen.dart';
+import 'bot_select_screen.dart';
+import 'game_screen.dart';
 
 /// The start screen: logo and the four ways to play.
 class HomeScreen extends StatelessWidget {
@@ -36,15 +37,16 @@ class HomeScreen extends StatelessWidget {
                 title: 'Pass & Play',
                 subtitle: 'Two players, one phone',
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const PassAndPlayScreen()),
+                  MaterialPageRoute(builder: (_) => const GameScreen()),
                 ),
               ),
               _ModeCard(
                 icon: Icons.smart_toy_rounded,
                 title: 'Play vs Computer',
                 subtitle: 'Five levels, beginner to master',
-                soon: true,
-                onTap: () => _comingSoon(context, 'Play vs Computer'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const BotSelectScreen()),
+                ),
               ),
               _ModeCard(
                 icon: Icons.school_rounded,

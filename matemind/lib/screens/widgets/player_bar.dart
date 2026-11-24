@@ -6,11 +6,24 @@ import '../../theme/app_theme.dart';
 
 /// Name, turn indicator and captured pieces for one side.
 class PlayerBar extends StatelessWidget {
-  const PlayerBar({super.key, required this.game, required this.side, required this.name});
+  const PlayerBar({
+    super.key,
+    required this.game,
+    required this.side,
+    required this.name,
+    this.avatar,
+    this.thinking = false,
+  });
 
   final ChessGame game;
   final Side side;
   final String name;
+
+  /// Replaces the default king picture (e.g. a bot's avatar).
+  final Widget? avatar;
+
+  /// Shows "Thinking…" while a bot works out its move.
+  final bool thinking;
 
   @override
   Widget build(BuildContext context) {
@@ -36,15 +49,16 @@ class PlayerBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: side == Side.white ? AppColors.boardLight : const Color(0xFF3A3F47),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: pieceView(PieceKind.king, side, 40),
-          ),
+          avatar ??
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: side == Side.white ? AppColors.boardLight : const Color(0xFF3A3F47),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: pieceView(PieceKind.king, side, 40),
+              ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -85,7 +99,9 @@ class PlayerBar extends StatelessWidget {
               ],
             ),
           ),
-          if (inCheck)
+          if (thinking)
+            const _ThinkingBadge()
+          else if (inCheck)
             const _Badge(text: 'Check!', color: AppColors.danger)
           else if (toMove)
             const _Badge(text: 'To move', color: AppColors.gold),
@@ -112,6 +128,36 @@ class _Badge extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color),
+      ),
+    );
+  }
+}
+
+class _ThinkingBadge extends StatelessWidget {
+  const _ThinkingBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.gold.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 12,
+            height: 12,
+            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold),
+          ),
+          SizedBox(width: 6),
+          Text(
+            'Thinking…',
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.gold),
+          ),
+        ],
       ),
     );
   }

@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:matemind/board/chess_board.dart';
+import 'package:matemind/main.dart';
+
+Offset squareCentre(WidgetTester tester, String square, {bool flipped = false}) {
+  final board = find.byType(ChessBoard);
+  final topLeft = tester.getTopLeft(board);
+  final sq = tester.getSize(board).width / 8;
+  final file = 'abcdefgh'.indexOf(square[0]);
+  final rank = int.parse(square[1]);
+  final col = flipped ? 7 - file : file;
+  final row = flipped ? rank - 1 : 8 - rank;
+  return topLeft + Offset(col * sq + sq / 2, row * sq + sq / 2);
+}
+
+/// Lets the bot's background thinking (real time) and its short "human"
+/// pause (test time) both finish.
+Future<void> waitForBot(WidgetTester tester, Finder moveCount) async {
+  for (var i = 0; i < 40 && moveCount.evaluate().isEmpty; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+}
+
+void main() {
+  Future<void> openBots(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MateMindApp());
+    await tester.tap(find.text('Play vs Computer'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the bot answers your move, and undo takes both back', (tester) async {
+    await openBots(tester);
+    await tester.tap(find.text('Pip'));
+    await tester.pump();
+    await tester.tap(find.text('Play Pip'));
+    await tester.pumpAndSettle();
+    expect(find.text('vs Pip'), findsOneWidget);
+
+    await tester.tapAt(squareCentre(tester, 'e2'));
+    await tester.pump();
+    await tester.tapAt(squareCentre(tester, 'e4'));
+    await tester.pump();
+
+    // Move list shows "1." then e4 and the bot's reply.
+    final secondMove = find.byWidgetPredicate(
+      (w) => w is ListView && (w.childrenDelegate.estimatedChildCount ?? 0) >= 2,
+    );
+    await waitForBot(tester, secondMove);
+    expect(secondMove, findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Make the first move'), findsOneWidget);
+  });
+
+  testWidgets('playing black: the bot opens the game', (tester) async {
+    await openBots(tester);
+    await tester.tap(find.text('Black'));
+    await tester.pump();
+    await tester.tap(find.text('Play Atlas'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final firstMove = find.text('1.');
+    await waitForBot(tester, firstMove);
+    expect(firstMove, findsOneWidget);
+  });
+}

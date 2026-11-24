@@ -17,6 +17,7 @@ class ChessBoard extends StatefulWidget {
     this.flipped = false,
     this.playableSide,
     this.onMoved,
+    this.hint,
   });
 
   final ChessGame game;
@@ -30,6 +31,9 @@ class ChessBoard extends StatefulWidget {
 
   /// Called after the player makes a move.
   final VoidCallback? onMoved;
+
+  /// A suggested move to draw as an arrow, e.g. ("g1", "f3").
+  final (String, String)? hint;
 
   @override
   State<ChessBoard> createState() => _ChessBoardState();
@@ -189,6 +193,18 @@ class _ChessBoardState extends State<ChessBoard> {
                   height: size * 1.2,
                   child: IgnorePointer(child: pieceView(piece.kind, piece.side, size * 1.2)),
                 ),
+            if (widget.hint case (final from, final to))
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _ArrowPainter(
+                      from: _topLeftOf(from) + Offset(size / 2, size / 2),
+                      to: _topLeftOf(to) + Offset(size / 2, size / 2),
+                      squareSize: size,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -321,4 +337,44 @@ class _BoardPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BoardPainter old) => true;
+}
+
+/// A thick translucent arrow between two square centres.
+class _ArrowPainter extends CustomPainter {
+  _ArrowPainter({required this.from, required this.to, required this.squareSize});
+
+  final Offset from;
+  final Offset to;
+  final double squareSize;
+
+  static const _color = Color(0xD94CB07A);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final delta = to - from;
+    final length = delta.distance;
+    if (length == 0) return;
+    final dir = delta / length;
+    final normal = Offset(-dir.dy, dir.dx);
+    final shaft = squareSize * 0.09;
+    final headLength = squareSize * 0.42;
+    final headWidth = squareSize * 0.3;
+
+    final start = from + dir * (squareSize * 0.18);
+    final headBase = to - dir * headLength;
+    final path = Path()
+      ..moveTo((start + normal * shaft).dx, (start + normal * shaft).dy)
+      ..lineTo((headBase + normal * shaft).dx, (headBase + normal * shaft).dy)
+      ..lineTo((headBase + normal * headWidth).dx, (headBase + normal * headWidth).dy)
+      ..lineTo(to.dx, to.dy)
+      ..lineTo((headBase - normal * headWidth).dx, (headBase - normal * headWidth).dy)
+      ..lineTo((headBase - normal * shaft).dx, (headBase - normal * shaft).dy)
+      ..lineTo((start - normal * shaft).dx, (start - normal * shaft).dy)
+      ..close();
+    canvas.drawPath(path, Paint()..color = _color);
+  }
+
+  @override
+  bool shouldRepaint(_ArrowPainter old) =>
+      old.from != from || old.to != to || old.squareSize != squareSize;
 }
