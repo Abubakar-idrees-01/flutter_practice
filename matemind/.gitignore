@@ -49,3 +49,6 @@ app.*.map.json
 
 # Firebase config (kept out of git, same as Whenly)
 /android/app/google-services.json
+
+# Supabase CLI working files
+/supabase/.temp/

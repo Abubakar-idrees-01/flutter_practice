@@ -1,0 +1,17 @@
+# MateMind's Supabase settings (project yezwrgqoiohavcvxgtaw).
+# `supabase config push` only changes the properties listed here; everything
+# else stays as set in the dashboard.
+project_id = "matemind"
+
+[auth.email]
+# Players sign up and play straight away, like Whenly. Supabase's built-in
+# email service only sends a few emails an hour, too few for confirmations.
+enable_confirmations = false
+
+# Both functions check their callers themselves: `game` reads the player's
+# login token, `push` needs the secret stored in the database.
+[functions.game]
+verify_jwt = false
+
+[functions.push]
+verify_jwt = false
