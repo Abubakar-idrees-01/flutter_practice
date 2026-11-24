@@ -107,12 +107,26 @@ Push secret, run once from the `matemind` folder:
 
     supabase secrets set --remote=yezwrgqoiohavcvxgtaw FCM_SERVICE_ACCOUNT="$(cat ~/Downloads/matemind-ca801-firebase-adminsdk-fbsvc-6ba7ef0439.json)"
 
+## Redesign (2026-11-25) — see DESIGN.md
+- [x] Design kit `lib/ui/` (buttons with a lip, lit panels, header,
+      selectors, dock, dialogs), Fraunces + Manrope fonts (OFL)
+- [x] Board: generated wood/marble textures (`tool/make_art.py`), frame,
+      piece shadows; bot portraits; mode colours
+- [x] Every screen moved to the kit: home lobby, game, bots, Pass & Play,
+      online (sign-up, lobby, challenge, game), train hub, puzzles,
+      openings (mini boards), trainer, review, my games, settings
+- [x] App icon (dark knight on brass), adaptive icon, ink splash
+      (`tool/make_icon_test.dart` + `tool/make_icon.py`)
+- [ ] Look at it on a real phone (emoji, fonts, speed of textures)
+
 ## Phase 6 — Play Store
 - [ ] Rotate the Firebase service account key (it was pasted in chat)
-- [ ] Icon, splash, store listing, privacy policy, signing, release
+- [x] Icon and splash (store icon: `store/play_icon_512.png`)
+- [ ] Store listing, screenshots, privacy policy, signing, release
 
 ## Credits to show in the app
 - Chess rules: `chess` package by David Kopec (MIT)
 - Pieces: `chess_vectors_flutter` (MIT), based on Wikimedia Commons pieces
   by Colin M.L. Burnett — confirm licence wording before release
 - Puzzles: Lichess puzzle database (CC0) — credited in Settings → Credits
+- Fonts: Fraunces and Manrope (SIL OFL, licence files in assets/fonts)
