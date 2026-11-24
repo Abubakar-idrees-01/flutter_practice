@@ -72,10 +72,40 @@ as they land on `main`.
 - [ ] Try the coach and review speed on a real phone
 
 ## Phase 5 — Online (Supabase project `yezwrgqoiohavcvxgtaw`)
-- [ ] Login, profiles, friends
-- [ ] Invites + push (Whenly-style outbox → edge function → FCM)
-- [ ] Live games over Realtime, server-side move check (edge function)
-- [ ] Reactions and quick chat between players; clocks; reconnect
+- [x] Database (`supabase/migrations/20261124000000_online_play.sql`):
+      profiles with usernames and Elo ratings, friends, challenges, games,
+      reactions (fixed emojis/phrases only, rate-limited), push outbox,
+      every-minute upkeep (time-outs of players who left, old challenges).
+      Tables are read-only for players; every change goes through a
+      checked function.
+- [x] `game` edge function: checks every move with chess.js (illegal,
+      out-of-turn and stale moves refused), finds mate/draws; the database
+      runs the clocks (starts after White's first move, increment, 300 ms
+      network allowance) and ratings
+- [x] `push` edge function (Whenly-style outbox → FCM): challenges,
+      accepted/declined, "your move" in games without a clock, results
+- [x] App: Play Online → create account / sign in → lobby (rating card,
+      challenges, games, friends with online dots, requests, recent
+      results), challenge sheet (colour + clock), live game screen (clocks
+      from the server, draw offers, abort before both moved, resign,
+      reactions, reconnecting banner, refresh on resume), result dialog with
+      rating change, rematch, review afterwards. Coach is OFF online.
+- [x] Change username, sign out, delete account (Play Store rule)
+- [x] Android: INTERNET + notification permissions, Firebase plugin,
+      "Games" notification channel; a tapped notification opens the game
+- [x] Tests: 10 widget tests with a fake server (`test/fakes/`); live
+      backend test `tool/online_live_test.py` (43 checks, incl. a real
+      time-out) and `tool/realtime_live_check.dart` — both passed
+      2026-11-24 (they need two throwaway accounts that are friends)
+- [ ] **User:** Supabase dashboard → Authentication → Sign In / Providers →
+      Email → turn OFF "Confirm email" (until then sign-up asks players to
+      confirm by email, and Supabase's free mailer sends only a few an hour)
+- [ ] **User:** set the push secret (command just below)
+- [ ] Try two phones against each other (sign-up, challenge, push, clocks)
+
+Push secret, run once from the `matemind` folder:
+
+    supabase secrets set --remote=yezwrgqoiohavcvxgtaw FCM_SERVICE_ACCOUNT="$(cat ~/Downloads/matemind-ca801-firebase-adminsdk-fbsvc-6ba7ef0439.json)"
 
 ## Phase 6 — Play Store
 - [ ] Rotate the Firebase service account key (it was pasted in chat)
