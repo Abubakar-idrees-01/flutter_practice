@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'feedback/sounds.dart';
 import 'screens/home_screen.dart';
 import 'settings/settings.dart';
 import 'theme/app_theme.dart';
@@ -9,6 +10,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final settings = await AppSettings.load();
+  Sounds.init(); // loads in the background; silent until ready
   runApp(MateMindApp(settings: settings));
 }
 
