@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../game/chess_game.dart';
 import '../settings/settings.dart';
@@ -156,7 +155,6 @@ class _ChessBoardState extends State<ChessBoard>
       if (promotion == null || !mounted) return;
     }
     if (_game.move(from, to, promotion: promotion)) {
-      if (settings.haptics) HapticFeedback.lightImpact();
       setState(() => _selected = null);
       widget.onMoved?.call();
     }

@@ -38,6 +38,18 @@ class EngineStrength {
   /// moves so a strong bot doesn't play the same opening every time.
   final int varietyPlies;
 
+  /// The same strength but thinking for at most [ms] (when the clock is
+  /// short). Bots limited by depth instead of time are fast and unchanged.
+  EngineStrength withTimeLimit(int ms) => timeMs == 0 || timeMs <= ms
+      ? this
+      : EngineStrength(
+          maxDepth: maxDepth,
+          timeMs: ms < 50 ? 50 : ms,
+          marginCp: marginCp,
+          blunderChance: blunderChance,
+          varietyPlies: varietyPlies,
+        );
+
   /// Full strength, used for hints and (later) the coach.
   static const full = EngineStrength(maxDepth: 64, timeMs: 1500);
 }

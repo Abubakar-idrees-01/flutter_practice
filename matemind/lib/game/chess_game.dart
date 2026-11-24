@@ -45,7 +45,9 @@ enum EndReason {
   fiftyMoveRule('50-move rule'),
   insufficientMaterial('Insufficient material'),
   resignation('Resignation'),
-  agreement('Draw agreed');
+  agreement('Draw agreed'),
+  timeout('Time out'),
+  timeoutNoMaterial('Time out, but no mating material');
 
   const EndReason(this.label);
 
@@ -194,8 +196,14 @@ class ChessGame extends ChangeNotifier {
   /// an agreed draw, because those are decisions, not positions.
   bool get canUndo =>
       _moves.isNotEmpty &&
-      _outcome?.reason != EndReason.resignation &&
-      _outcome?.reason != EndReason.agreement;
+      switch (_outcome?.reason) {
+        EndReason.resignation ||
+        EndReason.agreement ||
+        EndReason.timeout ||
+        EndReason.timeoutNoMaterial =>
+          false,
+        _ => true,
+      };
 
   void undo() {
     if (!canUndo) return;
@@ -209,6 +217,29 @@ class ChessGame extends ChangeNotifier {
     if (isOver) return;
     _outcome = GameOutcome(EndReason.resignation, side.opponent);
     notifyListeners();
+  }
+
+  /// [side] ran out of time. The opponent wins, unless it has only its king
+  /// left and so could never checkmate: then it is a draw.
+  void flag(Side side) {
+    if (isOver) return;
+    final winner = side.opponent;
+    _outcome = _hasOnlyKing(winner)
+        ? const GameOutcome(EndReason.timeoutNoMaterial)
+        : GameOutcome(EndReason.timeout, winner);
+    notifyListeners();
+  }
+
+  bool _hasOnlyKing(Side side) {
+    for (final rank in '12345678'.split('')) {
+      for (final file in files.split('')) {
+        final piece = pieceAt('$file$rank');
+        if (piece != null && piece.side == side && piece.kind != PieceKind.king) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   void agreeDraw() {

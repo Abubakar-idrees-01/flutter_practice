@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../board/piece_view.dart';
+import '../../game/chess_clock.dart';
 import '../../game/chess_game.dart';
 import '../../settings/settings.dart';
 import '../../theme/app_theme.dart';
+import 'clock_pill.dart';
 
 /// Name, turn indicator and captured pieces for one side.
 class PlayerBar extends StatelessWidget {
@@ -14,6 +16,7 @@ class PlayerBar extends StatelessWidget {
     required this.name,
     this.avatar,
     this.thinking = false,
+    this.clock,
   });
 
   final ChessGame game;
@@ -25,6 +28,9 @@ class PlayerBar extends StatelessWidget {
 
   /// Shows "Thinking…" while a bot works out its move.
   final bool thinking;
+
+  /// The game clock, if this game is timed.
+  final ChessClock? clock;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +76,8 @@ class PlayerBar extends StatelessWidget {
               children: [
                 Text(
                   name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -112,8 +120,12 @@ class PlayerBar extends StatelessWidget {
             const _ThinkingBadge()
           else if (inCheck)
             const _Badge(text: 'Check!', color: AppColors.danger)
-          else if (toMove)
+          else if (toMove && clock == null)
             const _Badge(text: 'To move', color: AppColors.gold),
+          if (clock case final clock?) ...[
+            const SizedBox(width: 8),
+            ClockPill(clock: clock, side: side),
+          ],
         ],
       ),
     );

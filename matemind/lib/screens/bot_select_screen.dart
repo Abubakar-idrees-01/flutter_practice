@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../game/bots.dart';
 import '../game/chess_game.dart';
+import '../settings/settings.dart';
 import '../theme/app_theme.dart';
 import 'game_screen.dart';
+import 'widgets/time_control_picker.dart';
 
 enum _ColourChoice { white, random, black }
 
@@ -27,15 +29,17 @@ class _BotSelectScreenState extends State<BotSelectScreen> {
       _ColourChoice.black => Side.black,
       _ColourChoice.random => Random().nextBool() ? Side.white : Side.black,
     };
+    final clock = SettingsScope.of(context).botClock;
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => GameScreen(bot: _bot, humanSide: side),
+        builder: (_) => GameScreen(bot: _bot, humanSide: side, timeControl: clock),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final settings = SettingsScope.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Play vs Computer')),
       body: SafeArea(
@@ -83,6 +87,16 @@ class _BotSelectScreenState extends State<BotSelectScreen> {
                     selected: {_colour},
                     onSelectionChanged: (s) =>
                         setState(() => _colour = s.first),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Clock',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  TimeControlPicker(
+                    value: settings.botClock,
+                    onChanged: (t) => settings.botClock = t,
                   ),
                   const SizedBox(height: 16),
                   FilledButton(

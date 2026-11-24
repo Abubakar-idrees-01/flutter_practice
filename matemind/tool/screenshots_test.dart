@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matemind/board/chess_board.dart';
 import 'package:matemind/game/chess_game.dart';
+import 'package:matemind/game/chess_clock.dart';
 import 'package:matemind/main.dart';
 import 'package:matemind/settings/settings.dart';
 import 'package:matemind/theme/app_theme.dart';
@@ -82,15 +83,41 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pass & Play'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Start game'));
+    await tester.pumpAndSettle();
     for (final m in ['e2e4', 'e7e5', 'g1f3', 'b8c6']) {
       await moveOnBoard(tester, m);
     }
     await shot(tester, 'pass_and_play_midnight_gold');
   });
 
+  testWidgets('timed game vs bot', (tester) async {
+    final settings = AppSettings()..botClock = const TimeControl(5);
+    await pumpApp(tester, settings: settings);
+    await tester.tap(find.text('Play vs Computer'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'bot_select_clock');
+    await tester.tap(find.text('Play Atlas'));
+    await tester.pumpAndSettle();
+    await moveOnBoard(tester, 'e2e4');
+    await waitUntil(tester, () => find.text('Thinking…').evaluate().isEmpty);
+    await tester.pump(const Duration(seconds: 7));
+    await shot(tester, 'vs_bot_clock');
+  });
+
+  testWidgets('pass and play setup', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Pass & Play'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3 | 2'));
+    await shot(tester, 'pass_and_play_setup');
+  });
+
   testWidgets('pass and play', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Pass & Play'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start game'));
     await tester.pumpAndSettle();
     // A short game: 1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6 4.Qxf7# (scholar's mate)
     for (final m in ['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6']) {

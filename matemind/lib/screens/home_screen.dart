@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'bot_select_screen.dart';
-import 'game_screen.dart';
+import 'pass_and_play_setup.dart';
 import 'settings_screen.dart';
 
 /// The start screen: logo and the four ways to play.
@@ -50,9 +50,7 @@ class HomeScreen extends StatelessWidget {
                 icon: Icons.people_alt_rounded,
                 title: 'Pass & Play',
                 subtitle: 'Two players, one phone',
-                onTap: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const GameScreen())),
+                onTap: () => showPassAndPlaySetup(context),
               ),
               _ModeCard(
                 icon: Icons.smart_toy_rounded,

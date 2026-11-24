@@ -1,11 +1,12 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../board/chess_board.dart';
 import '../engine/engine.dart';
+import '../feedback/game_feedback.dart';
 import '../game/bots.dart';
+import '../game/chess_clock.dart';
 import '../game/chess_game.dart';
 import '../settings/settings.dart';
 import '../theme/app_theme.dart';
@@ -15,13 +16,16 @@ import 'widgets/player_bar.dart';
 
 /// A game on this phone: Pass & Play (no [bot]) or against a computer bot.
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, this.bot, this.humanSide = Side.white});
+  const GameScreen({super.key, this.bot, this.humanSide = Side.white, this.timeControl});
 
   /// The computer opponent, or null for two players sharing the phone.
   final Bot? bot;
 
   /// Which colour the person plays against the bot.
   final Side humanSide;
+
+  /// Chess clock for the game, or null to play without one.
+  final TimeControl? timeControl;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -32,6 +36,13 @@ class _GameScreenState extends State<GameScreen> {
   final _random = Random();
   late bool _flipped = widget.bot != null && widget.humanSide == Side.black;
   bool _resultShown = false;
+  late GameFeedback _feedback;
+  int _moveCount = 0;
+
+  late final ChessClock? _clock = widget.timeControl == null
+      ? null
+      : ChessClock(widget.timeControl!, onFlag: _onFlag, onLowTime: _onLowTime);
+  late final AppLifecycleListener _lifecycle;
 
   // Bot state. [_generation] changes on undo / new game so a reply that was
   // still being calculated for an old position is thrown away.
@@ -51,19 +62,36 @@ class _GameScreenState extends State<GameScreen> {
   void initState() {
     super.initState();
     _game.addListener(_onGameChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeBotMove());
+    // An offline game should not lose time while the phone is put away.
+    _lifecycle = AppLifecycleListener(onHide: _pauseClock, onShow: _resumeClock);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _feedback.started();
+      _maybeBotMove();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _feedback = GameFeedback(SettingsScope.of(context));
   }
 
   @override
   void dispose() {
     _game.removeListener(_onGameChanged);
     _game.dispose();
+    _lifecycle.dispose();
+    _clock?.dispose();
     super.dispose();
   }
 
   void _onGameChanged() {
     _hint = null;
     final outcome = _game.outcome;
+    final previousCount = _moveCount;
+    _playFeedback(outcome);
+    _syncClock(previousCount);
     if (outcome == null) {
       _resultShown = false; // an undo can bring a finished game back
     } else if (!_resultShown) {
@@ -73,6 +101,60 @@ class _GameScreenState extends State<GameScreen> {
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeBotMove());
+  }
+
+  void _playFeedback(GameOutcome? outcome) {
+    final count = _game.moves.length;
+    final me = _vsBot ? widget.humanSide : null;
+    if (count > _moveCount) {
+      _feedback.moved(_game, me: me);
+    } else if (count == 0 && _moveCount > 0) {
+      _feedback.started(); // new game or rematch
+    } else if (count < _moveCount) {
+      _feedback.tookBack();
+    } else if (outcome != null && !_resultShown) {
+      _feedback.ended(outcome, me: me); // resignation, draw or time
+    }
+    _moveCount = count;
+  }
+
+  /// Keeps the clock in step with the game: it starts after White's first
+  /// move, switches after every move, and stops when the game ends.
+  void _syncClock(int previousCount) {
+    final clock = _clock;
+    if (clock == null) return;
+    if (_game.isOver || _game.moves.isEmpty) {
+      clock.stop();
+    } else if (_game.moves.length > previousCount) {
+      clock.switchTo(_game.turn);
+    } else {
+      clock.start(_game.turn); // after an undo: no increment
+    }
+  }
+
+  void _pauseClock() => _clock?.stop();
+
+  void _resumeClock() {
+    final clock = _clock;
+    if (clock == null || _game.isOver || _game.moves.isEmpty || clock.isFlagged) return;
+    clock.start(_game.turn);
+  }
+
+  void _onFlag(Side side) {
+    _cancelThinking();
+    _game.flag(side);
+  }
+
+  void _onLowTime(Side side) {
+    if (!_vsBot || side == widget.humanSide) _feedback.lowTime();
+  }
+
+  Future<void> _openSettings() async {
+    _pauseClock();
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+    );
+    if (mounted) _resumeClock();
   }
 
   Future<void> _maybeBotMove() async {
@@ -92,12 +174,16 @@ class _GameScreenState extends State<GameScreen> {
       EngineRequest(
         startFen: _game.startFen,
         moves: _game.uciMoves,
-        strength: bot.strength,
+        strength: _clock == null
+            ? bot.strength
+            : bot.strength.withTimeLimit(_botTimeBudgetMs(_clock)),
         seed: _random.nextInt(1 << 30),
       ),
     );
-    // A short pause feels like a person thinking, even for instant bots.
-    final pause = 500 + _random.nextInt(400) - watch.elapsedMilliseconds;
+    // A short pause feels like a person thinking, even for instant bots,
+    // but not when its clock is nearly out.
+    final hurry = _clock != null && _clock.timeLeft(_botSide) < const Duration(seconds: 30);
+    final pause = (hurry ? 0 : 500 + _random.nextInt(400)) - watch.elapsedMilliseconds;
     if (pause > 0) await Future<void>.delayed(Duration(milliseconds: pause));
 
     if (!mounted || generation != _generation) return;
@@ -105,9 +191,12 @@ class _GameScreenState extends State<GameScreen> {
     if (reply != null) {
       _lastBotReply = reply;
       _game.playUci(reply.move);
-      HapticFeedback.selectionClick();
     }
   }
+
+  /// About a thirtieth of the bot's time left, plus most of its increment.
+  int _botTimeBudgetMs(ChessClock clock) =>
+      clock.timeLeft(_botSide).inMilliseconds ~/ 30 + clock.control.increment * 700;
 
   /// Cancels any bot thinking that belongs to the current position.
   void _cancelThinking() {
@@ -251,6 +340,7 @@ class _GameScreenState extends State<GameScreen> {
     }
     _cancelThinking();
     _lastBotReply = null;
+    _clock?.reset();
     _game.newGame();
   }
 
@@ -291,6 +381,7 @@ class _GameScreenState extends State<GameScreen> {
               Navigator.of(context).pop();
               _cancelThinking();
               _lastBotReply = null;
+              _clock?.reset();
               _game.newGame();
             },
             child: const Text('Rematch'),
@@ -309,12 +400,14 @@ class _GameScreenState extends State<GameScreen> {
         name: '${bot.name} · ${bot.level}',
         avatar: BotAvatar(bot: bot),
         thinking: _thinking,
+        clock: _clock,
       );
     }
     return PlayerBar(
       game: _game,
       side: side,
       name: _vsBot ? 'You' : side.label,
+      clock: _clock,
     );
   }
 
@@ -342,9 +435,7 @@ class _GameScreenState extends State<GameScreen> {
             IconButton(
               tooltip: 'Settings',
               icon: const Icon(Icons.tune_rounded),
-              onPressed: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+              onPressed: _openSettings,
             ),
             IconButton(
               tooltip: 'Flip board',

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../game/chess_clock.dart';
+
 /// Colours for the board squares.
 enum BoardTheme {
   walnut('Walnut', Color(0xFFEBD7B7), Color(0xFFB08562)),
@@ -95,6 +97,8 @@ class AppSettings extends ChangeNotifier {
     _showCoordinates = p.getBool('showCoordinates') ?? _showCoordinates;
     _autoQueen = p.getBool('autoQueen') ?? _autoQueen;
     _autoFlip = p.getBool('autoFlip') ?? _autoFlip;
+    _botClock = TimeControl.fromId(p.getString('botClock'));
+    _passPlayClock = TimeControl.fromId(p.getString('passPlayClock'));
   }
 
   static Future<AppSettings> load() async =>
@@ -111,6 +115,8 @@ class AppSettings extends ChangeNotifier {
   bool _showCoordinates = true;
   bool _autoQueen = false;
   bool _autoFlip = false;
+  TimeControl? _botClock;
+  TimeControl? _passPlayClock;
 
   BoardTheme get boardTheme => _boardTheme;
   set boardTheme(BoardTheme v) =>
@@ -144,6 +150,15 @@ class AppSettings extends ChangeNotifier {
   /// In Pass & Play, turn the board round so the player to move is at the bottom.
   bool get autoFlip => _autoFlip;
   set autoFlip(bool v) => _set(() => _autoFlip = v, 'autoFlip', v);
+
+  /// The clock last chosen for games against the computer (null = none).
+  TimeControl? get botClock => _botClock;
+  set botClock(TimeControl? v) => _set(() => _botClock = v, 'botClock', v?.id ?? 'none');
+
+  /// The clock last chosen for Pass & Play (null = none).
+  TimeControl? get passPlayClock => _passPlayClock;
+  set passPlayClock(TimeControl? v) =>
+      _set(() => _passPlayClock = v, 'passPlayClock', v?.id ?? 'none');
 
   void _set(VoidCallback change, String key, Object value) {
     change();
