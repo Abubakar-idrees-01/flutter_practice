@@ -12,6 +12,7 @@ import '../game/bots.dart';
 import '../game/chess_clock.dart';
 import '../game/chess_game.dart';
 import '../game/game_history.dart';
+import '../openings/openings.dart';
 import '../settings/settings.dart';
 import '../theme/app_theme.dart';
 import 'review_screen.dart';
@@ -23,7 +24,12 @@ import 'widgets/speech_bubble.dart';
 
 /// A game on this phone: Pass & Play (no [bot]) or against a computer bot.
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, this.bot, this.humanSide = Side.white, this.timeControl});
+  const GameScreen({
+    super.key,
+    this.bot,
+    this.humanSide = Side.white,
+    this.timeControl,
+  });
 
   /// The computer opponent, or null for two players sharing the phone.
   final Bot? bot;
@@ -87,7 +93,10 @@ class _GameScreenState extends State<GameScreen> {
     super.initState();
     _game.addListener(_onGameChanged);
     // An offline game should not lose time while the phone is put away.
-    _lifecycle = AppLifecycleListener(onHide: _pauseClock, onShow: _resumeClock);
+    _lifecycle = AppLifecycleListener(
+      onHide: _pauseClock,
+      onShow: _resumeClock,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _feedback.started();
@@ -171,11 +180,13 @@ class _GameScreenState extends State<GameScreen> {
     final token = ++_coachToken;
     _coachPly = ply;
     _coachNote = null;
-    coachMoveInBackground(CoachRequest(
-      startFen: _game.startFen,
-      movesBefore: _game.uciMoves.sublist(0, ply),
-      played: move.uci,
-    )).then((note) {
+    coachMoveInBackground(
+      CoachRequest(
+        startFen: _game.startFen,
+        movesBefore: _game.uciMoves.sublist(0, ply),
+        played: move.uci,
+      ),
+    ).then((note) {
       if (!mounted || token != _coachToken) return;
       final moves = _game.moves;
       if (moves.length <= ply || moves[ply].uci != move.uci) return;
@@ -195,7 +206,9 @@ class _GameScreenState extends State<GameScreen> {
     }
     final best = note.best;
     setState(() {
-      if (showBest && best != null) _hint = (best.substring(0, 2), best.substring(2, 4));
+      if (showBest && best != null) {
+        _hint = (best.substring(0, 2), best.substring(2, 4));
+      }
     });
   }
 
@@ -228,7 +241,9 @@ class _GameScreenState extends State<GameScreen> {
 
   void _resumeClock() {
     final clock = _clock;
-    if (clock == null || _game.isOver || _game.moves.isEmpty || clock.isFlagged) return;
+    if (clock == null || _game.isOver || _game.moves.isEmpty || clock.isFlagged) {
+      return;
+    }
     clock.start(_game.turn);
   }
 
@@ -243,9 +258,8 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _openSettings() async {
     _pauseClock();
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
     if (mounted) _resumeClock();
   }
 
@@ -262,20 +276,30 @@ class _GameScreenState extends State<GameScreen> {
     setState(() => _thinking = true);
 
     final watch = Stopwatch()..start();
-    final reply = await thinkInBackground(
-      EngineRequest(
-        startFen: _game.startFen,
-        moves: _game.uciMoves,
-        strength: _clock == null
-            ? bot.strength
-            : bot.strength.withTimeLimit(_botTimeBudgetMs(_clock)),
-        seed: _random.nextInt(1 << 30),
-      ),
-    );
+    final book =
+        _game.startFen == ChessGame.standardStart &&
+            _game.moves.length < bot.bookPlies
+        ? OpeningBook.pick(_game.uciMoves, _random)
+        : null;
+    final reply = book != null
+        ? EngineReply(move: book, score: 0, depth: 0)
+        : await thinkInBackground(
+            EngineRequest(
+              startFen: _game.startFen,
+              moves: _game.uciMoves,
+              strength: _clock == null
+                  ? bot.strength
+                  : bot.strength.withTimeLimit(_botTimeBudgetMs(_clock)),
+              seed: _random.nextInt(1 << 30),
+            ),
+          );
     // A short pause feels like a person thinking, even for instant bots,
     // but not when its clock is nearly out.
-    final hurry = _clock != null && _clock.timeLeft(_botSide) < const Duration(seconds: 30);
-    final pause = (hurry ? 0 : 500 + _random.nextInt(400)) - watch.elapsedMilliseconds;
+    final hurry =
+        _clock != null &&
+        _clock.timeLeft(_botSide) < const Duration(seconds: 30);
+    final pause =
+        (hurry ? 0 : 500 + _random.nextInt(400)) - watch.elapsedMilliseconds;
     if (pause > 0) await Future<void>.delayed(Duration(milliseconds: pause));
 
     if (!mounted || generation != _generation) return;
@@ -291,7 +315,8 @@ class _GameScreenState extends State<GameScreen> {
 
   /// About a thirtieth of the bot's time left, plus most of its increment.
   int _botTimeBudgetMs(ChessClock clock) =>
-      clock.timeLeft(_botSide).inMilliseconds ~/ 30 + clock.control.increment * 700;
+      clock.timeLeft(_botSide).inMilliseconds ~/ 30 +
+      clock.control.increment * 700;
 
   /// Cancels any bot thinking that belongs to the current position.
   void _cancelThinking() {
@@ -594,13 +619,22 @@ class _GameScreenState extends State<GameScreen> {
   void _reactToOwnMove(EngineReply reply) {
     if (_game.isOver) return;
     final move = _game.lastMove;
-    if (reply.depth > 0 && reply.isMate && reply.score > 0 && _botSaidOnce.add(BotMoment.botSeesMate)) {
+    if (reply.depth > 0 &&
+        reply.isMate &&
+        reply.score > 0 &&
+        _botSaidOnce.add(BotMoment.botSeesMate)) {
       _botSays(BotMoment.botSeesMate);
-    } else if (reply.depth > 0 && reply.score >= 300 && _botSaidOnce.add(BotMoment.botWinning)) {
+    } else if (reply.depth > 0 &&
+        reply.score >= 300 &&
+        _botSaidOnce.add(BotMoment.botWinning)) {
       _botSays(BotMoment.botWinning, chance: 0.8);
-    } else if (reply.depth > 0 && reply.score <= -300 && _botSaidOnce.add(BotMoment.botLosing)) {
+    } else if (reply.depth > 0 &&
+        reply.score <= -300 &&
+        _botSaidOnce.add(BotMoment.botLosing)) {
       _botSays(BotMoment.botLosing, chance: 0.8);
-    } else if (move != null && move.captured != null && move.captured != PieceKind.pawn) {
+    } else if (move != null &&
+        move.captured != null &&
+        move.captured != PieceKind.pawn) {
       _botSays(BotMoment.botCaptures, chance: 0.35);
     } else if (_game.inCheck) {
       _botSays(BotMoment.botChecks, chance: 0.3);
@@ -614,8 +648,8 @@ class _GameScreenState extends State<GameScreen> {
     final moment = outcome.isDraw
         ? BotMoment.draw
         : outcome.winner == _botSide
-            ? BotMoment.botWins
-            : BotMoment.botLoses;
+        ? BotMoment.botWins
+        : BotMoment.botLoses;
     _botLastWords = botLine(bot.name, moment, _random);
   }
 
@@ -624,7 +658,11 @@ class _GameScreenState extends State<GameScreen> {
     if (text == null || !mounted) return;
     _say(side, text);
     if (_vsBot) {
-      _botSaysLater(replyMomentFor(text), const Duration(milliseconds: 1300), chance: 0.75);
+      _botSaysLater(
+        replyMomentFor(text),
+        const Duration(milliseconds: 1300),
+        chance: 0.75,
+      );
     }
   }
 
@@ -638,8 +676,12 @@ class _GameScreenState extends State<GameScreen> {
       playedAt: DateTime.now(),
       startFen: _game.startFen,
       moves: _game.uciMoves,
-      white: bot == null ? 'White' : (widget.humanSide == Side.white ? 'You' : bot.name),
-      black: bot == null ? 'Black' : (widget.humanSide == Side.black ? 'You' : bot.name),
+      white: bot == null
+          ? 'White'
+          : (widget.humanSide == Side.white ? 'You' : bot.name),
+      black: bot == null
+          ? 'Black'
+          : (widget.humanSide == Side.black ? 'You' : bot.name),
       winner: outcome.winner,
       reason: outcome.reason,
       you: bot == null ? null : widget.humanSide,
@@ -652,7 +694,9 @@ class _GameScreenState extends State<GameScreen> {
   void _openReview() {
     final record = _lastRecord;
     if (record == null) return;
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReviewScreen(record: record)));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => ReviewScreen(record: record)),
+    );
   }
 
   void _resetBotMood() {
@@ -704,7 +748,9 @@ class _GameScreenState extends State<GameScreen> {
               tooltip: 'Coach tips',
               icon: Icon(
                 Icons.school_rounded,
-                color: _settings.coachTips ? AppColors.gold : AppColors.textMuted,
+                color: _settings.coachTips
+                    ? AppColors.gold
+                    : AppColors.textMuted,
               ),
               onPressed: _toggleCoach,
             ),
@@ -773,7 +819,9 @@ class _GameScreenState extends State<GameScreen> {
                           label: 'Undo',
                           onTap: _canUndo ? _undo : null,
                         ),
-                        if (_game.isOver && _lastRecord != null && _game.moves.length >= 2)
+                        if (_game.isOver &&
+                            _lastRecord != null &&
+                            _game.moves.length >= 2)
                           _ActionButton(
                             icon: Icons.insights_rounded,
                             label: 'Review',

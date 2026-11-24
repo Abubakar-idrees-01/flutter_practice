@@ -172,6 +172,30 @@ void main() {
     await shot(tester, 'review');
   });
 
+  testWidgets('train', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Train'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'train');
+    await tester.tap(find.text('Openings'));
+    await tester.pumpAndSettle();
+    await shot(tester, 'openings');
+    await tester.scrollUntilVisible(find.text('Sicilian Najdorf'), 300);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sicilian Najdorf'));
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pumpAndSettle();
+    await shot(tester, 'opening_trainer');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Puzzles'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await waitUntil(tester, () => find.textContaining('Your move as').evaluate().isNotEmpty);
+    await shot(tester, 'puzzle');
+  });
+
   testWidgets('pass and play setup', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Pass & Play'));

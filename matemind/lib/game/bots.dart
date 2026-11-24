@@ -12,6 +12,7 @@ class Bot {
     required this.tagline,
     required this.colors,
     required this.strength,
+    this.bookPlies = 0,
   });
 
   final String name;
@@ -26,6 +27,9 @@ class Bot {
   /// Gradient for the avatar.
   final List<Color> colors;
   final EngineStrength strength;
+
+  /// For this many half-moves the bot plays known opening moves when it can.
+  final int bookPlies;
 }
 
 const bots = [
@@ -48,6 +52,7 @@ const bots = [
     rating: 800,
     tagline: 'Plays for fun and sometimes misses things.',
     colors: [Color(0xFFF7A8B8), Color(0xFFC2577A)],
+    bookPlies: 4,
     strength: EngineStrength(
       maxDepth: 2,
       timeMs: 0,
@@ -61,6 +66,7 @@ const bots = [
     rating: 1200,
     tagline: 'A solid club player. Punishes big mistakes.',
     colors: [Color(0xFF8EC5FF), Color(0xFF3F6FD1)],
+    bookPlies: 8,
     strength: EngineStrength(
       maxDepth: 3,
       timeMs: 0,
@@ -74,6 +80,7 @@ const bots = [
     rating: 1600,
     tagline: 'Sharp and tactical. Few free gifts.',
     colors: [Color(0xFFC6A2FF), Color(0xFF6E45C9)],
+    bookPlies: 12,
     strength: EngineStrength(maxDepth: 4, timeMs: 0, marginCp: 20),
   ),
   Bot(
@@ -82,6 +89,7 @@ const bots = [
     rating: 2000,
     tagline: 'Calculates deep. Bring your best.',
     colors: [Color(0xFFF3D493), Color(0xFFC98A1E)],
+    bookPlies: 16,
     strength: EngineStrength(maxDepth: 64, timeMs: 2000, varietyPlies: 6),
   ),
 ];

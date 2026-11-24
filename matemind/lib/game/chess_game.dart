@@ -104,6 +104,9 @@ class ChessGame extends ChangeNotifier {
     : startFen = fen ?? ch.Chess.DEFAULT_POSITION,
       _chess = fen == null ? ch.Chess() : ch.Chess.fromFEN(fen);
 
+  /// The normal opening position.
+  static const standardStart = ch.Chess.DEFAULT_POSITION;
+
   /// The position the game started from.
   final String startFen;
 

@@ -101,6 +101,12 @@ class AppSettings extends ChangeNotifier {
     _autoQueen = p.getBool('autoQueen') ?? _autoQueen;
     _autoFlip = p.getBool('autoFlip') ?? _autoFlip;
     _coachTips = p.getBool('coachTips') ?? _coachTips;
+    _learned.addAll(p.getStringList('learnedOpenings') ?? const []);
+    _puzzleRating = p.getInt('puzzleRating') ?? _puzzleRating;
+    _puzzlesPlayed = p.getInt('puzzlesPlayed') ?? 0;
+    _puzzleStreak = p.getInt('puzzleStreak') ?? 0;
+    _bestStreak = p.getInt('bestStreak') ?? 0;
+    _seenPuzzles.addAll(p.getStringList('seenPuzzles') ?? const []);
     _botClock = TimeControl.fromId(p.getString('botClock'));
     _passPlayClock = TimeControl.fromId(p.getString('passPlayClock'));
   }
@@ -123,6 +129,12 @@ class AppSettings extends ChangeNotifier {
   bool _autoQueen = false;
   bool _autoFlip = false;
   bool _coachTips = true;
+  final Set<String> _learned = {};
+  int _puzzleRating = 1000;
+  int _puzzlesPlayed = 0;
+  int _puzzleStreak = 0;
+  int _bestStreak = 0;
+  final List<String> _seenPuzzles = [];
   TimeControl? _botClock;
   TimeControl? _passPlayClock;
 
@@ -162,6 +174,43 @@ class AppSettings extends ChangeNotifier {
   /// The coach comments on your moves in offline games.
   bool get coachTips => _coachTips;
   set coachTips(bool v) => _set(() => _coachTips = v, 'coachTips', v);
+
+  /// Openings the player has completed in the trainer.
+  Set<String> get learnedOpenings => Set.unmodifiable(_learned);
+
+  void markOpeningLearned(String name) {
+    if (!_learned.add(name)) return;
+    notifyListeners();
+    _prefs?.setStringList('learnedOpenings', _learned.toList());
+  }
+
+  int get puzzleRating => _puzzleRating;
+  int get puzzlesPlayed => _puzzlesPlayed;
+  int get puzzleStreak => _puzzleStreak;
+  int get bestStreak => _bestStreak;
+
+  /// Recently played puzzles (so they don't come back too soon).
+  Set<String> get seenPuzzles => _seenPuzzles.toSet();
+
+  /// Records a finished puzzle: the new rating and whether it was solved
+  /// cleanly (no mistakes, no hint).
+  void recordPuzzle(String id, int newRating, {required bool solved}) {
+    _puzzleRating = newRating;
+    _puzzlesPlayed++;
+    _puzzleStreak = solved ? _puzzleStreak + 1 : 0;
+    if (_puzzleStreak > _bestStreak) _bestStreak = _puzzleStreak;
+    _seenPuzzles.remove(id);
+    _seenPuzzles.add(id);
+    if (_seenPuzzles.length > 800) _seenPuzzles.removeAt(0);
+    notifyListeners();
+    final p = _prefs;
+    if (p == null) return;
+    p.setInt('puzzleRating', _puzzleRating);
+    p.setInt('puzzlesPlayed', _puzzlesPlayed);
+    p.setInt('puzzleStreak', _puzzleStreak);
+    p.setInt('bestStreak', _bestStreak);
+    p.setStringList('seenPuzzles', _seenPuzzles);
+  }
 
   /// The clock last chosen for games against the computer (null = none).
   TimeControl? get botClock => _botClock;

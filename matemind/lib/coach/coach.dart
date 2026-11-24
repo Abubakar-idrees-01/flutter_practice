@@ -6,9 +6,12 @@ import 'package:flutter/material.dart';
 
 import '../engine/analysis.dart';
 import '../engine/search.dart';
+import '../game/chess_game.dart';
+import '../openings/openings.dart';
 
 /// How good a move was, from the engine's point of view.
 enum MoveQuality {
+  book('Book move', '', Color(0xFFB7A27A), Icons.menu_book_rounded),
   best('Best move', '', Color(0xFF5FC98A), Icons.star_rounded),
   excellent('Excellent', '', Color(0xFF7FC7A4), Icons.thumb_up_alt_rounded),
   good('Good', '', Color(0xFF9FB8CC), Icons.check_circle_rounded),
@@ -60,7 +63,7 @@ class CoachNote {
   /// How much of the winning chance the move gave away (0 to 2).
   final double winDrop;
 
-  bool get playedBest => best == null || best == played;
+  bool get playedBest => best == null || best == played || quality == MoveQuality.book;
 }
 
 /// Chance of winning on a −1 … +1 scale for a centipawn score (the same
@@ -115,13 +118,30 @@ CoachNote coachMove(CoachRequest r) {
     timeMs: r.timeMs * 4, // the depth cap below is what limits it
     maxDepth: max(1, before.depth - 1),
   ));
-  return judgeMove(
+  final note = judgeMove(
     startFen: r.startFen,
     movesBefore: r.movesBefore,
     played: r.played,
     before: before,
     after: after,
   );
+  // Opening theory is "book", whatever a quick search thinks of it.
+  if (r.startFen == ChessGame.standardStart && OpeningBook.contains(r.movesBefore, r.played)) {
+    final opening = OpeningBook.name([...r.movesBefore, r.played]);
+    return CoachNote(
+      quality: MoveQuality.book,
+      message: opening == null
+          ? 'Book move: a well-known opening move.'
+          : 'Book move. This is the ${opening.name}.',
+      played: note.played,
+      playedSan: note.playedSan,
+      best: note.best,
+      bestSan: note.bestSan,
+      scoreAfter: note.scoreAfter,
+      winDrop: 0,
+    );
+  }
+  return note;
 }
 
 /// [coachMove] on a background isolate.

@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'bot_select_screen.dart';
 import 'pass_and_play_setup.dart';
 import 'settings_screen.dart';
+import 'train_screen.dart';
 
 /// The start screen: logo and the four ways to play.
 class HomeScreen extends StatelessWidget {
@@ -64,8 +65,9 @@ class HomeScreen extends StatelessWidget {
                 icon: Icons.school_rounded,
                 title: 'Train',
                 subtitle: 'Puzzles, coach and game review',
-                soon: true,
-                onTap: () => _comingSoon(context, 'Train'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const TrainScreen()),
+                ),
               ),
               _ModeCard(
                 icon: Icons.public_rounded,

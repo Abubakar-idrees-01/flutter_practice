@@ -21,6 +21,12 @@ void main() {
     expect(note.quality.isBad, isFalse);
   });
 
+  test('opening theory is a book move, with the opening named', () {
+    final note = judge(start, ['e2e4', 'c7c5', 'g1f3'], 'd7d6');
+    expect(note.quality, MoveQuality.book);
+    expect(note.message, contains('Sicilian'));
+  });
+
   test('allowing mate in one is a blunder, and the coach names the mate', () {
     final note = judge(start, scholar, 'g8f6');
     expect(note.quality, MoveQuality.blunder);
