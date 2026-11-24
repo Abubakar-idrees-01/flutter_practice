@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matemind/board/chess_board.dart';
 import 'package:matemind/main.dart';
+import 'package:matemind/settings/settings.dart';
 
 void main() {
   Future<void> openPassAndPlay(WidgetTester tester) async {
@@ -51,7 +52,9 @@ void main() {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MateMindApp());
+    // The coach thinks on a real background thread, which fake time can't
+    // wait for, so it is off here.
+    await tester.pumpWidget(MateMindApp(settings: AppSettings()..coachTips = false));
     await tester.tap(find.text('Pass & Play'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('1 min'));
