@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:chess/chess.dart' as ch;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../engine/analysis.dart';
@@ -80,6 +81,51 @@ String scoreText(int cp) {
   final pawns = (cp / 100).toStringAsFixed(1);
   return cp >= 0 ? '+$pawns' : '−${pawns.substring(1)}';
 }
+
+/// What the coach needs to judge one move.
+@immutable
+class CoachRequest {
+  const CoachRequest({
+    required this.startFen,
+    required this.movesBefore,
+    required this.played,
+    this.timeMs = 350,
+    this.maxDepth = 64,
+  });
+
+  final String startFen;
+  final List<String> movesBefore;
+  final String played;
+  final int timeMs;
+  final int maxDepth;
+}
+
+/// Looks at the position before and after the move and judges it. The
+/// "after" search is one ply shallower so both views see equally far ahead.
+CoachNote coachMove(CoachRequest r) {
+  final before = evaluatePosition(EvalRequest(
+    startFen: r.startFen,
+    moves: r.movesBefore,
+    timeMs: r.timeMs,
+    maxDepth: r.maxDepth,
+  ));
+  final after = evaluatePosition(EvalRequest(
+    startFen: r.startFen,
+    moves: [...r.movesBefore, r.played],
+    timeMs: r.timeMs * 4, // the depth cap below is what limits it
+    maxDepth: max(1, before.depth - 1),
+  ));
+  return judgeMove(
+    startFen: r.startFen,
+    movesBefore: r.movesBefore,
+    played: r.played,
+    before: before,
+    after: after,
+  );
+}
+
+/// [coachMove] on a background isolate.
+Future<CoachNote> coachMoveInBackground(CoachRequest r) => compute(coachMove, r);
 
 /// Judges [played], the move made after [movesBefore] from [startFen].
 /// [before] is the engine's view before the move, [after] the view after it

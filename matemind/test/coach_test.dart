@@ -1,19 +1,16 @@
 import 'package:chess/chess.dart' as ch;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matemind/coach/coach.dart';
-import 'package:matemind/engine/analysis.dart';
 
-CoachNote judge(String fen, List<String> before, String played) {
-  PositionEval eval(List<String> moves) =>
-      evaluatePosition(EvalRequest(startFen: fen, moves: moves, timeMs: 300));
-  return judgeMove(
-    startFen: fen,
-    movesBefore: before,
-    played: played,
-    before: eval(before),
-    after: eval([...before, played]),
-  );
-}
+CoachNote judge(String fen, List<String> before, String played) => coachMove(
+      CoachRequest(
+        startFen: fen,
+        movesBefore: before,
+        played: played,
+        timeMs: 60000,
+        maxDepth: 5,
+      ),
+    );
 
 void main() {
   const start = ch.Chess.DEFAULT_POSITION;

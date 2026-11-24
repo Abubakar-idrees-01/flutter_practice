@@ -7,11 +7,20 @@ import 'search.dart';
 /// [moves] from [startFen].
 @immutable
 class EvalRequest {
-  const EvalRequest({required this.startFen, required this.moves, this.timeMs = 400});
+  const EvalRequest({
+    required this.startFen,
+    required this.moves,
+    this.timeMs = 400,
+    this.maxDepth = 64,
+  });
 
   final String startFen;
   final List<String> moves;
   final int timeMs;
+
+  /// Tests fix the depth (with a generous [timeMs]) so results never
+  /// depend on how busy the computer is.
+  final int maxDepth;
 }
 
 /// The engine's view of one position.
@@ -43,7 +52,7 @@ PositionEval evaluatePosition(EvalRequest request) {
   for (final uci in request.moves) {
     if (!pos.playUci(uci)) break;
   }
-  final result = Searcher(pos).search(timeMs: request.timeMs);
+  final result = Searcher(pos).search(maxDepth: request.maxDepth, timeMs: request.timeMs);
   return PositionEval(
     best: result.move == 0 ? null : moveToUci(result.move),
     score: result.score,
