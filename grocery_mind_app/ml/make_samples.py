@@ -51,6 +51,7 @@ def main() -> None:
             "model_says": labels[top], "confidence": round(float(p.max()), 3),
             "right": labels[top] == lab, "sure": bool(p.max() >= metrics["threshold"]),
             "raw": r.rel_path,
+            "top3": [[labels[j], round(float(p[j]), 4)] for j in np.argsort(-p)[:3]],
         })
 
     shutil.rmtree(OUT, ignore_errors=True)
@@ -103,7 +104,7 @@ def main() -> None:
         im.thumbnail((480, 480))
         name = os.path.splitext(r["file"])[0] + ".jpg"
         im.save(os.path.join(APP, name), quality=88)
-        manifest.append({"file": name, "label": r["true"]})
+        manifest.append({"file": name, "label": r["true"], "model_top3": r["top3"]})
     json.dump(manifest, open(os.path.join(APP, "samples.json"), "w"), indent=1)
     print(f"{len(rows)} samples ({right} right), {len(manifest)} bundled in the app")
 
