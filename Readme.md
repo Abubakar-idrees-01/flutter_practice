@@ -48,6 +48,12 @@ I will add small projects here as I learn.
 | Todo App      | Practice state and lists           | Planned  |
 | Student App   | Practice multiple screens and data | Planned  |
 
+## App Ideas (for later)
+
+| Idea              | Description                                                                                                                                                          | Status |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Watch Party Audio | Host phone plays a saved movie and sends its sound over Wi-Fi/hotspot to friends' phones, each with their own earbuds. Main challenge: keeping sound in sync with the video. Netflix-type apps block audio capture, so it uses its own video player. | Idea   |
+
 ## Setup
 
 Flutter is being set up on my Linux Mint system.
