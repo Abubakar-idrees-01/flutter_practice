@@ -33,12 +33,22 @@ APP_ASSETS = os.path.join(HERE, "..", "app", "assets", "model")
 MAX_DROP = 0.005
 
 
-def convert(model: keras.Model, mode: str) -> bytes:
-    @tf.function(input_signature=[tf.TensorSpec([1, SIZE, SIZE, 3], tf.float32, name="image")])
-    def serve(image):
-        return {"probs": model(image, training=False)}
+def convert(model: keras.Model, mode: str, work: str) -> bytes:
+    """Keras -> SavedModel (fixed 1x224x224x3 input) -> TFLite.
 
-    conv = tf.lite.TFLiteConverter.from_concrete_functions([serve.get_concrete_function()], model)
+    Going through a SavedModel bakes the trained weights into the file
+    (converting the tf.function directly lost them in Keras 3)."""
+    path = os.path.join(work, "saved_model")
+    if not os.path.exists(path):
+        archive = keras.export.ExportArchive()
+        archive.track(model)
+        archive.add_endpoint(
+            name="serve",
+            fn=lambda image: model(image, training=False),
+            input_signature=[tf.TensorSpec([1, SIZE, SIZE, 3], tf.float32, name="image")],
+        )
+        archive.write_out(path, verbose=False)
+    conv = tf.lite.TFLiteConverter.from_saved_model(path)
     if mode == "fp16":
         conv.optimizations = [tf.lite.Optimize.DEFAULT]
         conv.target_spec.supported_types = [tf.float16]
@@ -82,8 +92,10 @@ def main() -> None:
     keras_acc = float((keras_p.argmax(1) == y).mean())
 
     rows, blobs = [], {}
+    export_dir = os.path.join(run_dir, "export")
+    shutil.rmtree(export_dir, ignore_errors=True)
     for mode in ("fp32", "fp16", "dynamic"):
-        blob = convert(model, mode)
+        blob = convert(model, mode, export_dir)
         blobs[mode] = blob
         p, ms = run_tflite(blob, imgs)
         top3 = float(np.mean([y[i] in np.argsort(-p[i])[:3] for i in range(len(y))]))
