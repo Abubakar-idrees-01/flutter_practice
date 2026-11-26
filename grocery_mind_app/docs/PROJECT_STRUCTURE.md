@@ -30,7 +30,7 @@ grocery_mind_app/
 │   │   └── class_info.json
 │   ├── artifacts/          small results that ARE in git
 │   │   ├── labels.txt          the 65 class names, in model output order
-│   │   ├── grocerymind.tflite  the phone model
+│   │   ├── grocerymind.tflite  the phone model (not in git; the app copy is)
 │   │   ├── data_summary.json
 │   │   ├── charts/             data charts
 │   │   └── eval/main/, eval/official/   metrics.json, per_class.csv, charts

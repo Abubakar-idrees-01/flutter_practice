@@ -1,0 +1,37 @@
+true,predicted,count
+Mandarin,Orange,2
+Pomegranate,Apple,2
+Chocolate,Cake,2
+Chocolate,Candy,2
+Chocolate,Coffee,2
+Cooking Oil,Canned Beans,2
+Spices,Sugar,2
+Spices,Water,2
+Peach,Lemon,1
+Cake,Coffee,1
+Candy,Tea,1
+Canned Fish,Pasta,1
+Cereal,Chocolate,1
+Cereal,Flour,1
+Chips,Nuts,1
+Chocolate,Cereal,1
+Chocolate,Chips,1
+Chocolate,Soda,1
+Chocolate,Tea,1
+Coffee,Chocolate,1
+Jam,Water,1
+Nuts,Cake,1
+Nuts,Canned Corn,1
+Nuts,Spices,1
+Nuts,Tomato Sauce,1
+Pasta,Rice,1
+Pasta,Tea,1
+Rice,Flour,1
+Soda,Chocolate,1
+Soda,Water,1
+Spices,Tomato Sauce,1
+Sugar,Tea,1
+Tomato Sauce,Chocolate,1
+Vinegar,Candy,1
+Vinegar,Tomato Sauce,1
+Water,Soda,1

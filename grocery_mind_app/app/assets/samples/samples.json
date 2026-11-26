@@ -1,0 +1,272 @@
+[
+ {
+  "file": "01_juice.jpg",
+  "label": "Juice",
+  "model_top3": [
+   [
+    "Juice",
+    0.9959
+   ],
+   [
+    "Milk",
+    0.0007
+   ],
+   [
+    "Yoghurt",
+    0.0005
+   ]
+  ]
+ },
+ {
+  "file": "05_apple.jpg",
+  "label": "Apple",
+  "model_top3": [
+   [
+    "Apple",
+    0.9981
+   ],
+   [
+    "Pomegranate",
+    0.0011
+   ],
+   [
+    "Pasta",
+    0.0001
+   ]
+  ]
+ },
+ {
+  "file": "17_candy.jpg",
+  "label": "Candy",
+  "model_top3": [
+   [
+    "Candy",
+    1.0
+   ],
+   [
+    "Plant Milk",
+    0.0
+   ],
+   [
+    "Tea",
+    0.0
+   ]
+  ]
+ },
+ {
+  "file": "31_asparagus.jpg",
+  "label": "Asparagus",
+  "model_top3": [
+   [
+    "Asparagus",
+    0.9898
+   ],
+   [
+    "Ginger",
+    0.004
+   ],
+   [
+    "Pear",
+    0.002
+   ]
+  ]
+ },
+ {
+  "file": "02_plant_milk.jpg",
+  "label": "Plant Milk",
+  "model_top3": [
+   [
+    "Plant Milk",
+    0.9992
+   ],
+   [
+    "Yoghurt",
+    0.0002
+   ],
+   [
+    "Sour Cream",
+    0.0001
+   ]
+  ]
+ },
+ {
+  "file": "06_avocado.jpg",
+  "label": "Avocado",
+  "model_top3": [
+   [
+    "Avocado",
+    0.9961
+   ],
+   [
+    "Melon",
+    0.0005
+   ],
+   [
+    "Jam",
+    0.0004
+   ]
+  ]
+ },
+ {
+  "file": "18_canned_beans.jpg",
+  "label": "Canned Beans",
+  "model_top3": [
+   [
+    "Canned Beans",
+    0.595
+   ],
+   [
+    "Chocolate",
+    0.1411
+   ],
+   [
+    "Candy",
+    0.0647
+   ]
+  ]
+ },
+ {
+  "file": "32_bell_pepper.jpg",
+  "label": "Bell Pepper",
+  "model_top3": [
+   [
+    "Bell Pepper",
+    0.9991
+   ],
+   [
+    "Mandarin",
+    0.0002
+   ],
+   [
+    "Tomato",
+    0.0001
+   ]
+  ]
+ },
+ {
+  "file": "03_sour_milk.jpg",
+  "label": "Sour Milk",
+  "model_top3": [
+   [
+    "Sour Milk",
+    0.9131
+   ],
+   [
+    "Sour Cream",
+    0.0414
+   ],
+   [
+    "Milk",
+    0.0148
+   ]
+  ]
+ },
+ {
+  "file": "07_banana.jpg",
+  "label": "Banana",
+  "model_top3": [
+   [
+    "Banana",
+    0.9975
+   ],
+   [
+    "Carrot",
+    0.0007
+   ],
+   [
+    "Pasta",
+    0.0004
+   ]
+  ]
+ },
+ {
+  "file": "19_canned_fish.jpg",
+  "label": "Canned Fish",
+  "model_top3": [
+   [
+    "Canned Fish",
+    0.8467
+   ],
+   [
+    "Honey",
+    0.0549
+   ],
+   [
+    "Candy",
+    0.025
+   ]
+  ]
+ },
+ {
+  "file": "33_carrot.jpg",
+  "label": "Carrot",
+  "model_top3": [
+   [
+    "Carrot",
+    0.9984
+   ],
+   [
+    "Grapefruit",
+    0.0002
+   ],
+   [
+    "Plum",
+    0.0002
+   ]
+  ]
+ },
+ {
+  "file": "04_yoghurt.jpg",
+  "label": "Yoghurt",
+  "model_top3": [
+   [
+    "Yoghurt",
+    0.9973
+   ],
+   [
+    "Sour Cream",
+    0.0006
+   ],
+   [
+    "Candy",
+    0.0005
+   ]
+  ]
+ },
+ {
+  "file": "08_kiwi.jpg",
+  "label": "Kiwi",
+  "model_top3": [
+   [
+    "Kiwi",
+    0.9982
+   ],
+   [
+    "Sweet Potato",
+    0.0009
+   ],
+   [
+    "Mushroom",
+    0.0002
+   ]
+  ]
+ },
+ {
+  "file": "20_cereal.jpg",
+  "label": "Cereal",
+  "model_top3": [
+   [
+    "Cereal",
+    0.9986
+   ],
+   [
+    "Candy",
+    0.0005
+   ],
+   [
+    "Pasta",
+    0.0003
+   ]
+  ]
+ }
+]

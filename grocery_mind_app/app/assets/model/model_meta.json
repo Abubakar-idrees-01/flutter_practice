@@ -1,0 +1,11 @@
+{
+  "version": "1.0 (2026-11-27)",
+  "architecture": "MobileNetV3-Large 224, ImageNet pre-trained, fine-tuned",
+  "variant": "fp16",
+  "input": "1x224x224x3 float32 RGB, 0..255 (no scaling needed)",
+  "threshold": 0.68,
+  "temperature": 0.65,
+  "test_accuracy": 0.9555,
+  "test_top3": 0.9858,
+  "classes": 65
+}

@@ -4,3 +4,4 @@ GroceryMerged/
 ml/work/
 __pycache__/
 *.pyc
+ml/artifacts/grocerymind.tflite

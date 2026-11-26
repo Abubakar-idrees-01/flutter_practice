@@ -1,0 +1,47 @@
+{
+  "original": {
+    "accuracy": 0.9555,
+    "top3": 0.9858,
+    "mean_confidence": 0.8713
+  },
+  "darker (-40%)": {
+    "accuracy": 0.9464,
+    "top3": 0.9798,
+    "mean_confidence": 0.8381
+  },
+  "brighter (+40%)": {
+    "accuracy": 0.9494,
+    "top3": 0.9869,
+    "mean_confidence": 0.8546
+  },
+  "blurry": {
+    "accuracy": 0.8817,
+    "top3": 0.9555,
+    "mean_confidence": 0.7347
+  },
+  "tilted 20\u00b0": {
+    "accuracy": 0.9393,
+    "top3": 0.9848,
+    "mean_confidence": 0.8344
+  },
+  "heavy JPEG (q=20)": {
+    "accuracy": 0.9141,
+    "top3": 0.9737,
+    "mean_confidence": 0.7732
+  },
+  "item smaller (60%)": {
+    "accuracy": 0.82,
+    "top3": 0.9353,
+    "mean_confidence": 0.6381
+  },
+  "sensor noise": {
+    "accuracy": 0.8524,
+    "top3": 0.9403,
+    "mean_confidence": 0.7015
+  },
+  "less colour (-60%)": {
+    "accuracy": 0.8736,
+    "top3": 0.9626,
+    "mean_confidence": 0.7357
+  }
+}

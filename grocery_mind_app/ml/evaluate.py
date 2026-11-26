@@ -9,8 +9,15 @@ Writes ml/artifacts/eval/<name>/:
   confusions.csv    the most common mix-ups (true -> predicted)
   *.png             charts used in the Eval report
 
-The "Not sure" threshold is chosen on the VALIDATION photos (never on test):
-the lowest confidence at which answered photos are right >= TARGET of the time.
+Calibration: the raw scores are too modest (label smoothing and class weights
+make the model under-confident). A single "temperature" T is fitted on the
+VALIDATION photos so that "90% sure" really means right ~90% of the time:
+    p_calibrated = p ** (1/T), re-normalised      (same ranking, same accuracy)
+export_tflite.py bakes T into the phone model.
+
+The "Not sure" threshold is then chosen on the calibrated VALIDATION scores
+(never on test): the lowest confidence at which answered photos are right
+>= TARGET of the time.
 """
 from __future__ import annotations
 
@@ -29,7 +36,7 @@ import chart_style as cs  # noqa: E402
 from chart_style import plt  # noqa: E402
 from train import ART, WORK, split_indices  # noqa: E402
 
-TARGET = 0.95  # answered photos should be right at least 95% of the time (on val)
+TARGET = 0.98  # answered photos should be right at least 98% of the time (on val)
 
 
 def predict(model, x: np.ndarray, idx: np.ndarray, batch: int = 64) -> np.ndarray:
@@ -54,6 +61,21 @@ def choose_threshold(p: np.ndarray, y: np.ndarray) -> tuple[float, pd.DataFrame]
     ok = curve[curve.accuracy_answered >= TARGET]
     t = float(ok.threshold.iloc[0]) if len(ok) else 0.5
     return t, curve
+
+
+def apply_temperature(p: np.ndarray, t: float) -> np.ndarray:
+    q = np.power(np.clip(p, 1e-12, 1.0), 1.0 / t)
+    return q / q.sum(1, keepdims=True)
+
+
+def fit_temperature(p: np.ndarray, y: np.ndarray) -> float:
+    """T that minimises the negative log-likelihood on (validation) photos."""
+    best_t, best = 1.0, np.inf
+    for t in np.round(np.arange(0.20, 2.01, 0.01), 2):
+        nll = -np.log(apply_temperature(p, t)[np.arange(len(y)), y] + 1e-12).mean()
+        if nll < best:
+            best_t, best = float(t), nll
+    return best_t
 
 
 def ece(p: np.ndarray, y: np.ndarray, bins: int = 10) -> tuple[float, pd.DataFrame]:
@@ -89,13 +111,18 @@ def main() -> None:
     sp = split_indices(meta, info["split"])
     model = keras.models.load_model(os.path.join(run_dir, "best.keras"))
 
-    pv, pt = predict(model, x, sp["val"]), predict(model, x, sp["test"])
+    pv_raw, pt_raw = predict(model, x, sp["val"]), predict(model, x, sp["test"])
     yv, yt = y[sp["val"]], y[sp["test"]]
-    np.save(os.path.join(run_dir, "test_probs.npy"), pt)
+    temp = fit_temperature(pv_raw, yv)
+    ece_raw, _ = ece(pt_raw, yt)
+    pv, pt = apply_temperature(pv_raw, temp), apply_temperature(pt_raw, temp)
+    np.save(os.path.join(run_dir, "test_probs_raw.npy"), pt_raw)
+    np.save(os.path.join(run_dir, "test_probs.npy"), pt)  # calibrated, = what the phone gives
     pred = pt.argmax(1)
     conf = pt.max(1)
 
     thr, curve = choose_threshold(pv, yv)
+    curve.to_csv(os.path.join(out, "threshold_curve_val.csv"), index=False)
     answered = conf >= thr
     e, rel = ece(pt, yt)
     test_meta = meta.iloc[sp["test"]].reset_index(drop=True)
@@ -123,6 +150,8 @@ def main() -> None:
         "test_accuracy_when_answered": round(float((pred[answered] == yt[answered]).mean()), 4),
         "test_mistakes_caught_by_threshold": round(
             float((~answered[pred != yt]).mean()) if (pred != yt).any() else 1.0, 4),
+        "temperature": temp,
+        "expected_calibration_error_before": round(ece_raw, 4),
         "expected_calibration_error": round(e, 4),
         "train": info,
     }
@@ -220,15 +249,22 @@ def charts(out, metrics, per, pairs, curve, thr, rel, pt, yt, test_meta, labels,
     plt.close(fig)
 
     # 5) Calibration: is "80% sure" right 80% of the time?
-    fig, ax = plt.subplots(figsize=(4.6, 4.2))
+    fig, ax = plt.subplots(figsize=(5.2, 4.4))
     ax.plot([0, 100], [0, 100], color=cs.MUTED, lw=1, ls="--", label="perfect")
-    ax.plot(rel.confidence * 100, rel.accuracy * 100, color=cs.ACCENT, lw=2, marker="o", ms=6, label="model")
+    ax.plot(rel.confidence * 100, rel.accuracy * 100, color=cs.GRID, lw=1.5, zorder=1)
+    ax.scatter(rel.confidence * 100, rel.accuracy * 100, s=20 + 300 * rel["count"] / rel["count"].max(),
+               color=cs.ACCENT, edgecolors="white", linewidths=1.5, zorder=3, label="model (dot size = photos)")
+    for _, r in rel.iterrows():
+        if r["count"] < 30:
+            ax.annotate(f"n={int(r['count'])}", (r.confidence * 100, r.accuracy * 100), fontsize=6.5,
+                        color=cs.MUTED, xytext=(5, -10), textcoords="offset points")
     ax.set_xlabel("model's confidence (%)")
     ax.set_ylabel("actually right (%)")
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.legend(loc="upper left")
-    ax.set_title(f"Calibration (ECE {metrics['expected_calibration_error'] * 100:.1f}%)")
+    ax.set_title(f"Calibration (ECE {metrics['expected_calibration_error'] * 100:.1f}%, "
+                 f"was {metrics['expected_calibration_error_before'] * 100:.1f}%)")
     fig.savefig(os.path.join(out, "calibration.png"))
     plt.close(fig)
 

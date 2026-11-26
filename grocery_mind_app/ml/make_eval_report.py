@@ -201,7 +201,7 @@ def main() -> None:
             star = " ✅" if v["variant"] == tfl["chosen"] else ""
             w(f"| {v['variant']}{star} | {v['size_mb']} MB | {pct(v['accuracy'])} | {pct(v['top3'])} | "
               f"{pct(v['same_top1_as_keras'])} | {v['max_prob_difference']:.3f} | {v['median_ms_4_threads_laptop']} |")
-        w(f"\n✅ = shipped in the app: the smallest version within 0.5 points of the laptop model.\n")
+        w(f"\n✅ = shipped in the app: the smallest version that loses at most 0.2 points and gives the same first answer as the laptop model on at least 99.5% of photos.\n")
         w("**Preprocessing:** the app prepares photos in Dart, training did it in Python. The app's test "
           "suite feeds the same photos to both and compares all 150,528 numbers:\n")
         w("| Photo | Mean difference (0–255 scale) |\n| --- | ---: |")
