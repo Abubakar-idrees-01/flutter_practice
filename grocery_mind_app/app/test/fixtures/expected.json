@@ -1,0 +1,34 @@
+{
+ "square.jpg": {
+  "source": "test/Banana/Banana_00001.jpg",
+  "mean": [
+   121.422,
+   98.978,
+   59.264
+  ]
+ },
+ "portrait.jpg": {
+  "source": "test/Arla-Medium-Fat-Milk/Arla-Medium-Fat-Milk_00006.jpg",
+  "mean": [
+   140.718,
+   125.217,
+   105.424
+  ]
+ },
+ "bars.png": {
+  "source": "test/beans/beans_00001.png",
+  "mean": [
+   132.933,
+   134.265,
+   102.234
+  ]
+ },
+ "large.jpg": {
+  "source": "square.jpg enlarged to 1400 px",
+  "mean": [
+   121.383,
+   98.98,
+   59.261
+  ]
+ }
+}

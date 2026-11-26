@@ -80,14 +80,15 @@ img.Image centerSquare(img.Image image) {
   );
 }
 
-/// Shrinking uses area averaging (smooth, close to Pillow's resize used in
-/// training); enlarging small pictures uses linear interpolation.
+/// Picks the resize that best matches Pillow's (used in training), measured
+/// in test/preprocess_test.dart: linear for small shrinks (up to 2x), area
+/// averaging for big camera photos (keeps fine detail from turning to noise).
 img.Image resizeTo(img.Image image, int size) {
   return img.copyResize(
     image,
     width: size,
     height: size,
-    interpolation: image.width > size ? img.Interpolation.average : img.Interpolation.linear,
+    interpolation: image.width > size * 2 ? img.Interpolation.average : img.Interpolation.linear,
   );
 }
 
