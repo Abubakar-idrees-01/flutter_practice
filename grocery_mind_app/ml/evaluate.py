@@ -115,6 +115,7 @@ def main() -> None:
         "balanced_accuracy": round(float(np.mean([(pred[yt == c] == c).mean()
                                                   for c in np.unique(yt)])), 4),
         "accuracy_by_source": {k: round(v, 4) for k, v in by_source.items()},
+        "test_images_by_source": {k: int(v) for k, v in test_meta.groupby("source").size().items()},
         "accuracy_by_category": {k: round(v, 4) for k, v in by_cat.items()},
         "threshold": thr,
         "threshold_target_val_accuracy": TARGET,
