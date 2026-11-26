@@ -12,7 +12,7 @@ ticked as they land on `main`.
 ## Phase 1 — Clean the data
 - [x] 104 classes → 65 general classes (`ml/class_map.csv`)
 - [x] Grey letterbox bars cut off, centre-square crop, 224 px (`ml/prepare_data.py`)
-- [ ] Data report with charts
+- [x] Data report with charts (`ml/data_report.py` → `ml/artifacts/charts/data_*.png`)
 
 ## Phase 2 — Train
 - [ ] Baseline (frozen backbone + new head)

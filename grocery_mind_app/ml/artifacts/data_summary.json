@@ -1,0 +1,36 @@
+{
+  "classes": 65,
+  "photos": 9890,
+  "per_split": {
+    "test": 989,
+    "train": 6923,
+    "val": 1978
+  },
+  "per_category_classes": {
+    "Dairy & Drinks": 6,
+    "Fruit": 20,
+    "Pantry": 23,
+    "Vegetables": 16
+  },
+  "per_category_photos": {
+    "Dairy & Drinks": 1745,
+    "Fruit": 2370,
+    "Pantry": 4469,
+    "Vegetables": 1306
+  },
+  "smallest_classes": {
+    "Asparagus": 35,
+    "Ginger": 38,
+    "Beetroot": 40,
+    "Papaya": 42,
+    "Cabbage": 43
+  },
+  "largest_classes": {
+    "Milk": 372,
+    "Candy": 372,
+    "Juice": 495,
+    "Yoghurt": 549,
+    "Apple": 576
+  },
+  "imbalance_ratio": 16.5
+}
