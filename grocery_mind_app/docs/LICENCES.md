@@ -11,7 +11,7 @@ Checked on 2026-11-27.
 
 1. Studying, coursework, portfolio, a private repo: fine.
 2. Putting the app on the Play Store: either
-   - retrain without the 23 Freiburg classes (one setting in `ml/train.py`), or
+   - retrain without the 23 Freiburg classes (`./py.sh prepare_data.py --drop-source freiburg`, then train again), or
    - collect our own photos for those classes (better — local Pakistani brands), or
    - email the Freiburg authors for written permission.
 3. The `samples/` folder holds a few dataset photos for testing. The repo is

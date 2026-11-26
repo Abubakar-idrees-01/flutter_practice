@@ -12,11 +12,12 @@ Output (in ml/work/, not committed - it is ~1.5 GB):
   meta.csv        one row per image: path, label, label_id, category, split...
 And in ml/artifacts/: labels.txt (one class name per line, model output order).
 
-Run:  ../.venv/bin/python prepare_data.py
+Run:  ./py.sh prepare_data.py                        (all 65 classes)
+      ./py.sh prepare_data.py --drop-source freiburg  (42 classes, MIT data only)
 """
 from __future__ import annotations
 
-import csv
+import argparse
 import os
 from concurrent.futures import ProcessPoolExecutor
 
@@ -58,6 +59,10 @@ def load(path: str) -> np.ndarray:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--drop-source", choices=["freiburg", "klasson"],
+                    help="leave out one source dataset (e.g. freiburg before selling the app)")
+    args = ap.parse_args()
     os.makedirs(WORK, exist_ok=True)
     os.makedirs(ART, exist_ok=True)
 
@@ -73,6 +78,8 @@ def main() -> None:
         df = df.assign(split=split)
         frames.append(df)
     meta = pd.concat(frames, ignore_index=True)
+    if args.drop_source:
+        meta = meta[meta.source != args.drop_source].reset_index(drop=True)
     meta = meta.rename(columns={"label": "original_label"})
     meta["label"] = meta.original_label.map(to_label)
     meta["category"] = meta.label.map(to_cat)

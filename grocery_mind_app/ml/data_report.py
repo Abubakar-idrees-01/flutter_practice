@@ -1,7 +1,7 @@
 """Step 1b: charts and numbers that describe the cleaned dataset.
 
 Writes ml/artifacts/charts/data_*.png and ml/artifacts/data_summary.json.
-Run after prepare_data.py:  ../.venv/bin/python data_report.py
+Run after prepare_data.py:  ./py.sh data_report.py
 """
 import json
 import os

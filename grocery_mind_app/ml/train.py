@@ -15,7 +15,7 @@ Splits (--split):
              training photos. Freiburg photos keep the random split. Only used
              to measure how well the model generalises (see evaluate.py).
 
-Run:  ../.venv/bin/python train.py --split random --name main
+Run:  ./py.sh train.py --split random --name main
 """
 from __future__ import annotations
 

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" font-family="Segoe UI, Roboto, Arial, sans-serif">
+<rect width="900" height="300" fill="white"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1E6B4A"/></marker></defs>
+<text x="450.0" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#1b1f1c">From photo to answer — all on the phone, no internet</text>
+<rect x="11.0" y="80" width="150" height="150" rx="16" fill="#f6f4ee" stroke="#1E6B4A" stroke-width="1.5"/>
+<circle cx="35.0" cy="104" r="13" fill="#1E6B4A"/><text x="35.0" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="white">1</text>
+<text x="86.0" y="148" text-anchor="middle" font-size="17" font-weight="700" fill="#1b1f1c">Photo</text>
+<text x="86.0" y="174" text-anchor="middle" font-size="13" fill="#5e655f">camera or gallery</text>
+<line x1="164.0" y1="155.0" x2="190.0" y2="155.0" stroke="#1E6B4A" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="193.0" y="80" width="150" height="150" rx="16" fill="#f6f4ee" stroke="#1E6B4A" stroke-width="1.5"/>
+<circle cx="217.0" cy="104" r="13" fill="#1E6B4A"/><text x="217.0" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="white">2</text>
+<text x="268.0" y="148" text-anchor="middle" font-size="17" font-weight="700" fill="#1b1f1c">Prepare</text>
+<text x="268.0" y="174" text-anchor="middle" font-size="13" fill="#5e655f">centre square,</text>
+<text x="268.0" y="192" text-anchor="middle" font-size="13" fill="#5e655f">224 × 224 pixels</text>
+<line x1="346.0" y1="155.0" x2="372.0" y2="155.0" stroke="#1E6B4A" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="375.0" y="80" width="150" height="150" rx="16" fill="#e3f0e8" stroke="#1E6B4A" stroke-width="1.5"/>
+<circle cx="399.0" cy="104" r="13" fill="#1E6B4A"/><text x="399.0" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="white">3</text>
+<text x="450.0" y="148" text-anchor="middle" font-size="17" font-weight="700" fill="#1b1f1c">MobileNetV3</text>
+<text x="450.0" y="174" text-anchor="middle" font-size="13" fill="#5e655f">looks for shapes,</text>
+<text x="450.0" y="192" text-anchor="middle" font-size="13" fill="#5e655f">colours, textures</text>
+<line x1="528.0" y1="155.0" x2="554.0" y2="155.0" stroke="#1E6B4A" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="557.0" y="80" width="150" height="150" rx="16" fill="#e3f0e8" stroke="#1E6B4A" stroke-width="1.5"/>
+<circle cx="581.0" cy="104" r="13" fill="#1E6B4A"/><text x="581.0" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="white">4</text>
+<text x="632.0" y="148" text-anchor="middle" font-size="17" font-weight="700" fill="#1b1f1c">65 scores</text>
+<text x="632.0" y="174" text-anchor="middle" font-size="13" fill="#5e655f">one per item,</text>
+<text x="632.0" y="192" text-anchor="middle" font-size="13" fill="#5e655f">add up to 100%</text>
+<line x1="710.0" y1="155.0" x2="736.0" y2="155.0" stroke="#1E6B4A" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="739.0" y="80" width="150" height="150" rx="16" fill="#fff3d6" stroke="#1E6B4A" stroke-width="1.5"/>
+<circle cx="763.0" cy="104" r="13" fill="#1E6B4A"/><text x="763.0" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="white">5</text>
+<text x="814.0" y="148" text-anchor="middle" font-size="17" font-weight="700" fill="#1b1f1c">Answer</text>
+<text x="814.0" y="174" text-anchor="middle" font-size="13" fill="#5e655f">best ≥ threshold?</text>
+<text x="814.0" y="192" text-anchor="middle" font-size="13" fill="#5e655f">yes → name it</text>
+<text x="814.0" y="210" text-anchor="middle" font-size="13" fill="#5e655f">no → “Not sure”</text>
+<text x="450.0" y="272" text-anchor="middle" font-size="13" fill="#5e655f">Steps 2–4 run in a background thread in about a tenth of a second. The photo never leaves the phone.</text>
+</svg>
