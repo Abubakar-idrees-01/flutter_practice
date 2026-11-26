@@ -1,0 +1,6 @@
+# Big / local-only things
+GroceryMerged/
+.venv/
+ml/work/
+__pycache__/
+*.pyc
