@@ -47,6 +47,8 @@ I will add small projects here as I learn.
 | Calculator    | Practice layouts and user input    | Planned  |
 | Todo App      | Practice state and lists           | Planned  |
 | Student App   | Practice multiple screens and data | Planned  |
+| MateMind      | Chess app: bots, training, online play (`matemind/`) | Building |
+| GroceryMind   | Grocery photo scanner with an on-device AI model (`grocery_mind_app/`) | Building |
 
 ## App Ideas (for later)
 
