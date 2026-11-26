@@ -1,0 +1,33 @@
+{
+  "keras_accuracy": 0.1577,
+  "variants": [
+    {
+      "variant": "fp32",
+      "size_mb": 0.22,
+      "accuracy": 0.0566,
+      "top3": 0.0516,
+      "same_top1_as_keras": 0.0435,
+      "max_prob_difference": NaN,
+      "median_ms_4_threads_laptop": 151.6
+    },
+    {
+      "variant": "fp16",
+      "size_mb": 0.22,
+      "accuracy": 0.0566,
+      "top3": 0.0516,
+      "same_top1_as_keras": 0.0435,
+      "max_prob_difference": NaN,
+      "median_ms_4_threads_laptop": 109.6
+    },
+    {
+      "variant": "dynamic",
+      "size_mb": 0.22,
+      "accuracy": 0.0566,
+      "top3": 0.0516,
+      "same_top1_as_keras": 0.0435,
+      "max_prob_difference": NaN,
+      "median_ms_4_threads_laptop": 156.6
+    }
+  ],
+  "chosen": "fp32"
+}

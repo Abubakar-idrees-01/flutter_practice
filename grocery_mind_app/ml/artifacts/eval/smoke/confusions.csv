@@ -1,0 +1,315 @@
+true,predicted,count
+Yoghurt,Plant Milk,35
+Milk,Plant Milk,21
+Apple,Pear,20
+Juice,Plant Milk,20
+Apple,Mandarin,17
+Tomato,Mandarin,16
+Melon,Pear,15
+Cereal,Candy,15
+Tea,Candy,14
+Milk,Juice,12
+Chocolate,Candy,11
+Spices,Candy,11
+Cake,Candy,9
+Rice,Candy,9
+Bell Pepper,Mandarin,8
+Sour Cream,Plant Milk,8
+Chips,Candy,8
+Coffee,Candy,8
+Tomato Sauce,Candy,8
+Bell Pepper,Pear,7
+Candy,Sugar,7
+Flour,Candy,7
+Vinegar,Coffee,7
+Water,Sugar,7
+Mandarin,Pear,6
+Orange,Grapefruit,6
+Pasta,Candy,6
+Water,Candy,6
+Apple,Grapefruit,5
+Mango,Pear,5
+Watermelon,Nectarine,5
+Cucumber,Carrot,5
+Potato,Grapefruit,5
+Zucchini,Carrot,5
+Sour Milk,Plant Milk,5
+Yoghurt,Juice,5
+Candy,Chocolate,5
+Jam,Juice,5
+Jam,Soda,5
+Soda,Juice,5
+Vinegar,Candy,5
+Banana,Juice,4
+Kiwi,Apple,4
+Kiwi,Pear,4
+Lemon,Grapefruit,4
+Papaya,Pear,4
+Pear,Grapefruit,4
+Leek,Carrot,4
+Mushroom,Apple,4
+Sweet Potato,Apple,4
+Juice,Yoghurt,4
+Plant Milk,Yoghurt,4
+Canned Fish,Candy,4
+Coffee,Chocolate,4
+Cooking Oil,Jam,4
+Honey,Candy,4
+Soda,Candy,4
+Avocado,Carrot,3
+Grapefruit,Pear,3
+Lime,Mandarin,3
+Lime,Pear,3
+Mandarin,Grapefruit,3
+Melon,Nectarine,3
+Peach,Grapefruit,3
+Watermelon,Pear,3
+Tomato,Chocolate,3
+Milk,Yoghurt,3
+Candy,Juice,3
+Candy,Chips,3
+Canned Beans,Chips,3
+Canned Beans,Coffee,3
+Canned Fish,Sugar,3
+Cereal,Juice,3
+Cereal,Sugar,3
+Chips,Honey,3
+Honey,Coffee,3
+Jam,Coffee,3
+Nuts,Juice,3
+Nuts,Candy,3
+Nuts,Sugar,3
+Pasta,Coffee,3
+Soda,Jam,3
+Sugar,Candy,3
+Tea,Water,3
+Apple,Potato,2
+Avocado,Apple,2
+Avocado,Juice,2
+Banana,Carrot,2
+Lemon,Pear,2
+Lemon,Leek,2
+Melon,Orange,2
+Nectarine,Juice,2
+Orange,Mandarin,2
+Orange,Pear,2
+Orange,Leek,2
+Passion Fruit,Apple,2
+Passion Fruit,Mandarin,2
+Peach,Mandarin,2
+Pineapple,Nectarine,2
+Pineapple,Bell Pepper,2
+Pineapple,Canned Beans,2
+Plum,Juice,2
+Asparagus,Juice,2
+Bell Pepper,Apple,2
+Cabbage,Pear,2
+Carrot,Apple,2
+Ginger,Honey,2
+Onion,Apple,2
+Onion,Grapefruit,2
+Onion,Nectarine,2
+Tomato,Bell Pepper,2
+Cake,Chocolate,2
+Cake,Sugar,2
+Canned Beans,Candy,2
+Canned Beans,Jam,2
+Canned Beans,Sugar,2
+Canned Corn,Coffee,2
+Canned Corn,Sugar,2
+Chips,Sugar,2
+Chocolate,Yoghurt,2
+Chocolate,Chips,2
+Chocolate,Sugar,2
+Coffee,Juice,2
+Coffee,Honey,2
+Coffee,Nuts,2
+Coffee,Water,2
+Cooking Oil,Candy,2
+Cooking Oil,Coffee,2
+Cooking Oil,Soda,2
+Cooking Oil,Vinegar,2
+Flour,Sugar,2
+Nuts,Chips,2
+Pasta,Chips,2
+Pasta,Nuts,2
+Rice,Yoghurt,2
+Rice,Jam,2
+Soda,Chips,2
+Soda,Coffee,2
+Spices,Juice,2
+Spices,Coffee,2
+Sugar,Nuts,2
+Sugar,Water,2
+Tea,Juice,2
+Tea,Yoghurt,2
+Tea,Chocolate,2
+Tomato Sauce,Coffee,2
+Tomato Sauce,Honey,2
+Tomato Sauce,Soda,2
+Vinegar,Jam,2
+Water,Juice,2
+Water,Coffee,2
+Water,Cooking Oil,2
+Water,Spices,2
+Apple,Leek,1
+Avocado,Grapefruit,1
+Avocado,Peach,1
+Banana,Grapefruit,1
+Banana,Aubergine,1
+Banana,Bell Pepper,1
+Banana,Canned Beans,1
+Grapefruit,Mandarin,1
+Grapefruit,Nectarine,1
+Grapefruit,Leek,1
+Kiwi,Peach,1
+Lemon,Mandarin,1
+Lime,Leek,1
+Mandarin,Apple,1
+Mango,Apple,1
+Mango,Mandarin,1
+Melon,Leek,1
+Melon,Juice,1
+Melon,Water,1
+Nectarine,Apple,1
+Nectarine,Grapefruit,1
+Nectarine,Peach,1
+Nectarine,Pear,1
+Nectarine,Yoghurt,1
+Passion Fruit,Melon,1
+Passion Fruit,Juice,1
+Peach,Apple,1
+Peach,Nectarine,1
+Peach,Pear,1
+Plum,Nectarine,1
+Plum,Peach,1
+Pomegranate,Grapefruit,1
+Pomegranate,Mandarin,1
+Pomegranate,Orange,1
+Pomegranate,Peach,1
+Pomegranate,Pear,1
+Pomegranate,Yoghurt,1
+Watermelon,Bell Pepper,1
+Watermelon,Carrot,1
+Asparagus,Candy,1
+Aubergine,Grapefruit,1
+Aubergine,Bell Pepper,1
+Aubergine,Carrot,1
+Beetroot,Grapefruit,1
+Beetroot,Carrot,1
+Beetroot,Plant Milk,1
+Beetroot,Candy,1
+Bell Pepper,Jam,1
+Cabbage,Melon,1
+Cabbage,Nectarine,1
+Cucumber,Juice,1
+Garlic,Apple,1
+Garlic,Juice,1
+Garlic,Honey,1
+Garlic,Nuts,1
+Garlic,Water,1
+Ginger,Apple,1
+Ginger,Nectarine,1
+Leek,Tea,1
+Mushroom,Grapefruit,1
+Mushroom,Carrot,1
+Mushroom,Honey,1
+Onion,Juice,1
+Onion,Honey,1
+Potato,Apple,1
+Potato,Pear,1
+Potato,Juice,1
+Potato,Nuts,1
+Sweet Potato,Carrot,1
+Sweet Potato,Honey,1
+Tomato,Apple,1
+Tomato,Peach,1
+Tomato,Juice,1
+Zucchini,Grapefruit,1
+Juice,Nuts,1
+Juice,Sugar,1
+Juice,Tea,1
+Milk,Candy,1
+Milk,Spices,1
+Plant Milk,Juice,1
+Sour Cream,Yoghurt,1
+Cake,Yoghurt,1
+Cake,Honey,1
+Cake,Water,1
+Candy,Mandarin,1
+Candy,Plant Milk,1
+Candy,Honey,1
+Candy,Rice,1
+Candy,Spices,1
+Candy,Tea,1
+Canned Beans,Soda,1
+Canned Beans,Tea,1
+Canned Corn,Beetroot,1
+Canned Corn,Juice,1
+Canned Corn,Candy,1
+Canned Corn,Chips,1
+Canned Corn,Honey,1
+Canned Fish,Juice,1
+Canned Fish,Honey,1
+Canned Fish,Jam,1
+Canned Fish,Spices,1
+Cereal,Nectarine,1
+Cereal,Plant Milk,1
+Cereal,Coffee,1
+Cereal,Honey,1
+Cereal,Nuts,1
+Cereal,Spices,1
+Chips,Mandarin,1
+Chips,Coffee,1
+Chips,Spices,1
+Chocolate,Mandarin,1
+Chocolate,Passion Fruit,1
+Chocolate,Juice,1
+Chocolate,Honey,1
+Chocolate,Water,1
+Coffee,Soda,1
+Coffee,Spices,1
+Coffee,Tea,1
+Cooking Oil,Juice,1
+Cooking Oil,Pasta,1
+Flour,Cooking Oil,1
+Flour,Honey,1
+Honey,Juice,1
+Honey,Plant Milk,1
+Honey,Yoghurt,1
+Honey,Soda,1
+Honey,Water,1
+Jam,Apple,1
+Jam,Candy,1
+Jam,Cooking Oil,1
+Jam,Water,1
+Nuts,Grapefruit,1
+Nuts,Mandarin,1
+Nuts,Honey,1
+Nuts,Spices,1
+Nuts,Water,1
+Pasta,Juice,1
+Pasta,Cereal,1
+Pasta,Honey,1
+Pasta,Sugar,1
+Rice,Melon,1
+Rice,Spices,1
+Soda,Honey,1
+Spices,Chips,1
+Spices,Honey,1
+Spices,Soda,1
+Spices,Tea,1
+Spices,Water,1
+Sugar,Canned Fish,1
+Sugar,Chocolate,1
+Sugar,Cooking Oil,1
+Tea,Chips,1
+Tomato Sauce,Juice,1
+Tomato Sauce,Jam,1
+Tomato Sauce,Tea,1
+Vinegar,Chips,1
+Vinegar,Spices,1
+Water,Apple,1
+Water,Plant Milk,1
+Water,Chips,1
+Water,Jam,1
