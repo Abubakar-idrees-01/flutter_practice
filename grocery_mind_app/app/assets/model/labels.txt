@@ -1,0 +1,65 @@
+Apple
+Avocado
+Banana
+Grapefruit
+Kiwi
+Lemon
+Lime
+Mandarin
+Mango
+Melon
+Nectarine
+Orange
+Papaya
+Passion Fruit
+Peach
+Pear
+Pineapple
+Plum
+Pomegranate
+Watermelon
+Asparagus
+Aubergine
+Beetroot
+Bell Pepper
+Cabbage
+Carrot
+Cucumber
+Garlic
+Ginger
+Leek
+Mushroom
+Onion
+Potato
+Sweet Potato
+Tomato
+Zucchini
+Juice
+Milk
+Plant Milk
+Sour Cream
+Sour Milk
+Yoghurt
+Cake
+Candy
+Canned Beans
+Canned Corn
+Canned Fish
+Cereal
+Chips
+Chocolate
+Coffee
+Cooking Oil
+Flour
+Honey
+Jam
+Nuts
+Pasta
+Rice
+Soda
+Spices
+Sugar
+Tea
+Tomato Sauce
+Vinegar
+Water
