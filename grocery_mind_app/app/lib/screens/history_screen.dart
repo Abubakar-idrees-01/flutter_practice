@@ -111,7 +111,7 @@ class _Row extends StatelessWidget {
                 Text(
                   entry.correctedTo != null
                       ? 'You corrected it · model said ${entry.label}'
-                      : '${(entry.confidence * 100).round()}% sure',
+                      : '${(entry.confidence * 100).round().clamp(0, 99)}% sure',
                   style: TextStyle(
                       color: entry.correctedTo != null ? AppColors.amber : AppColors.inkSoft, fontSize: 13),
                 ),

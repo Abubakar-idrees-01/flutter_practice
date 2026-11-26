@@ -115,7 +115,6 @@ Future<AppStore> _store({bool filled = false}) async {
       store.addScan(top[0] as String, (top[1] as num).toDouble(),
           thumbnail: bytes, time: now.subtract(Duration(minutes: 7 * (6 - i))));
     }
-    store.correct(store.history[2], store.history[2].label == 'Apple' ? 'Pear' : 'Apple');
     for (final item in ['Milk', 'Banana', 'Atta', 'Tomato']) {
       store.addToList(item);
     }
@@ -147,7 +146,7 @@ void main() {
       final scan = _scanFor(s, c.threshold);
       final entry = store.addScan(scan.result.top.label, scan.result.top.confidence);
       final photo = File('assets/samples/${s['file']}').readAsBytesSync();
-      await tester.pumpWidget(_framed(store, c, ResultScreen(photo: photo, scan: scan, entry: entry)));
+      await tester.pumpWidget(_framed(store, c, ResultScreen(key: ValueKey(name), photo: photo, scan: scan, entry: entry)));
       await _shot(tester, name);
       if (name == '2_result') {
         await tester.drag(find.byType(ListView), const Offset(0, -520));

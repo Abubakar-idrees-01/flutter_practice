@@ -4,7 +4,8 @@ class Guess {
   final String label;
   final double confidence;
 
-  int get percent => (confidence * 100).round();
+  /// Shown to people. Never "100%": a model is never certain.
+  int get percent => (confidence * 100).round().clamp(0, 99);
 }
 
 /// How the app should present a scan.

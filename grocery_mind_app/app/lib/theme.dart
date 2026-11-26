@@ -14,13 +14,16 @@ class AppColors {
   static const red = Color(0xFFC6402F);
 }
 
+/// Android's own font. Named explicitly so every text style uses it.
+const appFont = 'Roboto';
+
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: AppColors.green,
     primary: AppColors.green,
     surface: AppColors.paper,
   );
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+  final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: appFont);
   final text = base.textTheme.apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.paper,
@@ -36,6 +39,7 @@ ThemeData buildTheme() {
       foregroundColor: AppColors.ink,
       centerTitle: false,
       titleTextStyle: TextStyle(
+          fontFamily: appFont,
           fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.ink, letterSpacing: -0.4),
     ),
     cardTheme: CardThemeData(
@@ -51,7 +55,7 @@ ThemeData buildTheme() {
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(56),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: appFont, fontSize: 16, fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -60,7 +64,7 @@ ThemeData buildTheme() {
         foregroundColor: AppColors.green,
         side: const BorderSide(color: AppColors.green, width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: appFont, fontSize: 16, fontWeight: FontWeight.w700),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -68,7 +72,7 @@ ThemeData buildTheme() {
       indicatorColor: AppColors.greenSoft,
       surfaceTintColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.all(
-          const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          const TextStyle(fontFamily: appFont, fontSize: 12, fontWeight: FontWeight.w600)),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );

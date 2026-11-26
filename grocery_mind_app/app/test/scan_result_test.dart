@@ -20,6 +20,12 @@ void main() {
         Verdict.confident);
   });
 
+  test('shown percent never claims 100%', () {
+    expect(const Guess('Apple', 0.999).percent, 99);
+    expect(const Guess('Apple', 1.0).percent, 99);
+    expect(const Guess('Apple', 0.004).percent, 0);
+  });
+
   test('wrong number of scores is an error, not a silent mix-up', () {
     expect(() => ScanResult.fromProbabilities([0.5, 0.5], labels, threshold: 0.5),
         throwsArgumentError);
