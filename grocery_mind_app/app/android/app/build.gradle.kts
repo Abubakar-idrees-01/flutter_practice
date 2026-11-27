@@ -29,6 +29,14 @@ android {
         versionName = flutter.versionName
     }
 
+    // Store the native libraries (TensorFlow Lite) compressed inside the APK:
+    // the download shrinks from ~33 MB to ~18 MB; Android unpacks them on install.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
