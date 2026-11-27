@@ -121,6 +121,21 @@ Keras (laptop) model accuracy: 95.5%.
 
 The leftover difference comes from different JPEG decoders and is far smaller than the random brightness changes the model was trained to ignore (section 5).
 
+## On a real Android device
+
+The release APK was installed on an Android emulator (sdk_gphone16k_x86_64 (Android 17)) and a script (`ml/device_check.py`) scanned all bundled sample photos through the app's own screens, reading the answers from Android's accessibility tree:
+
+| Check | Result |
+| --- | --- |
+| Same first answer as the laptop | **15 / 15** |
+| Same top-3 in the same order | 14 / 15 |
+| Biggest difference in a shown percentage | 9 points |
+| Median time per scan (decode + prepare + model) | 609 ms on the emulator |
+
+Confident answers (99%) were identical. The few-point differences appear only on photos the model is unsure about, where the tiny Dart-vs-Python resize difference above is enough to move a score; the first answer never changed. The emulator ran on a laptop that was busy training at the same time, so a real phone should be faster.
+
+<div class="shots"><img src="img/screens/emulator_result.png" alt="Result on the Android emulator"></div>
+
 # 8. Conclusions and next steps
 
 1. **Good enough to demo and to learn from**: high top-3, and the "Not sure" rule turns most mistakes into a choice of three.
