@@ -154,11 +154,13 @@ Code layout and how to rebuild everything: see **Project structure**.
 
 1. **It only knows 65 items.** Show it a shoe and it will still pick the
    closest grocery — usually with low confidence, so "Not sure".
-2. **Shop photos from Sweden and Germany.** Local brands, desi vegetables
+2. **Real-life accuracy is lower than 95.6%.** On photos from a *different
+   shop visit* the model is right about 89% of the time (Eval report, section 6).
+3. **Shop photos from Sweden and Germany.** Local brands, desi vegetables
    (karela, bhindi, tinda…) and kitchen photos are new to it. Expect lower
    accuracy there until we add our own photos.
-3. **One item per photo.** It names one thing, it does not find many items in
+4. **One item per photo.** It names one thing, it does not find many items in
    a picture (that would be *object detection*, a bigger project).
-4. **Pantry classes = packaging.** It recognises "a coffee pack", not the brand
+5. **Pantry classes = packaging.** It recognises "a coffee pack", not the brand
    or the exact product.
-5. **Nutrition values are typical, rounded values** — packaged foods vary.
+6. **Nutrition values are typical, rounded values** — packaged foods vary.

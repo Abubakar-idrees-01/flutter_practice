@@ -1,0 +1,48 @@
+{
+  "model": "official",
+  "split": "official",
+  "test_images": 2931,
+  "accuracy": 0.8973,
+  "top3": 0.9659,
+  "top5": 0.9812,
+  "macro_f1": 0.867,
+  "balanced_accuracy": 0.8676,
+  "accuracy_by_source": {
+    "freiburg": 0.917,
+    "klasson": 0.8938
+  },
+  "test_images_by_source": {
+    "freiburg": 446,
+    "klasson": 2485
+  },
+  "accuracy_by_category": {
+    "Dairy & Drinks": 0.9654,
+    "Fruit": 0.8254,
+    "Pantry": 0.917,
+    "Vegetables": 0.9284
+  },
+  "threshold": 0.85,
+  "threshold_target_val_accuracy": 0.98,
+  "test_coverage_at_threshold": 0.81,
+  "test_accuracy_when_answered": 0.9676,
+  "test_mistakes_caught_by_threshold": 0.7442,
+  "temperature": 0.65,
+  "expected_calibration_error_before": 0.1109,
+  "expected_calibration_error": 0.0159,
+  "train": {
+    "name": "official",
+    "split": "official",
+    "train_images": 5769,
+    "val_images": 1190,
+    "head_epochs": 5,
+    "ft_epochs": 10,
+    "unfreeze_from": "expanded_conv_10",
+    "minutes_total": 154.1,
+    "minutes_head": 16.6,
+    "best_val": {
+      "accuracy": 0.905,
+      "loss": 0.8153,
+      "top3": 0.9689
+    }
+  }
+}

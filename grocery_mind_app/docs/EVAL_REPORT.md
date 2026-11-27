@@ -11,12 +11,13 @@ date: November 2026
 | How often is the first guess right? | **95.5%** of 989 test photos |
 | How often is the right answer in the top 3? | **98.6%** |
 | Fair across rare and common items? (macro-F1) | **96.2%** |
+| Harder test: photos from a *different shop visit* | **89.4%** on fruit, vegetables, dairy & drinks (vs 99.1% on the normal test) |
 | "Not sure" threshold | **68%** confidence |
 | With the threshold: answered / right when answered | 94.5% answered, **98.0%** of those right |
 | Mistakes turned into "Not sure" | 56.8% of all mistakes |
 | Phone model | fp16 TFLite, **6.16 MB**, 13.1 ms per photo on this laptop's CPU, same answer as the laptop model on 100.0% of photos |
 
-> **In one sentence:** on photos like the ones it learned from, GroceryMind names the item correctly about 96 times out of 100 and has the right answer in its top 3 about 99 times out of 100. 
+> **In one sentence:** on photos like the ones it learned from, GroceryMind names the item correctly about 96 times out of 100 and has the right answer in its top 3 about 99 times out of 100. On a truly new shop visit it drops to about 89 — that is the more realistic number for your own photos.
 
 # 1. What was tested, and how
 
@@ -97,6 +98,17 @@ Calibration checks whether "80% sure" really means right 80% of the time. The ex
 | less colour (-60%) | 87.4% | -8.2 | 96.3% |
 
 Biggest weakness: **item smaller (60%)** and **sensor noise**. Training used random brightness, contrast, zoom and small rotations, which is why those cost little. Advice in the app ("fill the frame", "good light") targets the weak spots.
+
+# 6. The harder test: a new shop visit
+
+The Grocery Store Dataset authors published their own split, where the test photos were taken on **different shop visits** than the training photos. We trained a second model (same recipe) on that split and tested it on those photos. Pantry (Freiburg) photos keep the random split, so only the fruit / vegetable / dairy & drinks numbers are compared.
+
+| Test | Fruit, veg, dairy & drinks accuracy | Test photos |
+| --- | ---: | ---: |
+| Normal random split (the app's model) | 99.1% | 543 |
+| New shop visit (official split) | **89.4%** | 2485 |
+
+The gap (9.7 points) is the "same day, same shop" bonus of the random split. **Expect numbers closer to the second row on your own photos** — and lower again for items, brands and kitchens the model has never seen.
 
 # 7. Phone vs laptop — is the app's model the same model?
 

@@ -1,0 +1,66 @@
+label,category,precision,recall,f1,test_photos
+Apple,Fruit,0.851,0.971,0.907,276
+Avocado,Fruit,0.884,0.95,0.916,40
+Banana,Fruit,0.936,1.0,0.967,44
+Grapefruit,Fruit,0.446,0.971,0.611,34
+Kiwi,Fruit,0.822,0.822,0.822,45
+Lemon,Fruit,0.92,0.561,0.697,41
+Lime,Fruit,0.6,0.1,0.171,30
+Mandarin,Fruit,0.738,0.662,0.698,68
+Mango,Fruit,0.786,0.355,0.489,31
+Melon,Fruit,0.97,0.916,0.942,107
+Nectarine,Fruit,0.824,0.4,0.538,35
+Orange,Fruit,0.537,0.393,0.454,56
+Papaya,Fruit,0.677,1.0,0.808,21
+Passion Fruit,Fruit,0.714,0.37,0.488,27
+Peach,Fruit,1.0,0.944,0.971,36
+Pear,Fruit,0.85,1.0,0.919,108
+Pineapple,Fruit,0.962,1.0,0.98,25
+Plum,Fruit,0.8,0.909,0.851,22
+Pomegranate,Fruit,0.92,0.92,0.92,25
+Watermelon,Fruit,0.938,0.978,0.957,46
+Asparagus,Vegetables,0.824,1.0,0.903,14
+Aubergine,Vegetables,0.957,1.0,0.978,22
+Beetroot,Vegetables,0.895,1.0,0.944,17
+Bell Pepper,Vegetables,1.0,0.991,0.995,110
+Cabbage,Vegetables,1.0,1.0,1.0,19
+Carrot,Vegetables,1.0,0.952,0.976,42
+Cucumber,Vegetables,0.9,0.667,0.766,27
+Garlic,Vegetables,0.852,0.92,0.885,25
+Ginger,Vegetables,0.6,0.8,0.686,15
+Leek,Vegetables,0.905,0.905,0.905,21
+Mushroom,Vegetables,0.944,0.872,0.907,39
+Onion,Vegetables,1.0,0.838,0.912,37
+Potato,Vegetables,0.977,0.977,0.977,43
+Sweet Potato,Vegetables,1.0,0.704,0.826,27
+Tomato,Vegetables,0.961,0.99,0.975,100
+Zucchini,Vegetables,0.9,0.931,0.915,29
+Juice,Dairy & Drinks,0.986,0.995,0.991,219
+Milk,Dairy & Drinks,0.981,0.963,0.972,164
+Plant Milk,Dairy & Drinks,0.988,0.899,0.941,89
+Sour Cream,Dairy & Drinks,0.972,0.854,0.909,41
+Sour Milk,Dairy & Drinks,1.0,0.789,0.882,19
+Yoghurt,Dairy & Drinks,0.915,0.996,0.954,249
+Cake,Pantry,0.789,0.938,0.857,16
+Candy,Pantry,0.857,0.973,0.911,37
+Canned Beans,Pantry,0.778,1.0,0.875,14
+Canned Corn,Pantry,1.0,1.0,1.0,9
+Canned Fish,Pantry,1.0,0.909,0.952,11
+Cereal,Pantry,1.0,0.929,0.963,28
+Chips,Pantry,1.0,1.0,1.0,18
+Chocolate,Pantry,0.875,0.677,0.764,31
+Coffee,Pantry,0.875,0.966,0.918,29
+Cooking Oil,Pantry,1.0,0.857,0.923,14
+Flour,Pantry,1.0,0.909,0.952,11
+Honey,Pantry,1.0,1.0,1.0,18
+Jam,Pantry,1.0,0.958,0.979,24
+Nuts,Pantry,1.0,0.765,0.867,17
+Pasta,Pantry,0.938,0.882,0.909,17
+Rice,Pantry,0.824,0.933,0.875,15
+Soda,Pantry,0.85,0.944,0.895,18
+Spices,Pantry,1.0,0.85,0.919,20
+Sugar,Pantry,0.846,0.917,0.88,12
+Tea,Pantry,0.824,1.0,0.903,28
+Tomato Sauce,Pantry,0.75,0.882,0.811,17
+Vinegar,Pantry,1.0,0.875,0.933,16
+Water,Pantry,0.962,0.962,0.962,26

@@ -24,7 +24,7 @@ ticked as they land on `main`.
 - [x] Per class, mix-ups, category confusion, example mistakes
 - [x] Calibration (temperature 0.65, ECE 8.8% → 1.2%) and "Not sure" threshold 68%
 - [x] Robustness: darker/brighter/blur/tilt/JPEG/smaller item/noise/colour
-- [ ] Harder "new shop visit" test (official Klasson split) — training now
+- [x] Harder "new shop visit" test (official Klasson split): **89.4%** on fruit/veg/dairy & drinks (vs 99.1% random split)
 - [x] Eval report written from the numbers (`ml/make_eval_report.py`)
 
 ## Phase 4 — Phone model

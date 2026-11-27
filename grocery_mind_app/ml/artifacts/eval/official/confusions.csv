@@ -1,0 +1,124 @@
+true,predicted,count
+Nectarine,Apple,21
+Orange,Grapefruit,20
+Mandarin,Orange,16
+Orange,Mandarin,12
+Mango,Pear,10
+Lime,Apple,9
+Plant Milk,Yoghurt,9
+Mango,Apple,8
+Mandarin,Grapefruit,7
+Lemon,Grapefruit,6
+Lime,Grapefruit,6
+Apple,Pear,5
+Passion Fruit,Plum,5
+Lemon,Mandarin,4
+Onion,Kiwi,4
+Milk,Yoghurt,4
+Sour Cream,Yoghurt,4
+Sour Milk,Yoghurt,4
+Lemon,Orange,3
+Lime,Mango,3
+Melon,Papaya,3
+Melon,Watermelon,3
+Cucumber,Zucchini,3
+Mushroom,Garlic,3
+Chocolate,Coffee,3
+Apple,Pomegranate,2
+Lemon,Melon,2
+Lemon,Canned Beans,2
+Lime,Avocado,2
+Lime,Lemon,2
+Lime,Papaya,2
+Lime,Passion Fruit,2
+Mango,Papaya,2
+Melon,Kiwi,2
+Passion Fruit,Apple,2
+Passion Fruit,Avocado,2
+Passion Fruit,Nectarine,2
+Peach,Apple,2
+Pomegranate,Apple,2
+Cucumber,Asparagus,2
+Cucumber,Leek,2
+Cucumber,Tomato,2
+Garlic,Ginger,2
+Ginger,Beetroot,2
+Leek,Banana,2
+Sweet Potato,Ginger,2
+Zucchini,Cucumber,2
+Milk,Juice,2
+Sour Cream,Milk,2
+Chocolate,Cake,2
+Chocolate,Candy,2
+Chocolate,Tea,2
+Nuts,Tomato Sauce,2
+Apple,Nectarine,1
+Avocado,Banana,1
+Avocado,Lime,1
+Grapefruit,Apple,1
+Kiwi,Avocado,1
+Kiwi,Grapefruit,1
+Kiwi,Papaya,1
+Kiwi,Passion Fruit,1
+Kiwi,Pear,1
+Kiwi,Pineapple,1
+Kiwi,Ginger,1
+Kiwi,Mushroom,1
+Lemon,Lime,1
+Lime,Pear,1
+Melon,Pear,1
+Orange,Melon,1
+Orange,Juice,1
+Passion Fruit,Grapefruit,1
+Passion Fruit,Kiwi,1
+Passion Fruit,Aubergine,1
+Passion Fruit,Ginger,1
+Passion Fruit,Plant Milk,1
+Passion Fruit,Sour Cream,1
+Plum,Apple,1
+Plum,Cake,1
+Watermelon,Papaya,1
+Bell Pepper,Tomato,1
+Carrot,Pear,1
+Carrot,Ginger,1
+Ginger,Asparagus,1
+Mushroom,Papaya,1
+Mushroom,Ginger,1
+Onion,Mushroom,1
+Onion,Chocolate,1
+Potato,Passion Fruit,1
+Sweet Potato,Kiwi,1
+Sweet Potato,Potato,1
+Sweet Potato,Tomato,1
+Sweet Potato,Milk,1
+Sweet Potato,Yoghurt,1
+Sweet Potato,Rice,1
+Tomato,Apple,1
+Juice,Yoghurt,1
+Yoghurt,Garlic,1
+Cake,Coffee,1
+Candy,Tea,1
+Canned Fish,Pasta,1
+Cereal,Canned Beans,1
+Cereal,Chocolate,1
+Chocolate,Soda,1
+Coffee,Chocolate,1
+Cooking Oil,Canned Beans,1
+Cooking Oil,Tomato Sauce,1
+Flour,Sugar,1
+Jam,Soda,1
+Nuts,Cake,1
+Nuts,Candy,1
+Pasta,Rice,1
+Pasta,Tea,1
+Rice,Candy,1
+Soda,Water,1
+Spices,Candy,1
+Spices,Sugar,1
+Spices,Tomato Sauce,1
+Sugar,Tea,1
+Tomato Sauce,Rice,1
+Tomato Sauce,Tea,1
+Vinegar,Candy,1
+Vinegar,Tomato Sauce,1
+Water,Soda,1
