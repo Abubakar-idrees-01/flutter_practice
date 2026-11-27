@@ -6,7 +6,7 @@ date: November 2026
 
 # Install on an Android phone
 
-1. Copy `app-arm64-v8a-release.apk` to the phone (USB cable, Google Drive, or
+1. Copy `app-arm64-v8a-release.apk` (in `grocery_mind_app/app/build/app/outputs/flutter-apk/`) to the phone (USB cable, Google Drive, or
    WhatsApp it to yourself).
 2. Tap the file. Android asks to **allow installs from this source** — allow it
    once (Settings → Apps → Special access → Install unknown apps).
