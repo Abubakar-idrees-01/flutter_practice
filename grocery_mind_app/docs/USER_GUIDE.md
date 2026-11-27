@@ -20,6 +20,12 @@ The app needs **no internet** and **no account**. The first time you tap
 
 # Scan something
 
+<div class="shots">
+<img src="img/screens/1_home.png" alt="Scan screen">
+<img src="img/screens/2_result.png" alt="A sure answer">
+<img src="img/screens/3_not_sure.png" alt="Not sure">
+</div>
+
 1. Open the **Scan** tab.
 2. Tap **Take a photo** (or **Choose from gallery**).
 3. Wait a moment — the answer appears.
@@ -68,6 +74,12 @@ well; packets of brands it has never seen (e.g. Pakistani brands) will be
 harder — see "Limits" in *How it works*.
 
 # Other screens
+
+<div class="shots">
+<img src="img/screens/2b_result_info.png" alt="Info card and top 3">
+<img src="img/screens/4_history.png" alt="History">
+<img src="img/screens/6_about.png" alt="How it works">
+</div>
 
 * **History** — your last 60 scans with small photos. Corrected scans say
   "You corrected it · model said …". Bin icon clears it.

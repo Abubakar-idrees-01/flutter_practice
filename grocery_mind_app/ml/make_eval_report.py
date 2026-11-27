@@ -118,9 +118,13 @@ def main() -> None:
       f"Training took {tr['minutes_total']:.0f} minutes on a 4-core laptop CPU.\n")
     if curve:
         w(f"![]({curve})\n")
-        w("Validation accuracy (orange) climbs in stage A and gets a second boost when fine-tuning starts. "
-          "Training accuracy is measured on *augmented* photos (flipped, zoomed, darker…), which are harder, "
-          "so it can sit below validation — that is expected, not a bug.\n")
+        h = pd.read_csv(os.path.join(WORK, "runs", "main", "history.csv"))
+        w(f"In stage A, training accuracy (blue) sits *below* validation (orange): training photos are "
+          f"augmented — flipped, zoomed, darkened — so they are harder. Fine-tuning gives validation a big "
+          f"boost ({h.val_accuracy.iloc[tr['head_epochs'] - 1] * 100:.0f}% → {h.val_accuracy.max() * 100:.1f}%). "
+          f"By the end, training accuracy is {h.accuracy.iloc[-1] * 100:.1f}% while validation levels off near "
+          f"{h.val_accuracy.max() * 100:.0f}%: the model has started to memorise its training photos (mild "
+          "overfitting). More rounds would not help much — **more and more varied photos would.**\n")
 
     w("# 2. Accuracy by category and by item\n")
     w("| Category | Classes | Test accuracy |\n| --- | ---: | ---: |")
@@ -144,8 +148,13 @@ def main() -> None:
     w(f"![]({REL}/eval/main/confusions.png)\n")
     top = conf.head(6)
     w("Top mix-ups: " + "; ".join(f"**{r.true} → {r.predicted}** ({r['count']})" for _, r in top.iterrows()) + ".")
-    w(" These are hard even for people from one photo: look-alike fruit (peach / nectarine, orange / "
-      "mandarin / grapefruit), cartons that differ mainly by their text, and similar-looking packets.\n")
+    wrong_cat = per.assign(missed=(per.recall * per.test_photos).rsub(per.test_photos))
+    share = wrong_cat.groupby("category").missed.sum()
+    share = (share / share.sum()).sort_values(ascending=False)
+    w(f" {pct(share.iloc[0], 0)} of all mistakes are in **{share.index[0]}**: packets of chocolate, candy, cake "
+      "and coffee share shapes, colours and shop shelves, and the Freiburg photos are small (224 px) and often "
+      "show several products. In fruit and vegetables the few mistakes are true look-alikes "
+      "(mandarin vs orange, a red pomegranate vs a red apple).\n")
     w(f"![]({REL}/eval/main/mistakes.png)\n")
 
     w("# 4. Knowing when it does not know\n")

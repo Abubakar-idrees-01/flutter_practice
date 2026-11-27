@@ -63,9 +63,18 @@ The app sorts the 65 scores and keeps the **top 3**.
 * If it is **below**, the app says **"Not sure"** and shows the top 3 as
   buttons. A wrong confident answer is worse than an honest "not sure".
 
-The threshold is not a guess: it was chosen on the validation photos as the
-lowest confidence where answered photos are right at least 95% of the time
-(see the Eval report).
+Two details make these numbers honest:
+
+* **Calibration.** Straight out of training, the model's scores were too
+  modest — when it said "80%" it was right more often than 80%. One number, the
+  *temperature* (0.65), was fitted on the validation photos to fix this and is
+  built into the phone model. Now "90% sure" means right about 90% of the time
+  (calibration error fell from 8.8% to 1.2%).
+* **The threshold is 68%.** It was chosen on the validation photos as the
+  lowest confidence where answered photos are right at least 98% of the time.
+  On the test photos the app then answers 94.5% of photos, is right on 98% of
+  those, and turns more than half of its mistakes into "Not sure".
+* The app never shows "100% sure" — it caps at 99%.
 
 ## Step 5: You can correct it
 
@@ -117,8 +126,10 @@ Tricks that help with a small, uneven dataset:
 | **Dropout** (30%) | Randomly hides features while training, so it cannot rely on one clue |
 | **Early stopping + best checkpoint** | Keeps the version that did best on validation photos, not the last one |
 
-Everything runs on a laptop CPU (no graphics card) — about 7 minutes per round
-for stage A and a bit more for stage B.
+Everything ran on a 4-core laptop CPU (no graphics card): about 6 minutes per
+round, **98 minutes in total** for 5 + 10 rounds. Validation accuracy went from
+75% after the first round to 86% at the end of stage A and **95.3%** after
+fine-tuning.
 
 ## From laptop model to phone model
 

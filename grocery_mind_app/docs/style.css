@@ -31,3 +31,5 @@ blockquote p { margin: 4px 0; }
 .pagebreak { break-before: page; }
 nav#TOC { background: var(--paper); border-radius: 10px; padding: 8px 16px; margin-bottom: 18px; font-size: 9.6pt; }
 nav#TOC ul { padding-left: 18px; margin: 4px 0; }
+.shots { display: flex; gap: 10px; justify-content: center; margin: 10px 0 16px; break-inside: avoid; }
+.shots img { width: 31%; max-height: none; margin: 0; border: 1px solid var(--line); border-radius: 10px; }

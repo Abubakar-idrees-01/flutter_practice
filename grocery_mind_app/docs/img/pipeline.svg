@@ -31,5 +31,5 @@
 <text x="814.0" y="174" text-anchor="middle" font-size="13" fill="#5e655f">best ≥ threshold?</text>
 <text x="814.0" y="192" text-anchor="middle" font-size="13" fill="#5e655f">yes → name it</text>
 <text x="814.0" y="210" text-anchor="middle" font-size="13" fill="#5e655f">no → “Not sure”</text>
-<text x="450.0" y="272" text-anchor="middle" font-size="13" fill="#5e655f">Steps 2–4 run in a background thread in about a tenth of a second. The photo never leaves the phone.</text>
+<text x="450.0" y="272" text-anchor="middle" font-size="13" fill="#5e655f">Steps 2–4 run in a background thread in a fraction of a second. The photo never leaves the phone.</text>
 </svg>

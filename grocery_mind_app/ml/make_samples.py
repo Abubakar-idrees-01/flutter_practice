@@ -102,8 +102,14 @@ def main() -> None:
     for r in chosen:
         im = Image.open(os.path.join(RAW, r["raw"])).convert("RGB")
         im.thumbnail((480, 480))
-        name = os.path.splitext(r["file"])[0] + ".jpg"
-        im.save(os.path.join(APP, name), quality=88)
+        # PNG sources stay PNG: JPEG would blur their flat grey bars, the bars
+        # would no longer be trimmed and the app would see a different picture.
+        if r["raw"].lower().endswith(".png"):
+            name = os.path.splitext(r["file"])[0] + ".png"
+            im.save(os.path.join(APP, name), optimize=True)
+        else:
+            name = os.path.splitext(r["file"])[0] + ".jpg"
+            im.save(os.path.join(APP, name), quality=88)
         manifest.append({"file": name, "label": r["true"], "model_top3": r["top3"]})
     json.dump(manifest, open(os.path.join(APP, "samples.json"), "w"), indent=1)
     print(f"{len(rows)} samples ({right} right), {len(manifest)} bundled in the app")

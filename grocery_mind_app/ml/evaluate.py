@@ -208,6 +208,7 @@ def charts(out, metrics, per, pairs, curve, thr, rel, pt, yt, test_meta, labels,
         for i, (_, _, c) in enumerate(top):
             ax.text(c + 0.1, i, str(c), va="center", fontsize=7.5, color=cs.MUTED)
         ax.grid(axis="y", visible=False)
+        ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
         ax.set_xlabel("test photos  (true item → what the model said)")
         ax.set_title("Most common mix-ups")
         fig.savefig(os.path.join(out, "confusions.png"))

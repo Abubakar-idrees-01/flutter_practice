@@ -36,7 +36,7 @@
   ]
  },
  {
-  "file": "17_candy.jpg",
+  "file": "17_candy.png",
   "label": "Candy",
   "model_top3": [
    [
@@ -108,7 +108,7 @@
   ]
  },
  {
-  "file": "18_canned_beans.jpg",
+  "file": "18_canned_beans.png",
   "label": "Canned Beans",
   "model_top3": [
    [
@@ -180,7 +180,7 @@
   ]
  },
  {
-  "file": "19_canned_fish.jpg",
+  "file": "19_canned_fish.png",
   "label": "Canned Fish",
   "model_top3": [
    [
@@ -252,7 +252,7 @@
   ]
  },
  {
-  "file": "20_cereal.jpg",
+  "file": "20_cereal.png",
   "label": "Cereal",
   "model_top3": [
    [
