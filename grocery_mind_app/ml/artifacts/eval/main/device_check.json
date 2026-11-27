@@ -1,0 +1,535 @@
+{
+ "samples": 15,
+ "same_top1": 15,
+ "same_top3_order": 14,
+ "max_percent_diff": 9,
+ "median_phone_ms": 609,
+ "device": "sdk_gphone16k_x86_64 (Android 17)",
+ "rows": [
+  {
+   "file": "01_juice.jpg",
+   "true": "Juice",
+   "phone": [
+    [
+     "Juice",
+     99
+    ],
+    [
+     "Milk",
+     0
+    ],
+    [
+     "Yoghurt",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Juice",
+     99
+    ],
+    [
+     "Milk",
+     0
+    ],
+    [
+     "Yoghurt",
+     0
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 0,
+   "phone_ms": 970
+  },
+  {
+   "file": "05_apple.jpg",
+   "true": "Apple",
+   "phone": [
+    [
+     "Apple",
+     99
+    ],
+    [
+     "Pomegranate",
+     0
+    ],
+    [
+     "Pasta",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Apple",
+     99
+    ],
+    [
+     "Pomegranate",
+     0
+    ],
+    [
+     "Pasta",
+     0
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 0,
+   "phone_ms": 1420
+  },
+  {
+   "file": "17_candy.png",
+   "true": "Candy",
+   "phone": [
+    [
+     "Candy",
+     99
+    ],
+    [
+     "Plant Milk",
+     0
+    ],
+    [
+     "Tea",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Candy",
+     99
+    ],
+    [
+     "Plant Milk",
+     0
+    ],
+    [
+     "Tea",
+     0
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 0,
+   "phone_ms": 998
+  },
+  {
+   "file": "31_asparagus.jpg",
+   "true": "Asparagus",
+   "phone": [
+    [
+     "Asparagus",
+     98
+    ],
+    [
+     "Ginger",
+     1
+    ],
+    [
+     "Pear",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Asparagus",
+     99
+    ],
+    [
+     "Ginger",
+     0
+    ],
+    [
+     "Pear",
+     0
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 1,
+   "phone_ms": 399
+  },
+  {
+   "file": "02_plant_milk.jpg",
+   "true": "Plant Milk",
+   "phone": [
+    [
+     "Plant Milk",
+     99
+    ],
+    [
+     "Yoghurt",
+     0
+    ],
+    [
+     "Sour Cream",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Plant Milk",
+     99
+    ],
+    [
+     "Yoghurt",
+     0
+    ],
+    [
+     "Sour Cream",
+     0
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 0,
+   "phone_ms": 1283
+  },
+  {
+   "file": "06_avocado.jpg",
+   "true": "Avocado",
+   "phone": [
+    [
+     "Avocado",
+     99
+    ],
+    [
+     "Melon",
+     0
+    ],
+    [
+     "Jam",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Avocado",
+     99
+    ],
+    [
+     "Melon",
+     0
+    ],
+    [
+     "Jam",
+     0
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 0,
+   "phone_ms": 348
+  },
+  {
+   "file": "18_canned_beans.png",
+   "true": "Canned Beans",
+   "phone": [
+    [
+     "Canned Beans",
+     67
+    ],
+    [
+     "Chocolate",
+     12
+    ],
+    [
+     "Candy",
+     5
+    ]
+   ],
+   "laptop": [
+    [
+     "Canned Beans",
+     60
+    ],
+    [
+     "Chocolate",
+     14
+    ],
+    [
+     "Candy",
+     6
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 7,
+   "phone_ms": 609
+  },
+  {
+   "file": "32_bell_pepper.jpg",
+   "true": "Bell Pepper",
+   "phone": [
+    [
+     "Bell Pepper",
+     99
+    ],
+    [
+     "Mandarin",
+     0
+    ],
+    [
+     "Tomato",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Bell Pepper",
+     99
+    ],
+    [
+     "Mandarin",
+     0
+    ],
+    [
+     "Tomato",
+     0
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 0,
+   "phone_ms": 717
+  },
+  {
+   "file": "03_sour_milk.jpg",
+   "true": "Sour Milk",
+   "phone": [
+    [
+     "Sour Milk",
+     82
+    ],
+    [
+     "Sour Cream",
+     6
+    ],
+    [
+     "Milk",
+     4
+    ]
+   ],
+   "laptop": [
+    [
+     "Sour Milk",
+     91
+    ],
+    [
+     "Sour Cream",
+     4
+    ],
+    [
+     "Milk",
+     1
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 9,
+   "phone_ms": 636
+  },
+  {
+   "file": "07_banana.jpg",
+   "true": "Banana",
+   "phone": [
+    [
+     "Banana",
+     99
+    ],
+    [
+     "Carrot",
+     0
+    ],
+    [
+     "Pasta",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Banana",
+     99
+    ],
+    [
+     "Carrot",
+     0
+    ],
+    [
+     "Pasta",
+     0
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 0,
+   "phone_ms": 416
+  },
+  {
+   "file": "19_canned_fish.png",
+   "true": "Canned Fish",
+   "phone": [
+    [
+     "Canned Fish",
+     86
+    ],
+    [
+     "Honey",
+     5
+    ],
+    [
+     "Candy",
+     2
+    ]
+   ],
+   "laptop": [
+    [
+     "Canned Fish",
+     85
+    ],
+    [
+     "Honey",
+     5
+    ],
+    [
+     "Candy",
+     2
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 1,
+   "phone_ms": 591
+  },
+  {
+   "file": "33_carrot.jpg",
+   "true": "Carrot",
+   "phone": [
+    [
+     "Carrot",
+     99
+    ],
+    [
+     "Grapefruit",
+     0
+    ],
+    [
+     "Plum",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Carrot",
+     99
+    ],
+    [
+     "Grapefruit",
+     0
+    ],
+    [
+     "Plum",
+     0
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 0,
+   "phone_ms": 559
+  },
+  {
+   "file": "04_yoghurt.jpg",
+   "true": "Yoghurt",
+   "phone": [
+    [
+     "Yoghurt",
+     99
+    ],
+    [
+     "Sour Cream",
+     0
+    ],
+    [
+     "Candy",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Yoghurt",
+     99
+    ],
+    [
+     "Sour Cream",
+     0
+    ],
+    [
+     "Candy",
+     0
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 0,
+   "phone_ms": 466
+  },
+  {
+   "file": "08_kiwi.jpg",
+   "true": "Kiwi",
+   "phone": [
+    [
+     "Kiwi",
+     99
+    ],
+    [
+     "Sweet Potato",
+     0
+    ],
+    [
+     "Melon",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Kiwi",
+     99
+    ],
+    [
+     "Sweet Potato",
+     0
+    ],
+    [
+     "Mushroom",
+     0
+    ]
+   ],
+   "same_top3_order": false,
+   "max_percent_diff": null,
+   "phone_ms": 865
+  },
+  {
+   "file": "20_cereal.png",
+   "true": "Cereal",
+   "phone": [
+    [
+     "Cereal",
+     99
+    ],
+    [
+     "Candy",
+     0
+    ],
+    [
+     "Pasta",
+     0
+    ]
+   ],
+   "laptop": [
+    [
+     "Cereal",
+     99
+    ],
+    [
+     "Candy",
+     0
+    ],
+    [
+     "Pasta",
+     0
+    ]
+   ],
+   "same_top3_order": true,
+   "max_percent_diff": 0,
+   "phone_ms": 314
+  }
+ ]
+}

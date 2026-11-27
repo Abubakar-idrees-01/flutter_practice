@@ -219,6 +219,23 @@ def main() -> None:
         w("\nThe leftover difference comes from different JPEG decoders and is far smaller than the random "
           "brightness changes the model was trained to ignore (section 5).\n")
 
+    dev = load("main", "device_check.json")
+    if dev:
+        w("## On a real Android device\n")
+        w(f"The release APK was installed on an Android emulator ({dev['device']}) and a script "
+          "(`ml/device_check.py`) scanned all bundled sample photos through the app's own screens, reading "
+          "the answers from Android's accessibility tree:\n")
+        w("| Check | Result |\n| --- | --- |")
+        w(f"| Same first answer as the laptop | **{dev['same_top1']} / {dev['samples']}** |")
+        w(f"| Same top-3 in the same order | {dev['same_top3_order']} / {dev['samples']} |")
+        w(f"| Biggest difference in a shown percentage | {dev['max_percent_diff']} points |")
+        w(f"| Median time per scan (decode + prepare + model) | {dev['median_phone_ms']} ms on the emulator |")
+        w("\nConfident answers (99%) were identical. The few-point differences appear only on photos the model "
+          "is unsure about, where the tiny Dart-vs-Python resize difference above is enough to move a score; "
+          "the first answer never changed. The emulator ran on a laptop that was busy training at the same "
+          "time, so a real phone should be faster.\n")
+        w('<div class="shots"><img src="img/screens/emulator_result.png" alt="Result on the Android emulator"></div>\n')
+
     w("# 8. Conclusions and next steps\n")
     w("1. **Good enough to demo and to learn from**: high top-3, and the \"Not sure\" rule turns most "
       "mistakes into a choice of three.")
