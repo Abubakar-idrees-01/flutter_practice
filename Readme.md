@@ -49,6 +49,7 @@ I will add small projects here as I learn.
 | Student App   | Practice multiple screens and data | Planned  |
 | MateMind      | Chess app: bots, training, online play (`matemind/`) | Building |
 | GroceryMind   | Grocery photo scanner with an on-device AI model (`grocery_mind_app/`) | Building |
+| SkinSight     | Skin rash photo checker (chickenpox, measles, mpox) with an on-device AI model (`Infectious Skin Disease/`) | Building |
 
 ## App Ideas (for later)
 

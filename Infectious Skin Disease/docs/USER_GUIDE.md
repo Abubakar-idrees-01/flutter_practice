@@ -20,8 +20,10 @@ date: November 2026
 The first time, the app explains what it is and what it is not. Tick
 **"I understand…"** and tap **Start**.
 
-![](img/screens/0_welcome.png){width=32%} ![](img/screens/1_home.png){width=32%}
-
+<div class="shots">
+<img src="img/screens/0_welcome.png" alt="">
+<img src="img/screens/1_home.png" alt="">
+</div>
 # Check a photo
 
 1. Tap **Take a photo**, or **Choose from gallery** for a photo you already have.
@@ -38,8 +40,11 @@ The first time, the app explains what it is and what it is not. Tick
 
 # Read the answer
 
-![](img/screens/2_result.png){width=32%} ![](img/screens/2_result_more.png){width=32%} ![](img/screens/3_not_sure.png){width=32%}
-
+<div class="shots">
+<img src="img/screens/2_result.png" alt="">
+<img src="img/screens/2_result_more.png" alt="">
+<img src="img/screens/3_not_sure.png" alt="">
+</div>
 * **"Looks most like …"** means one of the four classes is clearly ahead.
   The percentage is that class's share of the score.
 * **"Not sure"** means none of the four is clearly ahead. This often happens
@@ -54,8 +59,11 @@ The first time, the app explains what it is and what it is not. Tick
 
 # History and Learn
 
-![](img/screens/4_history.png){width=32%} ![](img/screens/5_learn.png){width=32%} ![](img/screens/6_measles.png){width=32%}
-
+<div class="shots">
+<img src="img/screens/4_history.png" alt="">
+<img src="img/screens/5_learn.png" alt="">
+<img src="img/screens/6_measles.png" alt="">
+</div>
 * **History** keeps your last 50 checks with a small picture, on this phone
   only. Tap a check to add what the doctor said. Use the bin icon to delete
   everything.
