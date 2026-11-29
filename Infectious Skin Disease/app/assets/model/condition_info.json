@@ -1,0 +1,88 @@
+[
+  {
+    "name": "Chickenpox",
+    "local": "Lakra Kakra (لاکڑا کاکڑا)",
+    "cause": "Varicella-zoster virus",
+    "summary": "A very itchy rash of red spots that fill with clear fluid, burst and crust over. New spots keep coming for a few days, so spots at different stages are seen side by side. Most common in children.",
+    "signs": [
+      "Itchy red spots that turn into small fluid-filled blisters, then scabs",
+      "Often starts on the chest, back or face, then spreads",
+      "Fever, tiredness and loss of appetite a day or two before the rash"
+    ],
+    "spread": "Spreads easily through the air and by touching the blisters. Contagious from 1–2 days before the rash until every blister has crusted over (usually about 5 days).",
+    "what_to_do": [
+      "See a doctor to confirm, especially for babies, adults, pregnant women or anyone with a weak immune system",
+      "Stay home from school or work until all blisters have crusted",
+      "Keep nails short and try not to scratch, to avoid infection and scars",
+      "There is a vaccine; ask your doctor"
+    ],
+    "urgent": [
+      "Skin around the blisters becomes red, hot, swollen or painful",
+      "Trouble breathing, a stiff neck, confusion or very high fever",
+      "The person is pregnant, a newborn, or has a weak immune system"
+    ]
+  },
+  {
+    "name": "Measles",
+    "local": "Khasra (خسرہ)",
+    "cause": "Measles virus",
+    "summary": "A flat, blotchy red rash that usually starts at the hairline and face and moves down the body. It comes a few days after a high fever, cough, runny nose and red, watery eyes. Measles is very contagious and can be serious.",
+    "signs": [
+      "High fever, cough, runny nose and red, watery eyes first",
+      "3–5 days later, a red blotchy rash starting on the face and hairline",
+      "Tiny white spots inside the mouth may appear before the rash"
+    ],
+    "spread": "One of the most contagious diseases: it spreads through the air and can stay in a room for up to 2 hours. Contagious from about 4 days before to 4 days after the rash appears.",
+    "what_to_do": [
+      "Phone the doctor or clinic BEFORE you go, so they can keep others safe",
+      "Stay away from other people, especially babies and pregnant women",
+      "Drink plenty of fluids and rest",
+      "The MMR vaccine prevents measles; check that the family is vaccinated"
+    ],
+    "urgent": [
+      "Trouble breathing, chest pain or a cough that gets worse",
+      "Drowsiness, confusion, fits (seizures) or a very bad headache",
+      "Not drinking, very little urine, or the person is a baby"
+    ]
+  },
+  {
+    "name": "Monkeypox",
+    "display": "Mpox (monkeypox)",
+    "local": "Mpox (ایم پاکس)",
+    "cause": "Monkeypox virus",
+    "summary": "Firm spots or sores that go through stages: flat, raised, filled with fluid, then pus, then a crust. The sores are often deep, round and can be painful. They can appear on the face, hands, feet, mouth or genitals.",
+    "signs": [
+      "Firm, round sores, often with a dip in the middle, which later crust",
+      "Fever, headache, muscle aches and back pain",
+      "Swollen lymph nodes (lumps in the neck, armpits or groin)"
+    ],
+    "spread": "Spreads through close contact with a person's sores, body fluids or breath, and through things they used (bedding, towels). A person is contagious until all sores have healed and new skin has formed.",
+    "what_to_do": [
+      "Contact a doctor or your local health service and tell them you are worried about mpox",
+      "Avoid close contact with others until you have advice; cover the sores",
+      "Do not share towels, bedding or clothes; wash hands often",
+      "Testing (a swab of a sore) is the only way to know for sure"
+    ],
+    "urgent": [
+      "Sores in or near the eyes, or pain or blurred vision",
+      "Trouble breathing, chest pain, confusion or fits",
+      "Sores that become very painful, swollen or full of pus"
+    ]
+  },
+  {
+    "name": "Normal",
+    "display": "No rash seen",
+    "local": "Saaf jild (صاف جلد)",
+    "cause": "",
+    "summary": "The photo looks most like healthy skin in the training pictures. This does not mean you are healthy: SkinSight only compares against chickenpox, measles and mpox, and it can be wrong.",
+    "signs": [],
+    "spread": "",
+    "what_to_do": [
+      "If you have a rash, fever or other symptoms, see a doctor anyway",
+      "Try again with a close, sharp photo of the spot in good light"
+    ],
+    "urgent": [
+      "A fast-spreading rash, a rash that does not fade when a glass is pressed on it, or a rash with high fever: get medical help now"
+    ]
+  }
+]
