@@ -3,7 +3,11 @@
 Two ways of splitting, so the eval report can compare them:
 
   grouped (the honest one, used for every reported number and the app):
-    * Label-conflict photos are dropped.
+    * Label-conflict photos are dropped (find_duplicates.py, strict rule).
+    * Folds are assigned to the remaining groups. After that, any group whose
+      photos still carry two labels is left out too (in this data: one group,
+      the same palms photo filed 4x as Chickenpox and 2x as Measles; its copies
+      were stretched, so only the loose group rule linked them).
     * Each duplicate GROUP gets one of 5 folds (StratifiedGroupKFold, so every
       fold has about the same class mix). All copies of a picture share a fold.
     * Run k: test = fold k, val = ~12% of the other groups, train = the rest.
@@ -36,8 +40,14 @@ def one_per_picture(meta: pd.DataFrame, idx: np.ndarray) -> np.ndarray:
     return sub.drop_duplicates(["group", "label"]).index.to_numpy()
 
 
-def grouped(meta: pd.DataFrame, k: int) -> dict[str, np.ndarray]:
+def usable(meta: pd.DataFrame) -> pd.DataFrame:
+    """Photos that may be used: no label conflict, and a single-label group."""
     ok = meta[~meta.conflict]
+    return ok[ok.groupby("group").label.transform("nunique") == 1]
+
+
+def grouped(meta: pd.DataFrame, k: int) -> dict[str, np.ndarray]:
+    ok = usable(meta)
     test = ok.index[ok.fold == k].to_numpy()
     rest = ok[ok.fold != k]
     # val: one inner fold (about 1/8 of the remaining groups)

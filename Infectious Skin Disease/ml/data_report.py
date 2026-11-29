@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 import chart_style as cs
+import splits
 from chart_style import plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,7 +50,7 @@ def main() -> None:
     pairs = pd.read_csv(os.path.join(WORK, "pairs.csv"))
     labels = [l for l in open(os.path.join(ART, "labels.txt")).read().splitlines() if l]
     x = np.load(os.path.join(WORK, "images_224.npy"), mmap_mode="r")
-    ok = meta[~meta.conflict]
+    ok = splits.usable(meta)
 
     # 1) Photos vs different pictures per class.
     photos = meta.groupby("label").size().reindex(labels)
@@ -120,6 +121,8 @@ def main() -> None:
         "groups_per_class": unique.to_dict(),
         "groups": int(unique.sum()),
         "dropped_conflict_photos": int(meta.conflict.sum()),
+        "dropped_mixed_group_photos": int((~meta.conflict).sum() - len(ok)),
+        "usable_photos": int(len(ok)),
         "group_size_counts": ok.drop_duplicates("group").group_size.value_counts().sort_index().to_dict(),
         "imbalance_ratio": round(float(unique.max() / unique.min()), 1),
         "duplicates": dup,

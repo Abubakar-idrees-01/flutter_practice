@@ -1,0 +1,2 @@
+fold,test_pictures,accuracy,macro_f1,minutes_training
+fold0,131,0.9008,0.8851,23.1

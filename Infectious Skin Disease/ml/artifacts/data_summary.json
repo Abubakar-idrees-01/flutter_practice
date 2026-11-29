@@ -11,25 +11,27 @@
     "ds2": 770
   },
   "groups_per_class": {
-    "Chickenpox": 91,
-    "Measles": 78,
+    "Chickenpox": 90,
+    "Measles": 77,
     "Monkeypox": 241,
     "Normal": 269
   },
-  "groups": 679,
+  "groups": 677,
   "dropped_conflict_photos": 18,
+  "dropped_mixed_group_photos": 6,
+  "usable_photos": 1405,
   "group_size_counts": {
     "1": 100,
     "2": 525,
     "3": 4,
     "4": 37,
     "5": 1,
-    "6": 7,
+    "6": 6,
     "10": 1,
     "12": 2,
     "24": 1
   },
-  "imbalance_ratio": 3.4,
+  "imbalance_ratio": 3.5,
   "duplicates": {
     "same_picture_rule": "fingerprint >= 0.95 or pixel >= 0.85 or (fingerprint >= 0.90 and pixel >= 0.80)",
     "group_rule": "same picture or fingerprint >= 0.90",

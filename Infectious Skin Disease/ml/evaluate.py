@@ -13,7 +13,8 @@ Calibration: one "temperature" T is fitted on the VALIDATION pictures of all
 folds so that "90% sure" really means right ~90% of the time:
     p_calibrated = p ** (1/T), re-normalised      (same ranking, same accuracy)
 The "Not sure" threshold is then chosen on the calibrated VALIDATION scores,
-never on test. export_tflite.py bakes T into the phone model.
+never on test: the lowest score at which answered pictures are right >= 95% of
+the time, but never below 50%. export_tflite.py bakes T into the phone model.
 
 Writes ml/artifacts/eval/:
   metrics.json     headline numbers
@@ -44,6 +45,7 @@ ART = os.path.join(HERE, "artifacts")
 OUT = os.path.join(ART, "eval")
 FOLDS = [f"fold{k}" for k in range(splits.N_FOLDS)]
 TARGET = 0.95   # answered pictures should be right >= 95% of the time (on val)
+MIN_THRESHOLD = 0.5  # never "answer" with less than half the score, whatever val says
 SEED = 42
 
 
@@ -129,9 +131,14 @@ def summary() -> None:
     per_fold = []
     for f in done:
         a, b, c = load_run(f, "val", meta)
-        vi.append(a), vp.append(b), vy.append(c)
+        vi.append(a)
+        vp.append(b)
+        vy.append(c)
         a, b, c = load_run(f, "test", meta)
-        ti.append(a), tp_raw.append(b), ty.append(c), tf += [f] * len(a)
+        ti.append(a)
+        tp_raw.append(b)
+        ty.append(c)
+        tf += [f] * len(a)
         info = json.load(open(os.path.join(WORK, "runs", f, "train_info.json")))
         per_fold.append({"fold": f, "test_pictures": len(c),
                          "accuracy": round(float((b.argmax(1) == c).mean()), 4),
@@ -147,7 +154,7 @@ def summary() -> None:
     pred, conf = tp.argmax(1), tp.max(1)
     curve = threshold_curve(pv, vy)
     ok = curve[curve.accuracy_answered >= TARGET]
-    thr = float(ok.threshold.iloc[0]) if len(ok) else 0.9
+    thr = max(float(ok.threshold.iloc[0]) if len(ok) else 0.9, MIN_THRESHOLD)
     answered = conf >= thr
     e_raw, _ = ece(tp_raw, ty)
     e_cal, rel = ece(tp, ty)
@@ -263,13 +270,14 @@ def charts(metrics, per, pf, cm, curve, rel, L, tp, ty, ti, pred):
         ax.hlines(yy, lo, hi, color=colors, linewidth=2.5, alpha=0.45)
         ax.scatter(v, yy, s=60, c=colors, edgecolors="white", linewidths=1.5, zorder=3)
         for yi, vi_, h in zip(yy, v, hi):
-            ax.text(min(h + 1.5, 101), yi + 0.22, f"{vi_:.0f}%", fontsize=7.5, color=cs.TEXT)
-        ax.set_xlim(40, 108)
+            ax.text(h + 1.5, yi, f"{vi_:.0f}%", fontsize=7.5, color=cs.TEXT, va="center")
+        ax.set_xlim(40, 112)
+        ax.set_xticks(range(40, 101, 20))
         ax.set_title(name, fontsize=9.5)
         ax.grid(axis="y", visible=False)
     axes[0].set_yticks(yy, [f"{l} ({s})" for l, s in zip(per.label, per.test_pictures)])
     fig.supxlabel("%  (bar = 95% range from bootstrap; number of test pictures in brackets)",
-                  fontsize=8, color=cs.MUTED)
+                  fontsize=8, color=cs.MUTED, y=-0.04)
     fig.savefig(os.path.join(OUT, "per_class.png"))
     plt.close(fig)
 
@@ -347,7 +355,7 @@ def charts(metrics, per, pf, cm, curve, rel, L, tp, ty, ti, pred):
         ax.axis("off")
     for ax, i in zip(axes.ravel(), pick):
         ax.imshow(x[ti[i]])
-        ax.set_title(f"is: {L[ty[i]]}\nsaid: {L[pred[i]]} ({tp[i].max() * 100:.0f}%)",
+        ax.set_title(f"is: {L[ty[i]]}\nsaid: {L[pred[i]]} ({min(99, round(tp[i].max() * 100))}%)",
                      fontsize=7, loc="center", fontweight="normal")
     fig.suptitle("Some test pictures the model got wrong", x=0.01, ha="left", fontweight="bold")
     fig.savefig(os.path.join(OUT, "mistakes.png"))
