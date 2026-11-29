@@ -129,9 +129,8 @@ def main() -> None:
 
     t0 = time.time()
     model.compile(optimizer=keras.optimizers.Adam(2e-3), loss=loss, metrics=["accuracy"])
-    hist = model.fit(tr, validation_data=va, epochs=args.head_epochs, class_weight=cw,
-                     callbacks=callbacks(False), verbose=2)
-    best_head = min(hist.history["val_loss"])
+    model.fit(tr, validation_data=va, epochs=args.head_epochs, class_weight=cw,
+              callbacks=callbacks(False), verbose=2)
 
     base.trainable = True
     unfreeze = False
@@ -144,9 +143,12 @@ def main() -> None:
     steps = args.ft_epochs * int(np.ceil(len(sp["train"]) / args.batch))
     lr = keras.optimizers.schedules.CosineDecay(2e-4, steps, alpha=0.05)
     model.compile(optimizer=keras.optimizers.Adam(lr), loss=loss, metrics=["accuracy"])
+    # The model always comes from stage B (its best validation epoch). The first
+    # version also let a stage-A epoch win; with ~60 noisy validation pictures
+    # fold1 then kept a head-only model (see docs/EVAL_REPORT.md, section 3).
     model.fit(tr, validation_data=va, epochs=args.head_epochs + args.ft_epochs,
               initial_epoch=args.head_epochs, class_weight=cw,
-              callbacks=callbacks(True, best_head), verbose=2)
+              callbacks=callbacks(True), verbose=2)
 
     model = keras.models.load_model(ckpt)
     res = model.evaluate(va, verbose=0, return_dict=True)

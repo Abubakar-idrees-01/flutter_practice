@@ -1,0 +1,8 @@
+{
+  "fold1_accuracy": 0.8102,
+  "fold1_best_epoch": 4,
+  "fold1_val_pictures": 60,
+  "overall_accuracy": 0.9025,
+  "overall_macro_f1": 0.874,
+  "note": "first recipe kept the overall best val_loss epoch; fold1 picked a head-only epoch (stage A)"
+}

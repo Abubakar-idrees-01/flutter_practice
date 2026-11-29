@@ -113,7 +113,8 @@ def main() -> None:
     if nv:
         a(f"* **Duplicates matter:** the same recipe on a plain random photo split scores "
           f"{pct(nv['accuracy'])}, because {pct(nv['test_photos_with_copy_in_train'], 0)} of its test photos "
-          "have a copy in training. That number would be misleading; this report never uses it.")
+          "have a copy in training. The gap is a few points here, but that split no longer tests new pictures; "
+          "this report never uses it.")
     a("* **The big caveat:** all pictures come from the web, mostly light skin, many from the same few "
       "sites. Real phone photos, other skin tones and the many *other* rashes in the world were never "
       "tested. These numbers are an upper bound, not what a patient would get.\n")
@@ -183,6 +184,15 @@ def main() -> None:
     for _, r in pf.iterrows():
         a(f"| {r.fold} | {r.test_pictures} | {pct(r.accuracy)} | {pct(r.macro_f1)} |")
     a(f"| **all** | **{m['test_pictures']}** | **{pct(m['accuracy'])}** | **{pct(m['macro_f1'])}** |\n")
+    ft = js(os.path.join(EVAL, "first_try.json"))
+    if ft:
+        a(f"**A change made during the work.** The first version of `train.py` kept whichever epoch had the "
+          f"lowest validation loss, including the head-only epochs of stage A. In fold 1 (only "
+          f"{ft['fold1_val_pictures']} validation pictures) that was epoch {ft['fold1_best_epoch']}, before any "
+          f"fine-tuning, and that fold scored {pct(ft['fold1_accuracy'])} (overall {pct(ft['overall_accuracy'])}). "
+          "The other runs all picked a fine-tuned epoch. The rule was changed to *always use the best stage-B "
+          "epoch*, which gives the same models for the other runs, and fold 1 was trained again. This "
+          "decision was triggered by a test score, so both numbers are reported here.\n")
     a(f"![]({REL}/eval/per_class.png)\n")
     a("| Class | Recall | 95% range | Precision | 95% range | AUC (one vs rest) |")
     a("| --- | ---: | ---: | ---: | ---: | ---: |")
