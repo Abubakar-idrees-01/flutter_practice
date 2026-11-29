@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" font-family="Segoe UI, Roboto, Arial, sans-serif">
+<rect width="900" height="300" fill="white"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0E5E6F"/></marker></defs>
+<text x="450.0" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#172126">From web photos to the phone model</text>
+<rect x="18.9" y="70" width="128" height="170" rx="16" fill="#f5f6f4" stroke="#0E5E6F" stroke-width="1.5"/>
+<circle cx="42.9" cy="94" r="13" fill="#0E5E6F"/><text x="42.9" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="white">1</text>
+<text x="82.9" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#172126">1,429 photos</text>
+<text x="82.9" y="162" text-anchor="middle" font-size="12.5" fill="#5a666b">Dataset_1 +</text>
+<text x="82.9" y="180" text-anchor="middle" font-size="12.5" fill="#5a666b">Dataset_2</text>
+<text x="82.9" y="198" text-anchor="middle" font-size="12.5" fill="#5a666b">4 classes</text>
+<line x1="150.9" y1="155" x2="161.7" y2="155" stroke="#0E5E6F" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="165.7" y="70" width="128" height="170" rx="16" fill="#f5f6f4" stroke="#0E5E6F" stroke-width="1.5"/>
+<circle cx="189.7" cy="94" r="13" fill="#0E5E6F"/><text x="189.7" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="white">2</text>
+<text x="229.7" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#172126">Find copies</text>
+<text x="229.7" y="162" text-anchor="middle" font-size="12.5" fill="#5a666b">fingerprint +</text>
+<text x="229.7" y="180" text-anchor="middle" font-size="12.5" fill="#5a666b">pixel check</text>
+<text x="229.7" y="198" text-anchor="middle" font-size="12.5" fill="#5a666b">→ 679 groups</text>
+<line x1="297.7" y1="155" x2="308.6" y2="155" stroke="#0E5E6F" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="312.6" y="70" width="128" height="170" rx="16" fill="#f5f6f4" stroke="#0E5E6F" stroke-width="1.5"/>
+<circle cx="336.6" cy="94" r="13" fill="#0E5E6F"/><text x="336.6" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="white">3</text>
+<text x="376.6" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#172126">Split</text>
+<text x="376.6" y="162" text-anchor="middle" font-size="12.5" fill="#5a666b">5 folds by group</text>
+<text x="376.6" y="180" text-anchor="middle" font-size="12.5" fill="#5a666b">copies never</text>
+<text x="376.6" y="198" text-anchor="middle" font-size="12.5" fill="#5a666b">cross folds</text>
+<line x1="444.6" y1="155" x2="455.4" y2="155" stroke="#0E5E6F" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="459.4" y="70" width="128" height="170" rx="16" fill="#f5f6f4" stroke="#0E5E6F" stroke-width="1.5"/>
+<circle cx="483.4" cy="94" r="13" fill="#0E5E6F"/><text x="483.4" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="white">4</text>
+<text x="523.4" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#172126">Train × 5</text>
+<text x="523.4" y="162" text-anchor="middle" font-size="12.5" fill="#5a666b">MobileNetV3</text>
+<text x="523.4" y="180" text-anchor="middle" font-size="12.5" fill="#5a666b">head, then</text>
+<text x="523.4" y="198" text-anchor="middle" font-size="12.5" fill="#5a666b">fine-tune</text>
+<line x1="591.4" y1="155" x2="602.3" y2="155" stroke="#0E5E6F" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="606.3" y="70" width="128" height="170" rx="16" fill="#f5f6f4" stroke="#0E5E6F" stroke-width="1.5"/>
+<circle cx="630.3" cy="94" r="13" fill="#0E5E6F"/><text x="630.3" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="white">5</text>
+<text x="670.3" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#172126">Evaluate</text>
+<text x="670.3" y="162" text-anchor="middle" font-size="12.5" fill="#5a666b">every picture</text>
+<text x="670.3" y="180" text-anchor="middle" font-size="12.5" fill="#5a666b">tested once</text>
+<text x="670.3" y="198" text-anchor="middle" font-size="12.5" fill="#5a666b">+ calibration</text>
+<line x1="738.3" y1="155" x2="749.1" y2="155" stroke="#0E5E6F" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="753.1" y="70" width="128" height="170" rx="16" fill="#f5f6f4" stroke="#0E5E6F" stroke-width="1.5"/>
+<circle cx="777.1" cy="94" r="13" fill="#0E5E6F"/><text x="777.1" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="white">6</text>
+<text x="817.1" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#172126">Export</text>
+<text x="817.1" y="162" text-anchor="middle" font-size="12.5" fill="#5a666b">fold 0 model</text>
+<text x="817.1" y="180" text-anchor="middle" font-size="12.5" fill="#5a666b">→ TFLite</text>
+<text x="817.1" y="198" text-anchor="middle" font-size="12.5" fill="#5a666b">→ app</text>
+<text x="450.0" y="278" text-anchor="middle" font-size="13" fill="#5a666b">18 photos filed under two different labels were dropped. A naive photo split is trained too, only to compare.</text>
+</svg>
