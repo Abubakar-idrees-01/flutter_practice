@@ -2,43 +2,25 @@
 
 This repository contains my Flutter learning and practice work.
 
-I am learning Flutter from the beginning as part of my App Development course. The main goal of this repository is to practice Dart, Flutter widgets, layouts, navigation, user input, APIs, and other concepts by building small applications.
+I started learning Flutter from the beginning as part of my App Development course. I learn by building real apps instead of only following tutorials: each app below taught me something new about Dart, Flutter, backends or machine learning on the phone.
 
-## What I am Learning
+## My Apps
 
-Dart basics
+| App | What it does | Built with | Folder | Status |
+| --- | ------------ | ---------- | ------ | ------ |
+| **Whenly** | Shared tasks and reminders for groups (class, family, team): deadlines, reminders, alarms that ring, roles and moderation | Flutter, Supabase, Firebase Cloud Messaging | [`whenly/`](whenly/README.md) | Getting ready for the Play Store |
+| **MateMind** | Chess app: my own chess engine in Dart, 5 bots, a coach that explains every move, puzzles, openings and online play with friends | Flutter, Dart, Supabase | [`matemind/`](matemind/README.md) | Building |
+| **GroceryMind** | Point the phone at groceries and it names them (65 items), offline, with local names, storage tips, nutrition and a shopping list | Flutter, TensorFlow Lite, MobileNetV3 | [`grocery_mind_app/`](grocery_mind_app/README.md) | Building |
+| **SkinSight** | Compares a photo of a skin rash with chickenpox, measles, mpox and healthy skin, offline. A study project, not a diagnosis | Flutter, TensorFlow Lite, MobileNetV3 | [`Infectious Skin Disease/`](Infectious%20Skin%20Disease/README.md) | Building |
 
-Flutter project structure
+Each app folder has its own README with how to run it, and the AI apps have full guides (how it works, eval report, user guide) in their `docs/` folder.
 
-Widgets and widget tree
+### Results so far
 
-Stateless and Stateful widgets
+- **GroceryMind:** 95.6% accuracy on 989 test photos (98.6% with the right answer in the top 3), 6.2 MB model on the phone.
+- **SkinSight:** 91.6% accuracy on 677 test pictures (5-fold cross-validation). The dataset turned out to be mostly duplicate photos, so every test keeps copies apart.
 
-Rows and Columns
-
-Containers and layouts
-
-Buttons and user interaction
-
-Text fields and forms
-
-Navigation between screens
-
-Lists and grids
-
-State management
-
-Working with APIs
-
-JSON data
-
-Local storage
-
-Building Android applications
-
-## Practice Projects
-
-I will add small projects here as I learn.
+## Small Practice Apps (planned)
 
 | Project       | Description                        | Status   |
 | ------------- | ---------------------------------- | -------- |
@@ -47,9 +29,6 @@ I will add small projects here as I learn.
 | Calculator    | Practice layouts and user input    | Planned  |
 | Todo App      | Practice state and lists           | Planned  |
 | Student App   | Practice multiple screens and data | Planned  |
-| MateMind      | Chess app: bots, training, online play (`matemind/`) | Building |
-| GroceryMind   | Grocery photo scanner with an on-device AI model (`grocery_mind_app/`) | Building |
-| SkinSight     | Skin rash photo checker (chickenpox, measles, mpox) with an on-device AI model (`Infectious Skin Disease/`) | Building |
 
 ## App Ideas (for later)
 
@@ -57,51 +36,37 @@ I will add small projects here as I learn.
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | Watch Party Audio | Host phone plays a saved movie and sends its sound over Wi-Fi/hotspot to friends' phones, each with their own earbuds. Main challenge: keeping sound in sync with the video. Netflix-type apps block audio capture, so it uses its own video player. | Idea   |
 
+## What I Am Learning
+
+- [x] Dart basics
+- [x] Flutter project structure, widgets and the widget tree
+- [x] Stateless and Stateful widgets
+- [x] Layouts: rows, columns, containers, lists and grids
+- [x] Buttons, text fields and forms
+- [x] Navigation between screens
+- [x] State management
+- [x] Working with APIs and JSON (Supabase)
+- [x] Local storage
+- [x] Push notifications
+- [x] Running an AI model on the phone (TensorFlow Lite)
+- [x] Building Android apps (release APKs)
+- [ ] Testing my apps on a real phone
+- [ ] Publishing an app on the Play Store
+
 ## Setup
 
-Flutter is being set up on my Linux Mint system.
+I work on Linux Mint with:
 
-The development tools I plan to use are:
-
-Flutter SDK
-
-Dart
-
-Android Studio
-
-Android SDK
-
-VS Code
+- Flutter SDK and Dart
+- Android Studio and the Android SDK (emulator: Pixel 7)
+- VS Code
+- Python with TensorFlow, for training the AI models
 
 ## Goal
 
-The goal is to understand Flutter properly by building applications instead of only following tutorials.
+The goal is to understand Flutter properly by building real applications, and to grow from practice apps to apps that people can actually use.
 
-This repository will be updated as I learn new concepts and build new practice projects.
-
-## Progress
-
-Started learning Flutter
-
-[ ] Dart basics
-
-[ ] Flutter basics
-
-[ ] Widgets
-
-[ ] Layouts
-
-[ ] State
-
-[ ] Navigation
-
-[ ] Forms
-
-[ ] APIs
-
-[ ] Local storage
-
-[ ] Complete practice app
+This repository is updated as I learn new concepts and build new projects.
 
 ## Author
 
