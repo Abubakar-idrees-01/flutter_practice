@@ -1,20 +1,22 @@
 {
-  "rule": "fingerprint >= 0.95 or pixel >= 0.85 or (fingerprint >= 0.90 and pixel >= 0.80)",
+  "same_picture_rule": "fingerprint >= 0.95 or pixel >= 0.85 or (fingerprint >= 0.90 and pixel >= 0.80)",
+  "group_rule": "same picture or fingerprint >= 0.90",
   "candidate_pairs": 1756,
   "photos": 1429,
-  "unique_pictures": 702,
-  "photos_with_a_copy": 1327,
-  "groups_with_copies": 600,
-  "largest_group": 12,
-  "groups_spanning_both_subsets": 597,
-  "linked_pairs": 953,
-  "linked_pairs_different_label": 18,
-  "groups_with_mixed_labels": 5,
+  "groups": 681,
+  "photos_with_a_copy": 1329,
+  "groups_with_copies": 581,
+  "largest_group": 24,
+  "groups_spanning_both_subsets": 578,
+  "same_picture_pairs": 953,
+  "grouped_pairs": 1035,
+  "same_picture_pairs_different_label": 18,
+  "groups_with_mixed_labels": 6,
   "conflict_photos": 18,
-  "unique_pictures_per_class_after_drop": {
-    "Chickenpox": 93,
-    "Measles": 80,
-    "Monkeypox": 244,
-    "Normal": 282
+  "groups_per_class_after_drop": {
+    "Chickenpox": 91,
+    "Measles": 78,
+    "Monkeypox": 241,
+    "Normal": 269
   }
 }

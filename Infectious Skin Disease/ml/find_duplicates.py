@@ -18,8 +18,13 @@ How:
      These cut-offs were picked by looking at sheets of pairs in each score
      band (docs/EVAL_REPORT.md shows examples). They lean towards linking:
      a wrong link only makes the test a bit harder, a missed one inflates it.
-  5. Linked photos form a group (union-find: A~B and B~C puts A, B, C together).
-  6. A photo linked directly to a copy with a DIFFERENT label is a label
+  5. Groups for the split use a looser rule: linked OR fingerprint >= 0.90.
+     Some copies were stretched in one sub-set and cropped in the other, and
+     the pixel check misses those; at >= 0.90 they are caught. The price is
+     that a few different photos of one stock-photo shoot share a group,
+     which is harmless. Grouped photos form a group via union-find
+     (A~B and B~C puts A, B, C together).
+  6. A photo linked (strict rule) to a copy with a DIFFERENT label is a label
      conflict and is dropped (we cannot know which label is right).
 
 Output (ml/work/): fingerprints.npy, pairs.csv (all pairs >= 0.85),
@@ -127,7 +132,13 @@ def pixel_score(pair: tuple[int, int]) -> float:
 
 
 def is_same(sim, pixel):
+    """Strict: the same picture (used for label conflicts)."""
     return (sim >= 0.95) | (pixel >= 0.85) | ((sim >= 0.90) & (pixel >= 0.80))
+
+
+def same_group(sim, pixel):
+    """Loose: keep together in the split (catches stretched copies)."""
+    return is_same(sim, pixel) | (sim >= 0.90)
 
 
 def find(parent: list[int], i: int) -> int:
@@ -170,9 +181,11 @@ def main() -> None:
 
     parent = list(range(len(meta)))
     pairs["linked"] = is_same(pairs.sim, pairs.pixel)
+    pairs["grouped"] = same_group(pairs.sim, pairs.pixel)
     pairs.sort_values("sim", ascending=False).to_csv(os.path.join(WORK, "pairs.csv"), index=False)
     linked = pairs[pairs.linked]
-    for a, b in zip(linked.a, linked.b):
+    grouped = pairs[pairs.grouped]
+    for a, b in zip(grouped.a, grouped.b):
         ra, rb = find(parent, a), find(parent, b)
         if ra != rb:
             parent[max(ra, rb)] = min(ra, rb)
@@ -186,19 +199,21 @@ def main() -> None:
     multi = g.size()[g.size() > 1]
     srcs = g.source.nunique()
     info = {
-        "rule": "fingerprint >= 0.95 or pixel >= 0.85 or (fingerprint >= 0.90 and pixel >= 0.80)",
+        "same_picture_rule": "fingerprint >= 0.95 or pixel >= 0.85 or (fingerprint >= 0.90 and pixel >= 0.80)",
+        "group_rule": "same picture or fingerprint >= 0.90",
         "candidate_pairs": int(len(pairs)),
         "photos": int(len(meta)),
-        "unique_pictures": int(meta.group.nunique()),
+        "groups": int(meta.group.nunique()),
         "photos_with_a_copy": int(meta.group_size.gt(1).sum()),
         "groups_with_copies": int(len(multi)),
         "largest_group": int(meta.group_size.max()),
         "groups_spanning_both_subsets": int((srcs > 1).sum()),
-        "linked_pairs": int(len(linked)),
-        "linked_pairs_different_label": int((~linked.same_label).sum()),
+        "same_picture_pairs": int(len(linked)),
+        "grouped_pairs": int(len(grouped)),
+        "same_picture_pairs_different_label": int((~linked.same_label).sum()),
         "groups_with_mixed_labels": int(g.label.nunique().gt(1).sum()),
         "conflict_photos": int(meta.conflict.sum()),
-        "unique_pictures_per_class_after_drop": meta[~meta.conflict].groupby("label").group.nunique().to_dict(),
+        "groups_per_class_after_drop": meta[~meta.conflict].groupby("label").group.nunique().to_dict(),
     }
     with open(os.path.join(ART, "duplicates.json"), "w") as f:
         json.dump(info, f, indent=2)
