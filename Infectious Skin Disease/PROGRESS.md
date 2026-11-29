@@ -10,10 +10,10 @@ of truth for "where are we?". Items are ticked as they land on `main`.
 - [x] README and this checklist
 
 ## Phase 1 — Clean the data
-- [ ] Find duplicate photos (Dataset_1 and Dataset_2 share many photos)
-- [ ] Drop photos that appear under two different labels
-- [ ] Split by duplicate group so no photo leaks from train into test
-- [ ] Data report with charts
+- [x] Find duplicate photos: fingerprint (MobileNetV3) + crop-tolerant pixel check → 1,429 photos are 681 groups
+- [x] Drop photos that appear under two different labels (18, plus one 6-photo mixed group)
+- [x] Split by duplicate group: 5 folds, 0% of test pictures have a copy in training (naive split: 71%)
+- [x] Data report with charts (`ml/data_report.py` → `ml/artifacts/charts/`)
 
 ## Phase 2 — Train
 - [ ] MobileNetV3, frozen head + fine-tune, CPU
@@ -29,9 +29,11 @@ of truth for "where are we?". Items are ticked as they land on `main`.
 - [ ] TFLite export, same answers as Keras
 
 ## Phase 5 — Flutter app
-- [ ] Photo from camera / gallery / samples, result with all 4 scores, "Not sure"
-- [ ] Clear medical disclaimer, "see a doctor" guidance, history
-- [ ] Tests, release APK
+- [x] Photo from camera / gallery / samples, result with all 4 scores, "Not sure"
+- [x] Welcome disclaimer, "see a doctor" + urgent signs on every result, history with "what the doctor said", Learn tab (Urdu names)
+- [x] 25 tests (Dart = Python preprocessing within 1.6/255), app icon
+- [ ] Release APK, check on Android
 
 ## Phase 6 — Docs
-- [ ] How it works, Project structure, Eval report, User guide (Markdown + PDF)
+- [x] Project structure, Licences, User guide, diagrams
+- [ ] How it works, Eval report (need the final numbers), screenshots, PDFs
