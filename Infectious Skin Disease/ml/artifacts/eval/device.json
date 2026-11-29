@@ -1,0 +1,266 @@
+{
+ "device": "sdk_gphone16k_x86_64 emulator, Android 17",
+ "n": 12,
+ "same_top": 11,
+ "same_shown": 11,
+ "max_diff": 0.07,
+ "timed": 5,
+ "ms_range": [
+  818,
+  2148
+ ],
+ "rows": [
+  {
+   "file": "chickenpox_1.jpg",
+   "true": "Chickenpox",
+   "phone": {
+    "Monkeypox": 79,
+    "Chickenpox": 19,
+    "Normal": 1,
+    "Measles": 1
+   },
+   "laptop": {
+    "Chickenpox": 13,
+    "Measles": 0,
+    "Monkeypox": 86,
+    "Normal": 1
+   },
+   "same_top": true,
+   "max_percent_diff": 7,
+   "phone_ms": 2148,
+   "phone_shows": "Not sure",
+   "laptop_shows": "Monkeypox"
+  },
+  {
+   "file": "chickenpox_2.jpg",
+   "true": "Chickenpox",
+   "phone": {
+    "Chickenpox": 67,
+    "Monkeypox": 17,
+    "Normal": 15,
+    "Measles": 1
+   },
+   "laptop": {
+    "Chickenpox": 69,
+    "Measles": 1,
+    "Monkeypox": 18,
+    "Normal": 12
+   },
+   "same_top": true,
+   "max_percent_diff": 3,
+   "phone_ms": null,
+   "phone_shows": "Not sure",
+   "laptop_shows": "Not sure"
+  },
+  {
+   "file": "chickenpox_3.jpg",
+   "true": "Chickenpox",
+   "phone": {
+    "Chickenpox": 59,
+    "Monkeypox": 40,
+    "Measles": 1,
+    "Normal": 0
+   },
+   "laptop": {
+    "Chickenpox": 55,
+    "Measles": 1,
+    "Monkeypox": 43,
+    "Normal": 0
+   },
+   "same_top": true,
+   "max_percent_diff": 4,
+   "phone_ms": 872,
+   "phone_shows": "Not sure",
+   "laptop_shows": "Not sure"
+  },
+  {
+   "file": "measles_1.jpg",
+   "true": "Measles",
+   "phone": {
+    "Measles": 91,
+    "Monkeypox": 7,
+    "Chickenpox": 2,
+    "Normal": 1
+   },
+   "laptop": {
+    "Chickenpox": 2,
+    "Measles": 91,
+    "Monkeypox": 6,
+    "Normal": 1
+   },
+   "same_top": true,
+   "max_percent_diff": 1,
+   "phone_ms": null,
+   "phone_shows": "Measles",
+   "laptop_shows": "Measles"
+  },
+  {
+   "file": "measles_2.jpg",
+   "true": "Measles",
+   "phone": {
+    "Measles": 99,
+    "Chickenpox": 0,
+    "Monkeypox": 0,
+    "Normal": 0
+   },
+   "laptop": {
+    "Chickenpox": 1,
+    "Measles": 98,
+    "Monkeypox": 1,
+    "Normal": 0
+   },
+   "same_top": true,
+   "max_percent_diff": 1,
+   "phone_ms": null,
+   "phone_shows": "Measles",
+   "laptop_shows": "Measles"
+  },
+  {
+   "file": "measles_3.jpg",
+   "true": "Measles",
+   "phone": {
+    "Measles": 97,
+    "Monkeypox": 2,
+    "Chickenpox": 0,
+    "Normal": 0
+   },
+   "laptop": {
+    "Chickenpox": 0,
+    "Measles": 97,
+    "Monkeypox": 2,
+    "Normal": 0
+   },
+   "same_top": true,
+   "max_percent_diff": 0,
+   "phone_ms": null,
+   "phone_shows": "Measles",
+   "laptop_shows": "Measles"
+  },
+  {
+   "file": "monkeypox_1.jpg",
+   "true": "Monkeypox",
+   "phone": {
+    "Measles": 46,
+    "Monkeypox": 42,
+    "Chickenpox": 12,
+    "Normal": 1
+   },
+   "laptop": {
+    "Chickenpox": 12,
+    "Measles": 43,
+    "Monkeypox": 44,
+    "Normal": 1
+   },
+   "same_top": false,
+   "max_percent_diff": 3,
+   "phone_ms": null,
+   "phone_shows": "Not sure",
+   "laptop_shows": "Not sure"
+  },
+  {
+   "file": "monkeypox_2.jpg",
+   "true": "Monkeypox",
+   "phone": {
+    "Monkeypox": 96,
+    "Chickenpox": 2,
+    "Measles": 2,
+    "Normal": 1
+   },
+   "laptop": {
+    "Chickenpox": 2,
+    "Measles": 1,
+    "Monkeypox": 96,
+    "Normal": 1
+   },
+   "same_top": true,
+   "max_percent_diff": 1,
+   "phone_ms": null,
+   "phone_shows": "Monkeypox",
+   "laptop_shows": "Monkeypox"
+  },
+  {
+   "file": "monkeypox_3.jpg",
+   "true": "Monkeypox",
+   "phone": {
+    "Monkeypox": 99,
+    "Measles": 1,
+    "Chickenpox": 0,
+    "Normal": 0
+   },
+   "laptop": {
+    "Chickenpox": 0,
+    "Measles": 1,
+    "Monkeypox": 98,
+    "Normal": 0
+   },
+   "same_top": true,
+   "max_percent_diff": 1,
+   "phone_ms": null,
+   "phone_shows": "Monkeypox",
+   "laptop_shows": "Monkeypox"
+  },
+  {
+   "file": "normal_1.jpg",
+   "true": "Normal",
+   "phone": {
+    "Normal": 96,
+    "Chickenpox": 2,
+    "Monkeypox": 1,
+    "Measles": 1
+   },
+   "laptop": {
+    "Chickenpox": 2,
+    "Measles": 1,
+    "Monkeypox": 1,
+    "Normal": 96
+   },
+   "same_top": true,
+   "max_percent_diff": 0,
+   "phone_ms": 1357,
+   "phone_shows": "Normal",
+   "laptop_shows": "Normal"
+  },
+  {
+   "file": "normal_2.jpg",
+   "true": "Normal",
+   "phone": {
+    "Normal": 95,
+    "Measles": 2,
+    "Monkeypox": 1,
+    "Chickenpox": 1
+   },
+   "laptop": {
+    "Chickenpox": 1,
+    "Measles": 2,
+    "Monkeypox": 2,
+    "Normal": 95
+   },
+   "same_top": true,
+   "max_percent_diff": 1,
+   "phone_ms": 1498,
+   "phone_shows": "Normal",
+   "laptop_shows": "Normal"
+  },
+  {
+   "file": "normal_3.png",
+   "true": "Normal",
+   "phone": {
+    "Normal": 92,
+    "Measles": 4,
+    "Monkeypox": 3,
+    "Chickenpox": 2
+   },
+   "laptop": {
+    "Chickenpox": 2,
+    "Measles": 5,
+    "Monkeypox": 3,
+    "Normal": 91
+   },
+   "same_top": true,
+   "max_percent_diff": 1,
+   "phone_ms": 818,
+   "phone_shows": "Normal",
+   "laptop_shows": "Normal"
+  }
+ ]
+}

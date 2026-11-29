@@ -168,6 +168,10 @@ Chosen: **fp16**, the smallest one that loses at most 0.2 accuracy points and ag
 
 A difference of 1–2 out of 255 is invisible to the eye.
 
+**On Android (sdk_gphone16k_x86_64 emulator, Android 17).** The release APK checked the 12 bundled sample pictures through its own screens (`ml/device_check.py` reads the scores from Android's accessibility tree). 11 of 12 have the same top class as the laptop and the app shows the same thing (answer or Not sure) for 11 of 12. The largest score difference is 7 points: the fp16 model and the Dart resize each move the numbers a little, which matters only for borderline pictures.
+ Example: `chickenpox_1.jpg` gets 86% Monkeypox on the laptop (shown as an answer) but 79% on the phone, just under the threshold, so the phone says Not sure.
+ Time per picture on this emulator (5 timed) was 818–2148 ms, but it emulates a phone on a busy laptop; a real phone's speed is still to be measured.
+
 # 8. Limits, and what would make it better
 
 * **Only four classes.** Shingles, hand-foot-and-mouth, scabies, insect bites, allergies, acne, eczema and more look like these rashes and are far more common. The model must put them in one of the four. A real tool needs an "other rash" class trained on many conditions.

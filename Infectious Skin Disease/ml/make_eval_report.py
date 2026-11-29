@@ -301,9 +301,23 @@ def main() -> None:
             a(f"| {k} | {v:.2f} |")
         a("\nA difference of 1–2 out of 255 is invisible to the eye.\n")
         if dev:
-            a(f"**On Android ({dev['device']}).** The release app ran the {dev['n']} bundled sample pictures: "
-              f"{dev['same_top']} of {dev['n']} gave the same top class as the laptop, largest score "
-              f"difference {dev['max_diff'] * 100:.1f} points, median {dev['median_ms']} ms per picture.\n")
+            diff = [r for r in dev["rows"] if r["phone_shows"] != r["laptop_shows"]]
+            a(f"**On Android ({dev['device']}).** The release APK checked the {dev['n']} bundled sample "
+              "pictures through its own screens (`ml/device_check.py` reads the scores from Android's "
+              f"accessibility tree). {dev['same_top']} of {dev['n']} have the same top class as the laptop and "
+              f"the app shows the same thing (answer or Not sure) for {dev['same_shown']} of {dev['n']}. The "
+              f"largest score difference is {dev['max_diff'] * 100:.0f} points: the fp16 model and the Dart "
+              "resize each move the numbers a little, which matters only for borderline pictures.")
+            for r in diff:
+                a(f" Example: `{r['file']}` gets {r['laptop'][max(r['laptop'], key=r['laptop'].get)]}% "
+                  f"{max(r['laptop'], key=r['laptop'].get)} on the laptop (shown as an answer) but "
+                  f"{r['phone'][max(r['phone'], key=r['phone'].get)]}% on the phone, just under the "
+                  "threshold, so the phone says Not sure.")
+            if dev.get("ms_range"):
+                a(f" Time per picture on this emulator ({dev['timed']} timed) was {dev['ms_range'][0]}–"
+                  f"{dev['ms_range'][1]} ms, but it emulates a phone on a busy laptop; a real phone's speed "
+                  "is still to be measured.")
+            a("")
 
     # ---------------- limits ----------------
     a("# 8. Limits, and what would make it better\n")
