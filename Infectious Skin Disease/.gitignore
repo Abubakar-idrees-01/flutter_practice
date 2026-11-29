@@ -1,0 +1,8 @@
+# Big / local-only things
+Infectious Skin Disease Dataset/Dataset_1/
+Infectious Skin Disease Dataset/Dataset_2/
+Infectious Skin Disease Dataset/Dataset_Gabungan/
+ml/work/
+__pycache__/
+*.pyc
+ml/artifacts/skinsight.tflite
