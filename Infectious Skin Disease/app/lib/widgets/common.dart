@@ -104,7 +104,10 @@ class UrgentBox extends StatelessWidget {
         const Row(children: [
           Icon(Icons.emergency_outlined, color: AppColors.red, size: 20),
           SizedBox(width: 8),
-          Text('Get medical help now if', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.red)),
+          Expanded(
+            child: Text('Get medical help now if',
+                style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.red)),
+          ),
         ]),
         const SizedBox(height: 10),
         Bullets(items, icon: Icons.warning_amber_rounded, color: AppColors.red, iconSize: 16),
