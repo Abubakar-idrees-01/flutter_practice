@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import os
 
+import numpy as np
 import pandas as pd
 
 import chart_style as cs
@@ -115,16 +116,16 @@ def main() -> None:
           f"{pct(nv['accuracy'])}, because {pct(nv['test_photos_with_copy_in_train'], 0)} of its test photos "
           "have a copy in training. The gap is a few points here, but that split no longer tests new pictures; "
           "this report never uses it.")
-    a("* **The big caveat:** all pictures come from the web, mostly light skin, many from the same few "
-      "sites. Real phone photos, other skin tones and the many *other* rashes in the world were never "
-      "tested. These numbers are an upper bound, not what a patient would get.\n")
+    a("* **The big caveat:** all pictures come from the web (textbooks, news, stock photos). Real phone "
+      "photos, a fair spread of skin tones and the many *other* rashes in the world were never tested. "
+      "These numbers are an upper bound, not what a patient would get.\n")
 
     # ---------------- data ----------------
     a("# 1. The data, and its duplicates\n")
     a(f"The folders hold **{data['photos']:,} photos** ({data['photos_per_subset']['ds1']} in Dataset_1, "
       f"{data['photos_per_subset']['ds2']} in Dataset_2). Looking closer, most pictures appear in **both** "
       "sub-sets: resized (256 vs 224 px), and sometimes cropped, flipped, rotated or stretched. "
-      f"`ml/find_duplicates.py` found **{data['groups']} groups** of the same (or nearly the same) picture.\n")
+      f"`ml/find_duplicates.py` found **{dup['groups']} groups** of the same (or nearly the same) picture.\n")
     a(f"![]({REL}/charts/data_class_counts.png)\n")
     a(f"![]({REL}/charts/data_group_sizes.png)\n")
     a("## How copies were found\n")
@@ -165,7 +166,7 @@ def main() -> None:
     a("* **One copy per picture** in validation and test, so a picture with 4 copies is not counted 4 times. "
       "Training keeps every copy (they work like free augmentation).")
     a("* **95% ranges** come from bootstrapping: the test pictures are re-sampled 2,000 times and the "
-      "middle 95% of results is reported. With ~16–50 test pictures per class per fold, these ranges are wide; "
+      "middle 95% of results is reported. With only 13–57 test pictures per class per fold, these ranges are wide; "
       "that is the honest size of what we know.")
     a(f"* **Model:** MobileNetV3-Large (ImageNet), stage A trains only a new last layer "
       f"({infos[0]['head_epochs']} epochs), stage B also fine-tunes the top of the network "
@@ -173,8 +174,9 @@ def main() -> None:
       f"{infos[0]['ft_epochs']} epochs, early stopping on validation loss). Class weights balance the small "
       f"classes. All {len(infos)} runs together took {minutes:.0f} minutes on a laptop CPU.\n")
     a(f"![]({lc})\n")
-    a("Training accuracy reaches almost 100% while validation stays around 90%: the model remembers the "
-      "training pictures (and their copies). Early stopping on validation loss keeps the best epoch.\n")
+    a("Training accuracy reaches almost 100% in stage B while validation stays between about 83% and 95%: "
+      "the model remembers the training pictures (and their copies). Early stopping on validation loss "
+      "keeps the best stage-B epoch. The validation lines are jumpy because each has only 60–70 pictures.\n")
 
     # ---------------- results ----------------
     a("# 3. Results\n")
@@ -206,13 +208,16 @@ def main() -> None:
                   if i != j), reverse=True)[:3]
     a("The most common mix-ups: " + "; ".join(f"**{t} → {p}** ({c})" for c, t, p in mix) + ".\n")
     a(f"![]({REL}/eval/mistakes.png)\n")
-    a("Looking at the mistakes: many are pictures where the spots are small or far away, photos of "
-      "children or faces where the rash is a small part of the frame, or close-ups where chickenpox "
-      "blisters and mpox pustules really do look alike.\n")
+    a("Looking at these 12 mistakes: most are **chickenpox and mpox close-ups** (red spots, blisters, "
+      "pustules) that really do look alike; one is an arm photographed from far away. **Two of the three "
+      "pictures of darker skin here were called mpox wrongly.** Many mpox photos in this data come from "
+      "outbreak reports in Africa, so the model may partly link darker skin with mpox. Twelve examples "
+      "cannot prove that, and the data has no skin-tone labels to measure it, but it is the first thing "
+      "a real test set should check.\n")
     src = m["accuracy_by_source"]
     a(f"**By sub-set.** Test pictures are taken from Dataset_1 when a copy exists there. Pictures that only "
-      f"exist in Dataset_2 score {pct(src.get('ds2', 0))} vs {pct(src.get('ds1', 0))} for the rest; the "
-      "Dataset_2-only pictures are fewer and include more unusual photos.\n")
+      f"exist in Dataset_2 score {pct(src.get('ds2', 0))} vs {pct(src.get('ds1', 0))} for the rest, "
+      "a small difference given how few Dataset_2-only pictures there are.\n")
 
     # ---------------- leakage ----------------
     if nv:
@@ -230,7 +235,12 @@ def main() -> None:
     a("# 5. Can the scores be trusted? Calibration and \"Not sure\"\n")
     a(f"A temperature of **T = {m['temperature']}** was fitted on the validation pictures of all folds "
       "(scores become p^(1/T), re-normalised: same ranking, same accuracy). Expected calibration error on "
-      f"test went from {pct(m['ece_before'])} to {pct(m['ece_after'])}.\n")
+      f"test went from {pct(m['ece_before'])} to {pct(m['ece_after'])}.")
+    if abs(m["temperature"] - 1) < 0.1:
+        a(" In other words the model was **already well calibrated**: label smoothing (which makes it less "
+          "sure) and class weights (which push it towards the small classes) roughly cancel out. Below "
+          "about 70% the dots are based on only a few pictures each, so they jump around.")
+    a("")
     a(f"![]({REL}/eval/calibration.png)\n")
     a(f"The threshold is the lowest score at which answered **validation** pictures are right at least "
       f"{pct(m['threshold_target_val_accuracy'], 0)} of the time, but never below 50%. That gives "
@@ -258,22 +268,30 @@ def main() -> None:
             a(f"| {k} | {pct(v['accuracy'])} | {(v['accuracy'] - base) * 100:+.1f} | {pct(v['not_sure_rate'], 0)} |")
         worst = sorted(((v["accuracy"], k) for k, v in rob.items() if not k.startswith("_") and k != "original"))[:2]
         a("")
-        a(f"The worst are **{worst[0][1]}** and **{worst[1][1]}**. In the app this is why the tips say: get "
-          "close, hold still, use daylight.\n")
+        a(f"The worst are **{worst[0][1]}** and **{worst[1][1]}**. Damaged photos mostly make the app *less "
+          "sure* rather than more wrong: the Not-sure share roughly doubles at worst, while answered pictures "
+          "stay mostly right. Phone sensors get noisy in dim light and a small rash in a wide photo loses "
+          "detail, which is why the app's tips say: get close, hold still, use daylight.\n")
 
     # ---------------- phone ----------------
     if tfl:
         a("# 7. Phone model\n")
-        a("The fold 0 model was converted to TensorFlow Lite in three ways and each was checked on fold 0's "
-          "test pictures against the Keras model (calibration built in):\n")
-        a("| Variant | Size | Accuracy | Same answer as Keras | Max score difference | Laptop time (4 threads) |")
+        n_all = tfl["variants"][0]["photos_compared"]
+        a("The fold 0 model was converted to TensorFlow Lite in three ways (calibration built in). Accuracy "
+          f"is measured on fold 0's {len(np.load(os.path.join(WORK, 'runs', 'fold0', 'test_idx.npy')))} test pictures; agreement with "
+          f"the Keras model on all {n_all:,} usable photos, because agreement is a check of the numbers, "
+          "not of new pictures, and on 129 pictures one near-tie already costs 0.8%.\n")
+        a("| Variant | Size | Test accuracy | Same answer as Keras (all photos) | Max score difference | "
+          "Laptop time (4 threads) |")
         a("| --- | ---: | ---: | ---: | ---: | ---: |")
         for v in tfl["variants"]:
             a(f"| {v['variant']}{' ✔' if v['variant'] == tfl['chosen'] else ''} | {v['size_mb']} MB | "
-              f"{pct(v['accuracy'])} | {pct(v['same_top1_as_keras'])} | {v['max_prob_difference']:.4f} | "
+              f"{pct(v['accuracy'])} | {pct(v['same_top1_as_keras'], 2)} | {v['max_prob_difference_all']:.3f} | "
               f"{v['median_ms_4_threads_laptop']} ms |")
-        a(f"\nChosen: **{tfl['chosen']}** (smallest one that keeps the accuracy and agrees on ≥ 99.5% of "
-          "pictures).\n")
+        a(f"\nChosen: **{tfl['chosen']}**, the smallest one that loses at most 0.2 accuracy points and agrees on "
+          "≥ 99.5% of photos. Its test accuracy is a little higher than Keras's only because one near-tie "
+          "picture flipped the right way. The 8-bit \"dynamic\" version is half the size again but loses "
+          "accuracy.\n")
         a("**Phone vs laptop preparation.** The app prepares photos in Dart, training did it in Python. "
           "`app/test/preprocess_test.dart` compares both on the same files (mean difference per colour "
           "value, 0–255):\n")
@@ -281,7 +299,7 @@ def main() -> None:
         a("| --- | ---: |")
         for k, v in DART_PARITY.items():
             a(f"| {k} | {v:.2f} |")
-        a("\nA difference of 1–2 out of 255 is invisible to the eye and does not change answers.\n")
+        a("\nA difference of 1–2 out of 255 is invisible to the eye.\n")
         if dev:
             a(f"**On Android ({dev['device']}).** The release app ran the {dev['n']} bundled sample pictures: "
               f"{dev['same_top']} of {dev['n']} gave the same top class as the laptop, largest score "
@@ -292,10 +310,11 @@ def main() -> None:
     a("* **Only four classes.** Shingles, hand-foot-and-mouth, scabies, insect bites, allergies, acne, "
       "eczema and more look like these rashes and are far more common. The model must put them in one of "
       "the four. A real tool needs an \"other rash\" class trained on many conditions.")
-    a("* **Web pictures, not patients.** Mostly light skin, medical-textbook and news photos, some with "
-      "watermarks or captions. Skin tone and camera differences are not measured at all.")
-    a("* **Small.** 677 distinct pictures; Measles and Chickenpox have under 100 each. Ranges on recall are "
-      "±10–15 points.")
+    a("* **Web pictures, not patients.** Textbook, news and stock photos, some with watermarks or captions. "
+      "Skin tone is not labelled, so how well it works for each skin tone is not measured at all; most "
+      "pictures we looked at show light skin.")
+    a(f"* **Small.** {data['groups']} distinct pictures; Measles and Chickenpox have under 100 each. The 95% "
+      "ranges on recall are about ±5–8 points.")
     a("* **Normal is stock photos.** \"No rash\" partly means \"looks like an advert\". Plain photos of healthy "
       "arms, backs and legs taken with a phone would make this class honest.")
     a("* **A photo is not enough.** Doctors use fever, how the rash started, where it is and who the patient "

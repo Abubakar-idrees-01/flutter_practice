@@ -78,7 +78,7 @@ def main() -> None:
     for r in rows:
         mark = "✅" if r["right"] else "❌"
         lines.append(f"| `{r['file']}` | {r['true']} | {mark} {r['model_says']} | "
-                     f"{r['score'] * 100:.0f}% | {'answer' if r['sure'] else 'Not sure'} |")
+                     f"{min(99, round(r['score'] * 100))}% | {'answer' if r['sure'] else 'Not sure'} |")
     lines += ["", "Pictures: *Infectious Skin Disease Dataset* (web images; see docs/LICENCES.md)."]
     open(os.path.join(OUT, "README.md"), "w").write("\n".join(lines) + "\n")
     json.dump(rows, open(os.path.join(OUT, "samples.json"), "w"), indent=1)

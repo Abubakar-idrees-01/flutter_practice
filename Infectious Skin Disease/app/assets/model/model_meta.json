@@ -1,0 +1,26 @@
+{
+  "version": "1.0 (2026-11-29)",
+  "architecture": "MobileNetV3-Large 224, ImageNet pre-trained, fine-tuned",
+  "variant": "fp16",
+  "size_mb": 6.04,
+  "input": "1x224x224x3 float32 RGB, 0..255 (no scaling needed)",
+  "output": "4 calibrated probabilities (temperature already applied)",
+  "threshold": 0.8,
+  "temperature": 1.04,
+  "cv_accuracy": 0.9158,
+  "cv_macro_f1": 0.8931,
+  "cv_test_pictures": 677,
+  "recall": {
+    "Chickenpox": 0.867,
+    "Measles": 0.87,
+    "Monkeypox": 0.892,
+    "Normal": 0.967
+  },
+  "precision": {
+    "Chickenpox": 0.804,
+    "Measles": 0.859,
+    "Monkeypox": 0.927,
+    "Normal": 0.963
+  },
+  "classes": 4
+}

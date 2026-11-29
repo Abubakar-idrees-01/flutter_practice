@@ -1,0 +1,39 @@
+{
+  "keras_accuracy": 0.9147,
+  "variants": [
+    {
+      "variant": "fp32",
+      "size_mb": 11.93,
+      "accuracy": 0.9147,
+      "same_top1_as_keras_test": 1.0,
+      "same_top1_as_keras": 1.0,
+      "photos_compared": 1405,
+      "max_prob_difference_all": 0.0,
+      "max_prob_difference": 0.0,
+      "median_ms_4_threads_laptop": 18.0
+    },
+    {
+      "variant": "fp16",
+      "size_mb": 6.04,
+      "accuracy": 0.9225,
+      "same_top1_as_keras_test": 0.9922,
+      "same_top1_as_keras": 0.9986,
+      "photos_compared": 1405,
+      "max_prob_difference_all": 0.029,
+      "max_prob_difference": 0.013,
+      "median_ms_4_threads_laptop": 18.6
+    },
+    {
+      "variant": "dynamic",
+      "size_mb": 3.3,
+      "accuracy": 0.8992,
+      "same_top1_as_keras_test": 0.969,
+      "same_top1_as_keras": 0.995,
+      "photos_compared": 1405,
+      "max_prob_difference_all": 0.1973,
+      "max_prob_difference": 0.1501,
+      "median_ms_4_threads_laptop": 42.0
+    }
+  ],
+  "chosen": "fp16"
+}

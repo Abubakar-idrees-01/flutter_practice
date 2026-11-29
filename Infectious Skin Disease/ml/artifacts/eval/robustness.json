@@ -1,0 +1,69 @@
+{
+  "original": {
+    "accuracy": 0.9158,
+    "not_sure_rate": 0.1787,
+    "accuracy_when_answered": 0.964,
+    "mean_confidence": 0.8944
+  },
+  "darker (-40%)": {
+    "accuracy": 0.8981,
+    "not_sure_rate": 0.1802,
+    "accuracy_when_answered": 0.9622,
+    "mean_confidence": 0.8893
+  },
+  "brighter (+40%)": {
+    "accuracy": 0.8863,
+    "not_sure_rate": 0.2216,
+    "accuracy_when_answered": 0.9602,
+    "mean_confidence": 0.877
+  },
+  "blurry": {
+    "accuracy": 0.8671,
+    "not_sure_rate": 0.2747,
+    "accuracy_when_answered": 0.943,
+    "mean_confidence": 0.8489
+  },
+  "tilted 20\u00b0": {
+    "accuracy": 0.8744,
+    "not_sure_rate": 0.2511,
+    "accuracy_when_answered": 0.9606,
+    "mean_confidence": 0.8615
+  },
+  "heavy JPEG (q=20)": {
+    "accuracy": 0.8316,
+    "not_sure_rate": 0.3058,
+    "accuracy_when_answered": 0.9447,
+    "mean_confidence": 0.8416
+  },
+  "rash further away (60%)": {
+    "accuracy": 0.8405,
+    "not_sure_rate": 0.2866,
+    "accuracy_when_answered": 0.9337,
+    "mean_confidence": 0.8433
+  },
+  "sensor noise": {
+    "accuracy": 0.7607,
+    "not_sure_rate": 0.3501,
+    "accuracy_when_answered": 0.8977,
+    "mean_confidence": 0.8159
+  },
+  "less colour (-60%)": {
+    "accuracy": 0.8907,
+    "not_sure_rate": 0.1994,
+    "accuracy_when_answered": 0.9594,
+    "mean_confidence": 0.884
+  },
+  "warm indoor light": {
+    "accuracy": 0.9055,
+    "not_sure_rate": 0.2068,
+    "accuracy_when_answered": 0.959,
+    "mean_confidence": 0.8823
+  },
+  "cool light": {
+    "accuracy": 0.904,
+    "not_sure_rate": 0.1743,
+    "accuracy_when_answered": 0.9642,
+    "mean_confidence": 0.8927
+  },
+  "_test_pictures": 677
+}

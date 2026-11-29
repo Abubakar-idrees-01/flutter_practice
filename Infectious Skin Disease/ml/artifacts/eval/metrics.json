@@ -7,72 +7,72 @@
     "fold4"
   ],
   "test_pictures": 677,
-  "accuracy": 0.9025,
+  "accuracy": 0.9158,
   "accuracy_95": [
-    0.8804,
-    0.9247
+    0.8951,
+    0.9365
   ],
-  "accuracy_fold_mean": 0.9026,
-  "accuracy_fold_std": 0.0522,
-  "macro_f1": 0.874,
+  "accuracy_fold_mean": 0.9158,
+  "accuracy_fold_std": 0.0234,
+  "macro_f1": 0.8931,
   "macro_f1_95": [
-    0.8428,
-    0.9014
+    0.8648,
+    0.919
   ],
-  "balanced_accuracy": 0.8823,
-  "macro_auc": 0.9763,
+  "balanced_accuracy": 0.8989,
+  "macro_auc": 0.9807,
   "accuracy_by_source": {
-    "ds1": 0.904,
+    "ds1": 0.9197,
     "ds2": 0.8942
   },
   "mpox_vs_rest": {
-    "sensitivity": 0.8797,
-    "specificity": 0.9564,
+    "sensitivity": 0.8921,
+    "specificity": 0.961,
     "sensitivity_95": [
-      0.8361,
-      0.9205
+      0.8494,
+      0.9297
     ],
     "specificity_95": [
-      0.9369,
-      0.9745
+      0.9425,
+      0.9773
     ]
   },
   "rash_vs_normal": {
     "sensitivity": 0.9755,
-    "specificity": 0.9591
+    "specificity": 0.9665
   },
-  "temperature": 0.96,
-  "ece_before": 0.0278,
-  "ece_after": 0.0157,
-  "threshold": 0.77,
+  "temperature": 1.04,
+  "ece_before": 0.0316,
+  "ece_after": 0.0314,
+  "threshold": 0.8,
   "threshold_target_val_accuracy": 0.95,
-  "test_coverage_at_threshold": 0.8419,
-  "test_accuracy_when_answered": 0.9526,
-  "test_mistakes_caught_by_threshold": 0.5909,
+  "test_coverage_at_threshold": 0.8213,
+  "test_accuracy_when_answered": 0.964,
+  "test_mistakes_caught_by_threshold": 0.6491,
   "confusion_matrix": [
     [
-      75,
-      3,
-      8,
+      78,
+      1,
+      7,
       4
     ],
     [
-      4,
-      66,
+      3,
+      67,
       5,
       2
     ],
     [
-      15,
-      10,
-      212,
+      14,
+      8,
+      215,
       4
     ],
     [
       2,
-      3,
-      6,
-      258
+      2,
+      5,
+      260
     ]
   ],
   "naive": {

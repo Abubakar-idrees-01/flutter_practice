@@ -1,0 +1,302 @@
+[
+ {
+  "file": "chickenpox_1.jpg",
+  "true": "Chickenpox",
+  "raw": "Dataset_1/Chickenpox/ChickenPox_49.jpg",
+  "model_says": "Monkeypox",
+  "score": 0.855,
+  "right": false,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.132,
+   "Measles": 0.005,
+   "Monkeypox": 0.855,
+   "Normal": 0.007
+  }
+ },
+ {
+  "file": "chickenpox_2.jpg",
+  "true": "Chickenpox",
+  "raw": "Dataset_1/Chickenpox/ChickenPox_66.jpg",
+  "model_says": "Chickenpox",
+  "score": 0.692,
+  "right": true,
+  "sure": false,
+  "scores": {
+   "Chickenpox": 0.692,
+   "Measles": 0.014,
+   "Monkeypox": 0.179,
+   "Normal": 0.115
+  }
+ },
+ {
+  "file": "chickenpox_3.jpg",
+  "true": "Chickenpox",
+  "raw": "Dataset_1/Chickenpox/ChickenPox_84.jpg",
+  "model_says": "Chickenpox",
+  "score": 0.552,
+  "right": true,
+  "sure": false,
+  "scores": {
+   "Chickenpox": 0.552,
+   "Measles": 0.009,
+   "Monkeypox": 0.434,
+   "Normal": 0.005
+  }
+ },
+ {
+  "file": "chickenpox_4.png",
+  "true": "Chickenpox",
+  "raw": "Dataset_2/Chickenpox/chickenpox97.png",
+  "model_says": "Normal",
+  "score": 0.644,
+  "right": false,
+  "sure": false,
+  "scores": {
+   "Chickenpox": 0.11,
+   "Measles": 0.198,
+   "Monkeypox": 0.048,
+   "Normal": 0.644
+  }
+ },
+ {
+  "file": "chickenpox_5.jpg",
+  "true": "Chickenpox",
+  "raw": "Dataset_1/Chickenpox/ChickenPox_94.jpg",
+  "model_says": "Monkeypox",
+  "score": 0.983,
+  "right": false,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.003,
+   "Measles": 0.007,
+   "Monkeypox": 0.983,
+   "Normal": 0.006
+  }
+ },
+ {
+  "file": "measles_1.jpg",
+  "true": "Measles",
+  "raw": "Dataset_1/Measles/Measles_17.jpg",
+  "model_says": "Measles",
+  "score": 0.914,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.021,
+   "Measles": 0.914,
+   "Monkeypox": 0.059,
+   "Normal": 0.006
+  }
+ },
+ {
+  "file": "measles_2.jpg",
+  "true": "Measles",
+  "raw": "Dataset_1/Measles/Measles_65.jpg",
+  "model_says": "Measles",
+  "score": 0.984,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.006,
+   "Measles": 0.984,
+   "Monkeypox": 0.006,
+   "Normal": 0.005
+  }
+ },
+ {
+  "file": "measles_3.jpg",
+  "true": "Measles",
+  "raw": "Dataset_1/Measles/Measles_27.jpg",
+  "model_says": "Measles",
+  "score": 0.969,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.003,
+   "Measles": 0.969,
+   "Monkeypox": 0.025,
+   "Normal": 0.003
+  }
+ },
+ {
+  "file": "measles_4.png",
+  "true": "Measles",
+  "raw": "Dataset_2/Measles/measles35.png",
+  "model_says": "Monkeypox",
+  "score": 0.848,
+  "right": false,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.023,
+   "Measles": 0.044,
+   "Monkeypox": 0.848,
+   "Normal": 0.084
+  }
+ },
+ {
+  "file": "measles_5.jpg",
+  "true": "Measles",
+  "raw": "Dataset_1/Measles/Measles_9.jpg",
+  "model_says": "Measles",
+  "score": 0.9,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.002,
+   "Measles": 0.9,
+   "Monkeypox": 0.037,
+   "Normal": 0.061
+  }
+ },
+ {
+  "file": "monkeypox_1.jpg",
+  "true": "Monkeypox",
+  "raw": "Dataset_1/Monkeypox/MonkeyPox_144.jpg",
+  "model_says": "Monkeypox",
+  "score": 0.438,
+  "right": true,
+  "sure": false,
+  "scores": {
+   "Chickenpox": 0.123,
+   "Measles": 0.43,
+   "Monkeypox": 0.438,
+   "Normal": 0.009
+  }
+ },
+ {
+  "file": "monkeypox_2.jpg",
+  "true": "Monkeypox",
+  "raw": "Dataset_1/Monkeypox/MonkeyPox_158.jpg",
+  "model_says": "Monkeypox",
+  "score": 0.96,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.018,
+   "Measles": 0.014,
+   "Monkeypox": 0.96,
+   "Normal": 0.008
+  }
+ },
+ {
+  "file": "monkeypox_3.jpg",
+  "true": "Monkeypox",
+  "raw": "Dataset_1/Monkeypox/MonkeyPox_12.jpg",
+  "model_says": "Monkeypox",
+  "score": 0.985,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.004,
+   "Measles": 0.008,
+   "Monkeypox": 0.985,
+   "Normal": 0.003
+  }
+ },
+ {
+  "file": "monkeypox_4.jpg",
+  "true": "Monkeypox",
+  "raw": "Dataset_1/Monkeypox/MonkeyPox_44.jpg",
+  "model_says": "Monkeypox",
+  "score": 0.981,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.009,
+   "Measles": 0.008,
+   "Monkeypox": 0.981,
+   "Normal": 0.002
+  }
+ },
+ {
+  "file": "monkeypox_5.jpg",
+  "true": "Monkeypox",
+  "raw": "Dataset_1/Monkeypox/MonkeyPox_187.jpg",
+  "model_says": "Monkeypox",
+  "score": 0.996,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.001,
+   "Measles": 0.001,
+   "Monkeypox": 0.996,
+   "Normal": 0.003
+  }
+ },
+ {
+  "file": "normal_1.jpg",
+  "true": "Normal",
+  "raw": "Dataset_1/Normal/Normal_30.jpg",
+  "model_says": "Normal",
+  "score": 0.964,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.022,
+   "Measles": 0.007,
+   "Monkeypox": 0.007,
+   "Normal": 0.964
+  }
+ },
+ {
+  "file": "normal_2.jpg",
+  "true": "Normal",
+  "raw": "Dataset_1/Normal/Normal_5.jpg",
+  "model_says": "Normal",
+  "score": 0.951,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.011,
+   "Measles": 0.022,
+   "Monkeypox": 0.015,
+   "Normal": 0.951
+  }
+ },
+ {
+  "file": "normal_3.png",
+  "true": "Normal",
+  "raw": "Dataset_2/Normal/normal266.png",
+  "model_says": "Normal",
+  "score": 0.912,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.015,
+   "Measles": 0.046,
+   "Monkeypox": 0.027,
+   "Normal": 0.912
+  }
+ },
+ {
+  "file": "normal_4.jpg",
+  "true": "Normal",
+  "raw": "Dataset_1/Normal/Normal_56.jpg",
+  "model_says": "Normal",
+  "score": 0.983,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.01,
+   "Measles": 0.002,
+   "Monkeypox": 0.005,
+   "Normal": 0.983
+  }
+ },
+ {
+  "file": "normal_5.jpg",
+  "true": "Normal",
+  "raw": "Dataset_1/Normal/Normal_50.jpg",
+  "model_says": "Normal",
+  "score": 0.965,
+  "right": true,
+  "sure": true,
+  "scores": {
+   "Chickenpox": 0.016,
+   "Measles": 0.01,
+   "Monkeypox": 0.009,
+   "Normal": 0.965
+  }
+ }
+]
