@@ -6,7 +6,7 @@ Picks 5 random TEST pictures per class from fold0 - the app's model never saw
 them or any copy of them. No cherry-picking: the model's answer is listed for
 each, right or wrong.
   samples/              the 20 files + README.md table
-  app/assets/samples/   12 of them (3 per class), max 480 px, + samples.json
+  app/assets/samples/   12 of them (3 per class, original files) + samples.json
 """
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ import shutil
 
 import numpy as np
 import pandas as pd
-from PIL import Image
 
 from evaluate import OUT as EVAL, WORK, apply_temperature, labels
 from prepare_data import DATA
@@ -88,12 +87,9 @@ def main() -> None:
     manifest = []
     for lab in L:
         for r in [r for r in rows if r["true"] == lab][:PER_CLASS_APP]:
-            im = Image.open(os.path.join(DATA, r["raw"])).convert("RGB")
-            name = os.path.splitext(r["file"])[0] + (".png" if r["raw"].endswith(".png") else ".jpg")
-            if name.endswith(".png"):
-                im.save(os.path.join(APP, name), optimize=True)
-            else:
-                im.save(os.path.join(APP, name), quality=92)
+            # The original file, byte for byte: the laptop scores were computed from it.
+            name = r["file"]
+            shutil.copy(os.path.join(DATA, r["raw"]), os.path.join(APP, name))
             manifest.append({"file": name, "label": lab, "laptop_scores": r["scores"]})
     json.dump(manifest, open(os.path.join(APP, "samples.json"), "w"), indent=1)
     print(f"{len(rows)} samples ({right} right), {len(manifest)} bundled in the app")
