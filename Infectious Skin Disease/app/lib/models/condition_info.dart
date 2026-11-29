@@ -6,6 +6,7 @@ class ConditionInfo {
   const ConditionInfo({
     required this.name,
     required this.display,
+    required this.short,
     required this.local,
     required this.cause,
     required this.summary,
@@ -20,6 +21,9 @@ class ConditionInfo {
 
   /// What people read, e.g. "Mpox (monkeypox)".
   final String display;
+
+  /// For tight spaces (score bars, history), e.g. "Mpox".
+  final String short;
 
   /// Name used in Pakistan, with Urdu script.
   final String local;
@@ -37,6 +41,7 @@ class ConditionInfo {
     return ConditionInfo(
       name: j['name'] as String,
       display: (j['display'] as String?) ?? j['name'] as String,
+      short: (j['short'] as String?) ?? (j['display'] as String?) ?? j['name'] as String,
       local: j['local'] as String? ?? '',
       cause: j['cause'] as String? ?? '',
       summary: j['summary'] as String,

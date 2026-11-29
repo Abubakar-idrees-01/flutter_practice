@@ -38,7 +38,7 @@ class ScoreBars extends StatelessWidget {
           child: Row(children: [
             SizedBox(
               width: 118,
-              child: Text(info[s.label]?.display ?? s.label,
+              child: Text(info[s.label]?.short ?? s.label,
                   overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
             Expanded(

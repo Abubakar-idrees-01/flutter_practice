@@ -69,8 +69,7 @@ class _Row extends StatelessWidget {
   final Map<String, ConditionInfo> info;
   final AppStore store;
 
-  String _name(String label) =>
-      label == 'Other' ? 'Something else' : (info[label]?.isRash ?? true) ? info[label]?.display ?? label : 'No rash';
+  String _name(String label) => label == 'Other' ? 'Something else' : info[label]?.short ?? label;
 
   @override
   Widget build(BuildContext context) {

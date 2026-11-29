@@ -1,6 +1,7 @@
 [
   {
     "name": "Chickenpox",
+    "short": "Chickenpox",
     "local": "Lakra Kakra (لاکڑا کاکڑا)",
     "cause": "Varicella-zoster virus",
     "summary": "A very itchy rash of red spots that fill with clear fluid, burst and crust over. New spots keep coming for a few days, so spots at different stages are seen side by side. Most common in children.",
@@ -24,6 +25,7 @@
   },
   {
     "name": "Measles",
+    "short": "Measles",
     "local": "Khasra (خسرہ)",
     "cause": "Measles virus",
     "summary": "A flat, blotchy red rash that usually starts at the hairline and face and moves down the body. It comes a few days after a high fever, cough, runny nose and red, watery eyes. Measles is very contagious and can be serious.",
@@ -47,6 +49,7 @@
   },
   {
     "name": "Monkeypox",
+    "short": "Mpox",
     "display": "Mpox (monkeypox)",
     "local": "Mpox (ایم پاکس)",
     "cause": "Monkeypox virus",
@@ -71,6 +74,7 @@
   },
   {
     "name": "Normal",
+    "short": "No rash",
     "display": "No rash seen",
     "local": "Saaf jild (صاف جلد)",
     "cause": "",

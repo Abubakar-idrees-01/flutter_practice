@@ -91,7 +91,7 @@ void main() {
     expect(find.byKey(const Key('answer')), findsOneWidget);
     expect(find.text('Chickenpox'), findsWidgets);
     expect(find.text('86%'), findsOneWidget);
-    expect(find.text('Mpox (monkeypox)'), findsOneWidget); // in the score list
+    expect(find.text('Mpox'), findsOneWidget); // short name in the score list
     expect(find.textContaining('This is not a diagnosis'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Get medical help now if'), 300);
     expect(find.text('Get medical help now if'), findsOneWidget);

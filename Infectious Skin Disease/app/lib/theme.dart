@@ -32,13 +32,18 @@ class ClassStyle {
 
 const appFont = 'Roboto';
 
+/// Urdu names (e.g. خسرہ) are not in Roboto. Android ships this font for
+/// Arabic script, and naming it keeps the screenshots right as well.
+const appFontFallback = ['Noto Naskh Arabic'];
+
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: AppColors.teal,
     primary: AppColors.teal,
     surface: AppColors.paper,
   );
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: appFont);
+  final base = ThemeData(
+      useMaterial3: true, colorScheme: scheme, fontFamily: appFont, fontFamilyFallback: appFontFallback);
   final text = base.textTheme.apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.paper,
